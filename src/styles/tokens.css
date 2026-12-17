@@ -1,0 +1,55 @@
+/* Design Tokens — Layered Modern Architecture */
+:root {
+  /* Tier 1: Core Chromatic Palette (sampled directly from portrait studios) */
+  --color-gold-studio: #fec504;
+  --color-gold-bright: #ffd335;
+  --color-gold-deep: #d9a300;
+  --color-obsidian: #0b0b0c;
+  --color-ink: #0d0d0d;
+  --color-charcoal: #17171a;
+  --color-graphite: #28282d;
+  --color-paper: #fefefe;
+  --color-ivory: #f7f5ee;
+  --color-muted-dark: #52525b;
+  --color-muted-light: #a1a1aa;
+
+  /* Tier 2: Semantic Tokens */
+  --surface-hero: var(--color-gold-studio);
+  --surface-story: var(--color-obsidian);
+  --surface-about: #faf8f2;
+  --surface-work: var(--color-obsidian);
+  --surface-lab: var(--color-charcoal);
+  --surface-contact: var(--color-gold-studio);
+
+  --text-on-gold: var(--color-ink);
+  --text-on-paper: var(--color-ink);
+  --text-on-dark: var(--color-ivory);
+  --accent-primary: var(--color-gold-studio);
+
+  /* Typography */
+  --font-display: 'Big Shoulders Display', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Motion Easing & Timings */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 200ms;
+  --duration-med: 420ms;
+  --duration-slow: 700ms;
+
+  /* Radii & Spacing */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 9999px;
+  --container-max: 88rem;
+  --gutter: clamp(1.25rem, 3.8vw, 4rem);
+
+  /* Elevation / Layers */
+  --z-cursor: 90;
+  --z-nav: 60;
+  --z-progress: 70;
+  --z-preview: 40;
+}

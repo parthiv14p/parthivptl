@@ -1,0 +1,524 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { runCrazyPreloader } from './preloader.js';
+import { sfx } from './sfx.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+let lenisInstance = null;
+
+/**
+ * Initializes Lenis inertial smooth scrolling, GSAP ScrollTrigger choreography,
+ * side chapter rail sync, and section entrances without scroll-thread GC churn.
+ */
+export function initMotionSystem() {
+  document.documentElement.dataset.motion = 'active';
+  try {
+    localStorage.removeItem('parthiv-motion');
+  } catch {
+    // ignore storage errors
+  }
+
+  lenisInstance = new Lenis({
+    lerp: 0.1,
+    smoothWheel: true,
+    wheelMultiplier: 1,
+  });
+
+  lenisInstance.on('scroll', ScrollTrigger.update);
+
+  gsap.ticker.add((time) => {
+    lenisInstance?.raf(time * 1000);
+  });
+  gsap.ticker.lagSmoothing(0);
+
+  initSmoothAnchors();
+  initScrollProgressAndThemes();
+
+  runCrazyPreloader(() => {
+    sfx.playChord();
+    playHeroEntrance();
+  });
+
+  initHeroScrollAndPointer();
+  initPaperAmbienceMotion();
+  initStoryScrub();
+  initVelocityEffects();
+  initAboutMotion();
+  initCounters();
+  initWorkAndLabMotion();
+  initFooterMotion();
+
+  document.fonts?.ready?.then(() => ScrollTrigger.refresh());
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+}
+
+export function getLenis() {
+  return lenisInstance;
+}
+
+function playHeroEntrance() {
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  tl.from('.hero-name-col .k-char', {
+    y: 40,
+    rotate: 4,
+    duration: 0.85,
+    stagger: 0.028,
+    clearProps: 'transform',
+  })
+    .from(
+      '.hero-discipline-strip > *',
+      {
+        y: 16,
+        duration: 0.5,
+        stagger: 0.05,
+        clearProps: 'transform',
+      },
+      '-=0.45'
+    )
+    .from(
+      '.hero-portrait-img',
+      {
+        y: 40,
+        scale: 0.94,
+        duration: 0.95,
+        clearProps: 'transform',
+      },
+      0.06
+    )
+    .from(
+      '.hero-intro-col > *',
+      {
+        y: 26,
+        duration: 0.72,
+        stagger: 0.08,
+        clearProps: 'transform',
+      },
+      0.12
+    );
+}
+
+function initSmoothAnchors() {
+  document.querySelectorAll('a[href^="#"], [data-scroll-top]').forEach((trigger) => {
+    trigger.addEventListener('click', (event) => {
+      const href = trigger.getAttribute('href');
+      const isTopBtn = trigger.hasAttribute('data-scroll-top');
+
+      if (!isTopBtn && (!href || href === '#')) return;
+      event.preventDefault();
+
+      const targetEl = isTopBtn ? document.body : document.querySelector(href);
+      if (!targetEl) return;
+
+      if (lenisInstance) {
+        lenisInstance.scrollTo(isTopBtn ? 0 : targetEl, {
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        });
+      } else {
+        targetEl.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      if (href === '#main-content') {
+        targetEl.focus({ preventScroll: true });
+      }
+    });
+  });
+}
+
+function initScrollProgressAndThemes() {
+  const progressBar = document.querySelector('[data-scroll-progress]');
+  const orbProgress = document.querySelector('[data-orb-progress]');
+  const header = document.querySelector('[data-header]');
+  const chapterPill = document.querySelector('[data-chapter-pill]');
+  const railDots = Array.from(document.querySelectorAll('[data-rail-target]'));
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+
+  if (progressBar) {
+    gsap.to(progressBar, {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.documentElement,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.12,
+      },
+    });
+  }
+
+  if (orbProgress) {
+    gsap.fromTo(
+      orbProgress,
+      { strokeDashoffset: 176 },
+      {
+        strokeDashoffset: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.12,
+        },
+      }
+    );
+  }
+
+  document.querySelectorAll('[data-section-theme]').forEach((section) => {
+    const tone = section.getAttribute('data-section-theme');
+    const chapter = section.getAttribute('data-chapter');
+    const id = section.getAttribute('id');
+
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 35%',
+      end: 'bottom 35%',
+      onEnter: () => syncHeader(tone, chapter, id),
+      onEnterBack: () => syncHeader(tone, chapter, id),
+    });
+  });
+
+  function syncHeader(tone, chapter, id) {
+    if (header && tone) header.setAttribute('data-theme-tone', tone);
+    if (chapterPill && chapter) chapterPill.textContent = chapter;
+    const teleChapter = document.querySelector('[data-tele-chapter]');
+    if (teleChapter && chapter) teleChapter.textContent = chapter;
+    if (id && railDots.length) {
+      railDots.forEach((dot) => {
+        dot.classList.toggle('is-active', dot.dataset.railTarget === id);
+      });
+    }
+    if (id && navLinks.length) {
+      navLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+      });
+    }
+  }
+}
+
+function initHeroScrollAndPointer() {
+  const hero = document.querySelector('#hero');
+  const parallaxImg = document.querySelector('[data-hero-parallax]');
+  const portraitImgEl = document.querySelector('.hero-portrait-img');
+  const watermark = document.querySelector('[data-hero-watermark]');
+  const nameCol = document.querySelector('.hero-name-col');
+  const introCol = document.querySelector('.hero-intro-col');
+  const coordsEl = document.querySelector('[data-hero-coords]');
+
+  if (!hero) return;
+
+  const heroScrollTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: hero,
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 0.5,
+    },
+  });
+
+  if (nameCol) heroScrollTl.to(nameCol, { x: -48, y: -32, ease: 'none' }, 0);
+  if (introCol) heroScrollTl.to(introCol, { x: 48, y: -42, ease: 'none' }, 0);
+  if (portraitImgEl) heroScrollTl.to(portraitImgEl, { scale: 1.07, y: 24, ease: 'none' }, 0);
+  if (watermark) heroScrollTl.to(watermark, { xPercent: -8, ease: 'none' }, 0);
+
+  if (parallaxImg && window.matchMedia('(pointer: fine)').matches) {
+    const imgX = gsap.quickTo(parallaxImg, 'x', { duration: 0.5, ease: 'power3.out' });
+    const imgY = gsap.quickTo(parallaxImg, 'y', { duration: 0.5, ease: 'power3.out' });
+    const markX = watermark ? gsap.quickTo(watermark, 'x', { duration: 0.7, ease: 'power3.out' }) : null;
+    const markY = watermark ? gsap.quickTo(watermark, 'y', { duration: 0.7, ease: 'power3.out' }) : null;
+
+    hero.addEventListener('pointermove', (e) => {
+      const rect = hero.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      imgX(nx * 24);
+      imgY(ny * 12);
+      markX?.(-nx * 36);
+      markY?.(-ny * 18);
+      if (coordsEl) {
+        const sign = nx >= 0 ? '+' : '';
+        coordsEl.textContent = `AXIS ${sign}${nx.toFixed(2)} // 120HZ`;
+      }
+    });
+
+    hero.addEventListener('pointerleave', () => {
+      imgX(0);
+      imgY(0);
+      markX?.(0);
+      markY?.(0);
+      if (coordsEl) coordsEl.textContent = 'AXIS +0.00 // 120HZ';
+    });
+  }
+}
+
+function initStoryScrub() {
+  const storySection = document.querySelector('#story');
+  const words = document.querySelectorAll('[data-scrub-words] .s-word');
+
+  if (storySection && window.matchMedia('(pointer: fine)').matches) {
+    let rect = storySection.getBoundingClientRect();
+    const ro = new ResizeObserver(() => {
+      rect = storySection.getBoundingClientRect();
+    });
+    ro.observe(storySection);
+
+    let spotPending = false;
+    let lastX = 50;
+    let lastY = 45;
+    storySection.addEventListener(
+      'pointermove',
+      (e) => {
+        lastX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+        lastY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+        if (spotPending) return;
+        spotPending = true;
+        requestAnimationFrame(() => {
+          spotPending = false;
+          storySection.style.setProperty('--spot-x', `${lastX.toFixed(1)}%`);
+          storySection.style.setProperty('--spot-y', `${lastY.toFixed(1)}%`);
+        });
+      },
+      { passive: true }
+    );
+  }
+
+  if (!words.length) return;
+
+  gsap.fromTo(
+    words,
+    { opacity: 0.16, y: 12 },
+    {
+      opacity: 1,
+      y: 0,
+      stagger: 0.08,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#story',
+        start: 'top 76%',
+        end: 'center 42%',
+        scrub: 0.5,
+      },
+    }
+  );
+}
+
+function initVelocityEffects() {
+  // Infinite marquees run on compositor-only CSS @keyframes; velocity skew targets stay light.
+  const band = document.querySelector('[data-marquee-band]');
+  if (band) {
+    band.addEventListener('pointerenter', () => band.classList.add('is-slow'));
+    band.addEventListener('pointerleave', () => band.classList.remove('is-slow'));
+  }
+}
+
+function initAboutMotion() {
+  const revealStage = document.querySelector('[data-about-reveal]');
+  if (!revealStage) return;
+
+  gsap.from(revealStage, {
+    scale: 0.94,
+    y: 34,
+    duration: 0.85,
+    ease: 'power3.out',
+    clearProps: 'transform',
+    scrollTrigger: {
+      trigger: revealStage,
+      start: 'top 84%',
+      once: true,
+    },
+  });
+}
+
+function initPaperAmbienceMotion() {
+  document.querySelectorAll('[data-paper-watermark]').forEach((mark, idx) => {
+    const parent = mark.closest('[data-paper-canvas]');
+    if (!parent) return;
+    gsap.fromTo(
+      mark,
+      { xPercent: idx % 2 === 0 ? -8 : 8 },
+      {
+        xPercent: idx % 2 === 0 ? 8 : -8,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: parent,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      }
+    );
+  });
+
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+
+  document.querySelectorAll('[data-paper-canvas]').forEach((sec) => {
+    let rect = sec.getBoundingClientRect();
+    const ro = new ResizeObserver(() => {
+      rect = sec.getBoundingClientRect();
+    });
+    ro.observe(sec);
+
+    let pending = false;
+    let px = 50;
+    let py = 35;
+    sec.addEventListener(
+      'pointermove',
+      (e) => {
+        px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+        py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          sec.style.setProperty('--paper-x', `${px.toFixed(1)}%`);
+          sec.style.setProperty('--paper-y', `${py.toFixed(1)}%`);
+        });
+      },
+      { passive: true }
+    );
+  });
+
+  const quoteCard = document.querySelector('[data-quote-spotlight]');
+  if (quoteCard) {
+    let qRect = quoteCard.getBoundingClientRect();
+    const qRo = new ResizeObserver(() => {
+      qRect = quoteCard.getBoundingClientRect();
+    });
+    qRo.observe(quoteCard);
+
+    let qPending = false;
+    let qx = 50;
+    let qy = 50;
+    quoteCard.addEventListener(
+      'pointermove',
+      (e) => {
+        qx = ((e.clientX - qRect.left) / Math.max(1, qRect.width)) * 100;
+        qy = ((e.clientY - qRect.top) / Math.max(1, qRect.height)) * 100;
+        if (qPending) return;
+        qPending = true;
+        requestAnimationFrame(() => {
+          qPending = false;
+          quoteCard.style.setProperty('--qmx', `${qx.toFixed(1)}%`);
+          quoteCard.style.setProperty('--qmy', `${qy.toFixed(1)}%`);
+        });
+      },
+      { passive: true }
+    );
+  }
+}
+
+function initCounters() {
+  document.querySelectorAll('[data-count-to]').forEach((el) => {
+    const target = Number(el.dataset.countTo || 0);
+    const obj = { val: 0 };
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 90%',
+      once: true,
+      onEnter: () => {
+        gsap.to(obj, {
+          val: target,
+          duration: 1.35,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = String(Math.round(obj.val));
+          },
+        });
+      },
+    });
+  });
+}
+
+function initWorkAndLabMotion() {
+  if (document.querySelector('.cap-track-row')) {
+    gsap.from('.cap-track-row', {
+      x: -20,
+      duration: 0.55,
+      stagger: 0.08,
+      ease: 'power3.out',
+      clearProps: 'transform',
+      scrollTrigger: {
+        trigger: '.cap-tracks-col',
+        start: 'top 86%',
+        once: true,
+      },
+    });
+  }
+
+  if (document.querySelector('.project-tile')) {
+    gsap.from('.project-tile', {
+      y: 26,
+      duration: 0.55,
+      stagger: 0.07,
+      ease: 'power3.out',
+      clearProps: 'transform',
+      scrollTrigger: {
+        trigger: '.projects-showcase-grid',
+        start: 'top 86%',
+        once: true,
+      },
+    });
+  }
+
+  if (document.querySelector('.skills-track-row')) {
+    gsap.from('.skills-track-row', {
+      y: 22,
+      duration: 0.5,
+      stagger: 0.055,
+      ease: 'power3.out',
+      clearProps: 'transform',
+      scrollTrigger: {
+        trigger: '.skills-tracks-wrap',
+        start: 'top 86%',
+        once: true,
+      },
+    });
+  }
+
+  if (document.querySelector('.approach-step-row')) {
+    gsap.from('.approach-step-row', {
+      x: 24,
+      duration: 0.55,
+      stagger: 0.07,
+      ease: 'power3.out',
+      clearProps: 'transform',
+      scrollTrigger: {
+        trigger: '.approach-steps-col',
+        start: 'top 86%',
+        once: true,
+      },
+    });
+  }
+}
+
+function initFooterMotion() {
+  const footer = document.querySelector('[data-footer]');
+  const footerWord = document.querySelector('[data-footer-word]');
+  if (!footer || !footerWord) return;
+
+  gsap.from(footer, {
+    y: 38,
+    duration: 0.75,
+    ease: 'power3.out',
+    clearProps: 'transform',
+    scrollTrigger: {
+      trigger: footer,
+      start: 'top 92%',
+      once: true,
+    },
+  });
+
+  gsap.from(footerWord.querySelectorAll('.k-char'), {
+    yPercent: 50,
+    rotate: 3,
+    stagger: 0.025,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: '.footer-col-center',
+      start: 'top 95%',
+      end: 'bottom bottom',
+      scrub: 0.45,
+    },
+  });
+}
