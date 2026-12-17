@@ -694,7 +694,22 @@
     width: 0;
     height: 0;
     overflow: hidden;
+    opacity: 0;
     pointer-events: none;
+  }
+
+  .skill-logo {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex-shrink: 0;
+    display: inline-block;
+    transition: transform 0.25s var(--ease-expo-out);
+  }
+
+  .skill-logo-lg {
+    width: 1.75rem;
+    height: 1.75rem;
+    display: block;
   }
 
   .ui-icon {
@@ -3824,8 +3839,16 @@
   }
 
   .tile-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-size: 0.7rem;
-    opacity: 0.85;
+    opacity: 0.9;
+  }
+
+  .tile-badge-icon {
+    width: 0.95rem;
+    height: 0.95rem;
   }
 
   .project-tile-dark .tile-num { color: var(--color-gold-studio); }
@@ -3914,13 +3937,14 @@
     white-space: nowrap;
   }
 
-  /* PAGE 06: TECHNOLOGY & SKILLS — Minimalist Swiss Specimen Ledger */
+  /* PAGE 06: TECHNOLOGY & SKILLS — Colorful Constellation Bento Showcase */
   .skills-section.paper-canvas {
     background-color: var(--surface-about);
     background-image:
-      radial-gradient(ellipse at 16% 14%, rgb(254 197 4 / 0.09), transparent 52%),
-      radial-gradient(ellipse at 86% 86%, rgb(254 197 4 / 0.07), transparent 54%);
-    background-size: 100% 100%, 100% 100%;
+      radial-gradient(ellipse 46% 38% at 14% 16%, rgb(254 197 4 / 0.14), transparent 60%),
+      radial-gradient(ellipse 44% 38% at 88% 28%, rgb(56 189 248 / 0.085), transparent 62%),
+      radial-gradient(ellipse 44% 40% at 62% 88%, rgb(236 72 153 / 0.065), transparent 62%);
+    background-size: 100% 100%;
   }
 
   .skills-top-header {
@@ -3932,22 +3956,48 @@
     margin-block-end: clamp(2.5rem, 4.5vw, 3.75rem);
   }
 
-  .stack-inspector-whisper {
-    border-inline-start: 2px solid var(--color-gold-studio);
-    padding-inline-start: 1.1rem;
-    max-width: 34rem;
+  .stack-inspector-dock {
+    padding: 0.95rem 1.25rem;
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 0.88);
+    backdrop-filter: blur(10px);
+    color: var(--color-ink);
+    border: 1.5px solid color-mix(in oklab, var(--active-skill-color, #fec504) 44%, rgb(13 13 13 / 0.12));
+    max-width: 35rem;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 16px 36px color-mix(in oklab, var(--active-skill-color, #fec504) 15%, rgb(13 13 13 / 0.06));
+    transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  .inspector-icon-orb {
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 0.8rem;
+    background: color-mix(in oklab, var(--active-skill-color, #61DAFB) 12%, #ffffff);
+    border: 1px solid color-mix(in oklab, var(--active-skill-color, #61DAFB) 34%, transparent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .inspector-text-wrap {
     display: flex;
     flex-direction: column;
-    gap: 0.28rem;
+    gap: 0.24rem;
+    min-width: 0;
   }
 
   .inspector-key {
-    color: var(--color-gold-deep);
+    color: color-mix(in oklab, var(--active-skill-color, #b48400) 72%, #111111);
     font-size: 0.69rem;
-    font-weight: 600;
+    font-weight: 700;
   }
 
-  .stack-inspector-whisper .skills-note-live {
+  .stack-inspector-dock .skills-note-live {
     padding: 0;
     margin: 0;
     background: none;
@@ -3955,88 +4005,121 @@
     border-radius: 0;
     color: #3f3f46;
     font-family: var(--font-body);
-    font-size: 0.94rem;
-    line-height: 1.55;
-    max-width: 44ch;
+    font-size: 0.91rem;
+    line-height: 1.5;
   }
 
-  .skills-tracks-wrap {
-    border-block-start: 1px solid rgb(13 13 13 / 0.11);
-  }
-
-  .skills-track-row {
+  .skills-bento-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem 2.25rem;
-    align-items: center;
-    padding: clamp(1.35rem, 2.3vw, 1.9rem) 0.5rem;
-    border-block-end: 1px solid rgb(13 13 13 / 0.11);
-    transition: background-color 0.24s ease;
+    gap: clamp(1.1rem, 2vw, 1.45rem);
   }
 
-  .skills-track-row:hover {
-    background: rgb(254 197 4 / 0.05);
-  }
-
-  @media (min-width: 50rem) {
-    .skills-track-row {
-      grid-template-columns: minmax(14.5rem, 0.34fr) 1fr;
+  @media (min-width: 44rem) {
+    .skills-bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .track-idx {
+  @media (min-width: 64rem) {
+    .skills-bento-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .skills-bento-card {
+    min-width: 0;
+    position: relative;
+    border-radius: 1.1rem;
+    padding: clamp(1.35rem, 2.4vw, 1.8rem);
+    background: rgb(255 255 255 / 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgb(13 13 13 / 0.09);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    box-shadow: 0 14px 36px rgb(13 13 13 / 0.04);
+    transition: transform 0.3s var(--ease-expo-out), border-color 0.25s ease, box-shadow 0.3s ease;
+  }
+
+  .skills-bento-card:hover {
+    transform: translateY(-4px);
+    border-color: rgb(13 13 13 / 0.18);
+    box-shadow: 0 22px 46px rgb(13 13 13 / 0.08);
+  }
+
+  .bento-card-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-block-end: 0.85rem;
+    border-block-end: 1px solid rgb(13 13 13 / 0.08);
+  }
+
+  .bento-cat-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    color: var(--color-gold-deep);
-    font-size: 0.69rem;
+    font-size: 0.68rem;
+    color: #52525b;
   }
 
-  .track-cat-icon {
-    width: 0.88rem;
-    height: 0.88rem;
+  .bento-accent-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
 
-  .track-cat-col h3 {
+  .bento-card-head h3 {
     font-family: var(--font-display);
-    font-size: clamp(1.3rem, 1.05rem + 0.72vw, 1.85rem);
+    font-size: clamp(1.35rem, 1.15rem + 0.65vw, 1.78rem);
     font-weight: 900;
     text-transform: uppercase;
     line-height: 1;
-    margin-block-start: 0.22rem;
     color: var(--color-ink);
   }
 
-  .track-keys-col {
+  .bento-chips-wrap {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
+    gap: 0.6rem;
   }
 
-  .specimen-token {
-    border-radius: 0.4rem;
-    background: rgb(255 255 255 / 0.72);
-    border: 1px solid rgb(13 13 13 / 0.14);
-    padding: 0.5rem 0.95rem;
-    font-size: 0.86rem;
-    font-weight: 500;
-    color: var(--color-ink);
-    box-shadow: none;
+  .skill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.52rem;
+    min-block-size: 2.55rem;
+    border-radius: 0.65rem;
+    background: #ffffff;
+    border: 1px solid rgb(13 13 13 / 0.12);
+    padding: 0.42rem 0.88rem 0.42rem 0.58rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #18181b;
+    box-shadow: 0 2px 6px rgb(13 13 13 / 0.03);
     transition:
-      transform 0.2s var(--ease-expo-out),
-      background-color 0.2s ease,
-      color 0.2s ease,
-      border-color 0.2s ease;
+      transform 0.22s var(--ease-expo-out),
+      background-color 0.22s ease,
+      color 0.22s ease,
+      border-color 0.22s ease,
+      box-shadow 0.22s ease;
   }
 
-  .specimen-token:hover,
-  .specimen-token.is-active,
-  .specimen-token:active {
-    background: var(--color-obsidian);
-    color: var(--color-gold-studio);
-    border-color: var(--color-obsidian);
+  .skill-chip:hover,
+  .skill-chip.is-active,
+  .skill-chip:active {
+    background: color-mix(in oklab, var(--skill-color, #fec504) 11%, #ffffff);
+    color: #0b0b0c;
+    border-color: var(--skill-color, #fec504);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgb(13 13 13 / 0.1);
+    box-shadow: 0 10px 24px color-mix(in oklab, var(--skill-color, #fec504) 26%, transparent);
+  }
+
+  .skill-chip:hover .skill-logo,
+  .skill-chip.is-active .skill-logo {
+    transform: scale(1.1);
   }
 
   .skills-credentials-foot {
@@ -5598,7 +5681,7 @@
     .contact-title,
     .cap-track-title,
     .tile-title,
-    .track-cat-col h3,
+    .bento-card-head h3,
     .step-row-title,
     .orbital-phase-num,
     .footer-first,
@@ -5625,7 +5708,7 @@
     .story-tab,
     .filter-btn,
     .stack-pill,
-    .specimen-token,
+    .skill-chip,
     .cap-track-stack,
     .tile-stack-line,
     .approach-deliverable,
@@ -5648,7 +5731,7 @@
     animation: skeleton-shimmer 2.1s linear infinite;
   }
 
-  html.is-blueprint main :is(.btn-primary, .btn-ghost, .hero-role-flipper, .copy-email-btn, .footer-spark-btn, .social-pill) > *,
+  html.is-blueprint main :is(.btn-primary, .btn-ghost, .hero-role-flipper, .copy-email-btn, .footer-spark-btn, .social-pill, .skill-chip) > *,
   html.is-blueprint main .lab-custom-input::placeholder {
     visibility: hidden;
     color: transparent;
@@ -5681,7 +5764,8 @@
     .mode-btn,
     .word-chip,
     .stack-pill,
-    .specimen-token,
+    .skills-bento-card,
+    .skill-chip,
     .metric-card,
     .deck-card,
     .cap-track-row,

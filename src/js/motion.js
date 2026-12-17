@@ -461,15 +461,15 @@ function initWorkAndLabMotion() {
     });
   }
 
-  if (document.querySelector('.skills-track-row')) {
-    gsap.from('.skills-track-row', {
-      y: 22,
-      duration: 0.5,
-      stagger: 0.055,
+  if (document.querySelector('.skills-bento-card')) {
+    gsap.from('.skills-bento-card', {
+      y: 24,
+      duration: 0.52,
+      stagger: 0.06,
       ease: 'power3.out',
       clearProps: 'transform',
       scrollTrigger: {
-        trigger: '.skills-tracks-wrap',
+        trigger: '.skills-bento-grid',
         start: 'top 86%',
         once: true,
       },

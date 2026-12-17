@@ -641,6 +641,8 @@ function initCapabilityQuad() {
 function initStackMatrix() {
   const noteEl = document.querySelector('[data-stack-note]');
   const titleEl = document.querySelector('[data-stack-title]');
+  const dockEl = document.querySelector('[data-stack-dock]');
+  const iconUseEl = document.querySelector('[data-stack-icon-use]');
   const pills = Array.from(document.querySelectorAll('.stack-pill'));
   if (!noteEl || !pills.length) return;
 
@@ -648,6 +650,11 @@ function initStackMatrix() {
     const showNote = (isClick = false) => {
       pills.forEach((p) => p.classList.remove('is-active'));
       pill.classList.add('is-active');
+      const brandColor = pill.dataset.brandColor || '#fec504';
+      if (dockEl) dockEl.style.setProperty('--active-skill-color', brandColor);
+      if (iconUseEl && pill.dataset.skillIcon) {
+        iconUseEl.setAttribute('href', `#${pill.dataset.skillIcon}`);
+      }
       if (titleEl) {
         const name = (pill.dataset.skillName || pill.textContent || '').toUpperCase();
         titleEl.textContent = `${name} // IN PRODUCTION`;
