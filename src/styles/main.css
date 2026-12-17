@@ -676,6 +676,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.36rem;
     min-block-size: 2rem;
     padding: 0.28rem 0.65rem;
     border-radius: var(--radius-pill);
@@ -685,6 +686,60 @@
     letter-spacing: 0.08em;
     white-space: nowrap;
     transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.2s ease;
+  }
+
+  /* Shared Crisp Studio SVG Icons & Animated Audio Equalizer */
+  .ui-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ui-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .ui-icon-xs {
+    width: 0.82rem;
+    height: 0.82rem;
+  }
+
+  .sfx-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 0.68rem;
+  }
+
+  .sfx-eq span {
+    width: 2px;
+    height: 30%;
+    border-radius: 1px;
+    background: currentColor;
+    transition: height 0.2s ease;
+  }
+
+  .studio-action-pill.is-active .sfx-eq span {
+    animation: eq-bounce 0.85s ease-in-out infinite;
+  }
+
+  .studio-action-pill.is-active .sfx-eq span:nth-child(2) {
+    animation-delay: -0.35s;
+  }
+
+  .studio-action-pill.is-active .sfx-eq span:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+
+  @keyframes eq-bounce {
+    0%, 100% { height: 32%; }
+    50% { height: 100%; }
   }
 
   .studio-action-pill:hover {
@@ -3452,10 +3507,18 @@
   }
 
   .cap-track-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     color: var(--track-accent, var(--color-gold-studio));
     font-size: 0.7rem;
-    min-width: 3.4rem;
-    opacity: 0.88;
+    min-width: 4.4rem;
+    opacity: 0.9;
+  }
+
+  .cap-row-icon {
+    width: 0.92rem;
+    height: 0.92rem;
   }
 
   .cap-track-title {
@@ -3922,8 +3985,16 @@
   }
 
   .track-idx {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     color: var(--color-gold-deep);
     font-size: 0.69rem;
+  }
+
+  .track-cat-icon {
+    width: 0.88rem;
+    height: 0.88rem;
   }
 
   .track-cat-col h3 {
@@ -3980,6 +4051,9 @@
   }
 
   .skills-resume-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
     color: var(--color-ink);
     font-weight: 700;
     border-block-end: 1.5px solid var(--color-gold-studio);
@@ -4136,6 +4210,12 @@
     transition: background-color 0.24s ease;
   }
 
+  @media (min-width: 72rem) {
+    .approach-step-row {
+      padding-inline-end: 2.25rem;
+    }
+  }
+
   .approach-step-row::before {
     content: "";
     position: absolute;
@@ -4158,11 +4238,30 @@
     transform: scaleY(1);
   }
 
+  .step-row-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 3.6rem;
+  }
+
   .step-row-num {
     font-size: 0.7rem;
     color: var(--color-gold-studio);
-    min-width: 2rem;
     opacity: 0.85;
+  }
+
+  .step-row-icon {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: rgb(255 255 255 / 0.42);
+    transition: color 0.22s ease, transform 0.25s var(--ease-expo-out);
+  }
+
+  .approach-step-row.is-active .step-row-icon,
+  .approach-step-row:hover .step-row-icon {
+    color: var(--color-gold-studio);
+    transform: scale(1.08);
   }
 
   .step-row-title {
@@ -4544,8 +4643,9 @@
   .social-pill {
     display: inline-flex;
     align-items: center;
+    gap: 0.48rem;
     min-block-size: 2.75rem;
-    padding: 0.5rem 1.15rem;
+    padding: 0.5rem 1.1rem;
     border-radius: var(--radius-pill);
     border: 1.5px solid var(--color-ink);
     font-weight: 600;
@@ -4744,6 +4844,24 @@
     color: var(--color-gold-studio);
   }
 
+  .cipher-label-wrap {
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.52rem;
+  }
+
+  .cipher-icon {
+    width: 0.92rem;
+    height: 0.92rem;
+    color: rgb(255 255 255 / 0.56);
+    transition: color 0.2s ease;
+  }
+
+  .cipher-link:hover .cipher-icon {
+    color: var(--color-gold-studio);
+  }
+
   .cipher-label {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -4755,8 +4873,8 @@
   }
 
   .cipher-btn .cipher-label {
-    font-size: clamp(0.64rem, 0.58rem + 0.24vw, 0.78rem);
-    letter-spacing: 0.025em;
+    font-size: clamp(0.59rem, 0.53rem + 0.24vw, 0.78rem);
+    letter-spacing: 0.02em;
   }
 
   .cipher-tag {

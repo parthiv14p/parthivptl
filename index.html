@@ -60,6 +60,96 @@
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
+  <!-- Shared Inline SVG Symbol Sprite (Zero External Font Overhead) -->
+  <svg class="ui-sprite" aria-hidden="true" hidden>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+    </symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M18.9 3H22l-6.8 7.8L23 21h-6.1l-4.8-6.3L6.6 21H3.5l7.2-8.3L1.5 3h6.2l4.3 5.7L18.9 3Zm-1.1 16.1h1.7L6.3 4.8H4.5l13.3 14.3Z"/>
+    </symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="5"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+      <path d="m3 7 9 6 9-6"/>
+    </symbol>
+    <symbol id="i-resume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="8" y1="13" x2="16" y2="13"/>
+      <line x1="8" y1="17" x2="13" y2="17"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+      <polyline points="2 12 12 17 22 12"/>
+      <polyline points="2 17 12 22 22 17"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M2 12h20"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+      <path d="M19 3v4M21 5h-4M5 17v4M7 19H3"/>
+    </symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+      <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+      <path d="M2 2l7.586 7.586"/>
+      <circle cx="11" cy="11" r="2"/>
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="16 18 22 12 16 6"/>
+      <polyline points="8 6 2 12 8 18"/>
+    </symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </symbol>
+    <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="3" width="20" height="8" rx="2"/>
+      <rect x="2" y="13" width="20" height="8" rx="2"/>
+      <line x1="6" y1="7" x2="6.01" y2="7"/>
+      <line x1="6" y1="17" x2="6.01" y2="17"/>
+    </symbol>
+    <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5" rx="9" ry="3"/>
+      <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+    </symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+    </symbol>
+    <symbol id="i-blueprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/>
+      <line x1="9" y1="3" x2="9" y2="18"/>
+      <line x1="15" y1="6" x2="15" y2="21"/>
+    </symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+      <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+    </symbol>
+    <symbol id="i-xray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+      <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+  </svg>
+
   <!-- Split-Horizon Orbital Monogram & Dual-Blade Curtain Preloader -->
   <div class="preloader" data-preloader>
     <div class="preloader-blade preloader-blade-top" aria-hidden="true"></div>
@@ -162,14 +252,14 @@
           data-sfx-toggle
           aria-pressed="true"
           title="Toggle synthesized studio audio feedback (Shortcut: M)"
-        >SFX · ON</button>
+        ><span class="sfx-eq" aria-hidden="true"><span></span><span></span><span></span></span><span data-sfx-label>SFX · ON</span></button>
         <button
           type="button"
           class="studio-action-pill mono-tag"
           data-blueprint-toggle
           aria-pressed="false"
           title="Toggle X-Ray Skeleton Scan Mode (Shortcut: X)"
-        >X-RAY</button>
+        ><svg class="ui-icon ui-icon-xs" aria-hidden="true"><use href="#i-xray"/></svg><span data-blueprint-label>X-RAY</span></button>
         <button
           type="button"
           class="studio-action-pill studio-cmd-pill mono-tag"
@@ -532,7 +622,7 @@
             <!-- A. SOFTWARE & DIGITAL PRODUCTS -->
             <article class="cap-track-row is-active" data-cap-mode="software" data-accent="gold" tabindex="0">
               <div class="cap-track-head">
-                <span class="cap-track-num mono-tag">A &mdash; 01</span>
+                <span class="cap-track-num mono-tag"><svg class="ui-icon cap-row-icon" aria-hidden="true"><use href="#i-layers"/></svg>A &mdash; 01</span>
                 <h3 class="cap-track-title">SOFTWARE &amp; DIGITAL PRODUCTS</h3>
               </div>
               <p class="cap-track-desc">
@@ -544,7 +634,7 @@
             <!-- B. WEB DEVELOPMENT -->
             <article class="cap-track-row" data-cap-mode="web" data-accent="ivory" tabindex="0">
               <div class="cap-track-head">
-                <span class="cap-track-num mono-tag">B &mdash; 02</span>
+                <span class="cap-track-num mono-tag"><svg class="ui-icon cap-row-icon" aria-hidden="true"><use href="#i-globe"/></svg>B &mdash; 02</span>
                 <h3 class="cap-track-title">WEB DEVELOPMENT</h3>
               </div>
               <p class="cap-track-desc">
@@ -556,7 +646,7 @@
             <!-- C. AI & AUTOMATION -->
             <article class="cap-track-row" data-cap-mode="ai" data-accent="cyan" tabindex="0">
               <div class="cap-track-head">
-                <span class="cap-track-num mono-tag">C &mdash; 03</span>
+                <span class="cap-track-num mono-tag"><svg class="ui-icon cap-row-icon" aria-hidden="true"><use href="#i-sparkles"/></svg>C &mdash; 03</span>
                 <h3 class="cap-track-title">AI &amp; AUTOMATION</h3>
               </div>
               <p class="cap-track-desc">
@@ -568,7 +658,7 @@
             <!-- D. BRANDING & VISUAL DESIGN -->
             <article class="cap-track-row" data-cap-mode="brand" data-accent="amber" tabindex="0">
               <div class="cap-track-head">
-                <span class="cap-track-num mono-tag">D &mdash; 04</span>
+                <span class="cap-track-num mono-tag"><svg class="ui-icon cap-row-icon" aria-hidden="true"><use href="#i-pen"/></svg>D &mdash; 04</span>
                 <h3 class="cap-track-title">BRANDING &amp; VISUAL DESIGN</h3>
               </div>
               <p class="cap-track-desc">
@@ -765,7 +855,7 @@
         <div class="skills-tracks-wrap">
           <div class="skills-track-row">
             <div class="track-cat-col">
-              <span class="mono-tag track-idx">01 // FRONTEND</span>
+              <span class="mono-tag track-idx"><svg class="ui-icon track-cat-icon" aria-hidden="true"><use href="#i-code"/></svg>01 // FRONTEND</span>
               <h3>Interfaces &amp; Speed</h3>
             </div>
             <div class="track-keys-col">
@@ -779,7 +869,7 @@
 
           <div class="skills-track-row">
             <div class="track-cat-col">
-              <span class="mono-tag track-idx">02 // CREATIVE DEV</span>
+              <span class="mono-tag track-idx"><svg class="ui-icon track-cat-icon" aria-hidden="true"><use href="#i-cube"/></svg>02 // CREATIVE DEV</span>
               <h3>3D &amp; Kinetic Web</h3>
             </div>
             <div class="track-keys-col">
@@ -791,7 +881,7 @@
 
           <div class="skills-track-row">
             <div class="track-cat-col">
-              <span class="mono-tag track-idx">03 // BACKEND</span>
+              <span class="mono-tag track-idx"><svg class="ui-icon track-cat-icon" aria-hidden="true"><use href="#i-server"/></svg>03 // BACKEND</span>
               <h3>Server &amp; APIs</h3>
             </div>
             <div class="track-keys-col">
@@ -804,7 +894,7 @@
 
           <div class="skills-track-row">
             <div class="track-cat-col">
-              <span class="mono-tag track-idx">04 // DATABASE</span>
+              <span class="mono-tag track-idx"><svg class="ui-icon track-cat-icon" aria-hidden="true"><use href="#i-db"/></svg>04 // DATABASE</span>
               <h3>Data Architecture</h3>
             </div>
             <div class="track-keys-col">
@@ -815,7 +905,7 @@
 
           <div class="skills-track-row">
             <div class="track-cat-col">
-              <span class="mono-tag track-idx">05 // AI &amp; AUTOMATION</span>
+              <span class="mono-tag track-idx"><svg class="ui-icon track-cat-icon" aria-hidden="true"><use href="#i-sparkles"/></svg>05 // AI &amp; AUTOMATION</span>
               <h3>Intelligent Systems</h3>
             </div>
             <div class="track-keys-col">
@@ -828,7 +918,7 @@
 
           <div class="skills-track-row">
             <div class="track-cat-col">
-              <span class="mono-tag track-idx">06 // CREATIVE</span>
+              <span class="mono-tag track-idx"><svg class="ui-icon track-cat-icon" aria-hidden="true"><use href="#i-pen"/></svg>06 // CREATIVE</span>
               <h3>Brand &amp; Design</h3>
             </div>
             <div class="track-keys-col">
@@ -842,7 +932,7 @@
 
         <div class="skills-credentials-foot">
           <span class="mono-tag">CERTIFICATIONS: WEB DEVELOPMENT &middot; PYTHON &middot; PHP &middot; CYBER SECURITY</span>
-          <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="mono-tag skills-resume-link">DOWNLOAD ATS RESUME (PDF) &nearr;</a>
+          <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="mono-tag skills-resume-link"><svg class="ui-icon ui-icon-xs" aria-hidden="true"><use href="#i-resume"/></svg><span>DOWNLOAD ATS RESUME (PDF) &nearr;</span></a>
         </div>
       </div>
     </section>
@@ -889,7 +979,7 @@
           <!-- RIGHT: 5 Clean Hairline Stage Selectors -->
           <div class="approach-steps-col" role="tablist" aria-label="Five stages of my product building process">
             <button type="button" role="tab" aria-selected="true" class="approach-step-row is-active" data-approach-step="0">
-              <span class="step-row-num mono-tag">01</span>
+              <span class="step-row-meta"><span class="step-row-num mono-tag">01</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-compass"/></svg></span>
               <div class="step-row-copy">
                 <h3 class="step-row-title">Discover</h3>
                 <p class="step-row-sub">Understand the problem.</p>
@@ -898,7 +988,7 @@
             </button>
 
             <button type="button" role="tab" aria-selected="false" class="approach-step-row" data-approach-step="1">
-              <span class="step-row-num mono-tag">02</span>
+              <span class="step-row-meta"><span class="step-row-num mono-tag">02</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-blueprint"/></svg></span>
               <div class="step-row-copy">
                 <h3 class="step-row-title">Strategize</h3>
                 <p class="step-row-sub">Plan the solution.</p>
@@ -907,7 +997,7 @@
             </button>
 
             <button type="button" role="tab" aria-selected="false" class="approach-step-row" data-approach-step="2">
-              <span class="step-row-num mono-tag">03</span>
+              <span class="step-row-meta"><span class="step-row-num mono-tag">03</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-pen"/></svg></span>
               <div class="step-row-copy">
                 <h3 class="step-row-title">Design</h3>
                 <p class="step-row-sub">Create the experience.</p>
@@ -916,7 +1006,7 @@
             </button>
 
             <button type="button" role="tab" aria-selected="false" class="approach-step-row" data-approach-step="3">
-              <span class="step-row-num mono-tag">04</span>
+              <span class="step-row-meta"><span class="step-row-num mono-tag">04</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-code"/></svg></span>
               <div class="step-row-copy">
                 <h3 class="step-row-title">Develop</h3>
                 <p class="step-row-sub">Build and refine.</p>
@@ -925,7 +1015,7 @@
             </button>
 
             <button type="button" role="tab" aria-selected="false" class="approach-step-row" data-approach-step="4">
-              <span class="step-row-num mono-tag">05</span>
+              <span class="step-row-meta"><span class="step-row-num mono-tag">05</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-rocket"/></svg></span>
               <div class="step-row-copy">
                 <h3 class="step-row-title">Deliver</h3>
                 <p class="step-row-sub">Launch and improve.</p>
@@ -1028,6 +1118,7 @@
 
             <div class="copy-email-row">
               <button type="button" class="copy-email-btn magnetic" data-magnetic data-copy-email="parthivp1403@gmail.com">
+                <svg class="ui-icon" aria-hidden="true"><use href="#i-mail"/></svg>
                 <span class="copy-label">parthivp1403@gmail.com</span>
                 <span class="copy-badge mono-tag" data-copy-badge>COPY EMAIL</span>
               </button>
@@ -1035,11 +1126,11 @@
             </div>
 
             <div class="social-links-row">
-              <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="social-pill"><span class="roll-link" data-roll-link><span>Resume (PDF) &nearr;</span></span></a>
-              <a href="https://github.com/parthiv14p" target="_blank" rel="noopener noreferrer" class="social-pill"><span class="roll-link" data-roll-link><span>GitHub &nearr;</span></span></a>
-              <a href="https://www.linkedin.com/in/parthiv-patel-40ba063a3?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_ios" target="_blank" rel="noopener noreferrer" class="social-pill"><span class="roll-link" data-roll-link><span>LinkedIn &nearr;</span></span></a>
-              <a href="https://x.com/Parthivp17" target="_blank" rel="noopener noreferrer" class="social-pill"><span class="roll-link" data-roll-link><span>X / Twitter &nearr;</span></span></a>
-              <a href="https://www.instagram.com/parthiv_ptl14?lqvp=MTlveGg5ZHIzcDJqYw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-pill"><span class="roll-link" data-roll-link><span>Instagram &nearr;</span></span></a>
+              <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="social-pill"><svg class="ui-icon" aria-hidden="true"><use href="#i-resume"/></svg><span class="roll-link" data-roll-link><span>Resume (PDF) &nearr;</span></span></a>
+              <a href="https://github.com/parthiv14p" target="_blank" rel="noopener noreferrer" class="social-pill"><svg class="ui-icon" aria-hidden="true"><use href="#i-github"/></svg><span class="roll-link" data-roll-link><span>GitHub &nearr;</span></span></a>
+              <a href="https://www.linkedin.com/in/parthiv-patel-40ba063a3?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_ios" target="_blank" rel="noopener noreferrer" class="social-pill"><svg class="ui-icon" aria-hidden="true"><use href="#i-linkedin"/></svg><span class="roll-link" data-roll-link><span>LinkedIn &nearr;</span></span></a>
+              <a href="https://x.com/Parthivp17" target="_blank" rel="noopener noreferrer" class="social-pill"><svg class="ui-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="roll-link" data-roll-link><span>X / Twitter &nearr;</span></span></a>
+              <a href="https://www.instagram.com/parthiv_ptl14?lqvp=MTlveGg5ZHIzcDJqYw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-pill"><svg class="ui-icon" aria-hidden="true"><use href="#i-instagram"/></svg><span class="roll-link" data-roll-link><span>Instagram &nearr;</span></span></a>
             </div>
           </div>
 
@@ -1095,42 +1186,42 @@
                 <li>
                   <a href="https://github.com/parthiv14p" target="_blank" rel="noopener noreferrer" class="cipher-link" data-scramble="GITHUB">
                     <span class="cipher-idx mono-tag">01</span>
-                    <span class="cipher-label">GITHUB</span>
+                    <span class="cipher-label-wrap"><svg class="ui-icon cipher-icon" aria-hidden="true"><use href="#i-github"/></svg><span class="cipher-label">GITHUB</span></span>
                     <span class="cipher-arrow" aria-hidden="true">&nearr;</span>
                   </a>
                 </li>
                 <li>
                   <a href="https://www.linkedin.com/in/parthiv-patel-40ba063a3?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_ios" target="_blank" rel="noopener noreferrer" class="cipher-link" data-scramble="LINKEDIN">
                     <span class="cipher-idx mono-tag">02</span>
-                    <span class="cipher-label">LINKEDIN</span>
+                    <span class="cipher-label-wrap"><svg class="ui-icon cipher-icon" aria-hidden="true"><use href="#i-linkedin"/></svg><span class="cipher-label">LINKEDIN</span></span>
                     <span class="cipher-arrow" aria-hidden="true">&nearr;</span>
                   </a>
                 </li>
                 <li>
                   <a href="https://x.com/Parthivp17" target="_blank" rel="noopener noreferrer" class="cipher-link" data-scramble="X / TWITTER">
                     <span class="cipher-idx mono-tag">03</span>
-                    <span class="cipher-label">X / TWITTER</span>
+                    <span class="cipher-label-wrap"><svg class="ui-icon cipher-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="cipher-label">X / TWITTER</span></span>
                     <span class="cipher-arrow" aria-hidden="true">&nearr;</span>
                   </a>
                 </li>
                 <li>
                   <a href="https://www.instagram.com/parthiv_ptl14?lqvp=MTlveGg5ZHIzcDJqYw%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="cipher-link" data-scramble="INSTAGRAM">
                     <span class="cipher-idx mono-tag">04</span>
-                    <span class="cipher-label">INSTAGRAM</span>
+                    <span class="cipher-label-wrap"><svg class="ui-icon cipher-icon" aria-hidden="true"><use href="#i-instagram"/></svg><span class="cipher-label">INSTAGRAM</span></span>
                     <span class="cipher-arrow" aria-hidden="true">&nearr;</span>
                   </a>
                 </li>
                 <li>
                   <button type="button" class="cipher-link cipher-btn" data-scramble="PARTHIVP1403@GMAIL.COM" data-footer-copy="parthivp1403@gmail.com">
                     <span class="cipher-idx mono-tag">05</span>
-                    <span class="cipher-label" data-footer-copy-label>PARTHIVP1403@GMAIL.COM</span>
+                    <span class="cipher-label-wrap"><svg class="ui-icon cipher-icon cipher-mail-icon" aria-hidden="true"><use href="#i-mail"/></svg><span class="cipher-label" data-footer-copy-label>PARTHIVP1403@GMAIL.COM</span></span>
                     <span class="cipher-tag mono-tag">COPY</span>
                   </button>
                 </li>
                 <li>
                   <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="cipher-link" data-scramble="RESUME (PDF)">
                     <span class="cipher-idx mono-tag">06</span>
-                    <span class="cipher-label">RESUME (PDF)</span>
+                    <span class="cipher-label-wrap"><svg class="ui-icon cipher-icon" aria-hidden="true"><use href="#i-resume"/></svg><span class="cipher-label">RESUME (PDF)</span></span>
                     <span class="cipher-arrow" aria-hidden="true">&nearr;</span>
                   </a>
                 </li>

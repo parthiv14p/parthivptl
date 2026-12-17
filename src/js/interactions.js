@@ -138,9 +138,14 @@ function initStudioControlsAndCommandDeck() {
   const cmdSearch = cmdDialog?.querySelector('[data-cmd-search]');
   const cmdItems = cmdDialog ? Array.from(cmdDialog.querySelectorAll('[data-cmd-action]')) : [];
 
+  const sfxLabelEl = sfxBtn?.querySelector('[data-sfx-label]');
+  const bpLabelEl = bpBtn?.querySelector('[data-blueprint-label]');
+
   function setSfxState(enabled) {
     if (!sfxBtn) return;
-    sfxBtn.textContent = enabled ? 'SFX · ON' : 'SFX · OFF';
+    const nextText = enabled ? 'SFX · ON' : 'SFX · OFF';
+    if (sfxLabelEl) sfxLabelEl.textContent = nextText;
+    else sfxBtn.textContent = nextText;
     sfxBtn.setAttribute('aria-pressed', String(enabled));
     sfxBtn.classList.toggle('is-active', enabled);
   }
@@ -159,9 +164,11 @@ function initStudioControlsAndCommandDeck() {
     const active = document.documentElement.classList.toggle('is-blueprint');
     sfx.playXRay(active);
     if (bpBtn) {
+      const nextText = active ? 'X-RAY · ON' : 'X-RAY';
       bpBtn.setAttribute('aria-pressed', String(active));
       bpBtn.classList.toggle('is-active', active);
-      bpBtn.textContent = active ? 'X-RAY · ON' : 'X-RAY';
+      if (bpLabelEl) bpLabelEl.textContent = nextText;
+      else bpBtn.textContent = nextText;
     }
     if (xrayStatusEl) {
       let msg = active ? 'X-Ray Skeleton view activated.' : 'X-Ray Skeleton view exited.';
