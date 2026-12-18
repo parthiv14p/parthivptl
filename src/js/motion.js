@@ -208,19 +208,24 @@ function initHeroScrollAndPointer() {
 
   if (!hero) return;
 
-  const heroScrollTl = gsap.timeline({
-    scrollTrigger: {
-      trigger: hero,
-      start: 'top top',
-      end: 'bottom top',
-      scrub: 0.5,
-    },
-  });
+  // Apply horizontal split parallax ONLY on wide multi-column desktop screens;
+  // mobile stacked text remains stationary while scrolling down for crisp readability.
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 64rem)', () => {
+    const heroScrollTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: hero,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 0.5,
+      },
+    });
 
-  if (nameCol) heroScrollTl.to(nameCol, { x: -48, y: -32, ease: 'none' }, 0);
-  if (introCol) heroScrollTl.to(introCol, { x: 48, y: -42, ease: 'none' }, 0);
-  if (portraitImgEl) heroScrollTl.to(portraitImgEl, { scale: 1.07, y: 24, ease: 'none' }, 0);
-  if (watermark) heroScrollTl.to(watermark, { xPercent: -8, ease: 'none' }, 0);
+    if (nameCol) heroScrollTl.to(nameCol, { x: -48, y: -32, ease: 'none' }, 0);
+    if (introCol) heroScrollTl.to(introCol, { x: 48, y: -42, ease: 'none' }, 0);
+    if (portraitImgEl) heroScrollTl.to(portraitImgEl, { scale: 1.07, y: 24, ease: 'none' }, 0);
+    if (watermark) heroScrollTl.to(watermark, { xPercent: -8, ease: 'none' }, 0);
+  });
 
   if (parallaxImg && window.matchMedia('(pointer: fine)').matches) {
     const imgX = gsap.quickTo(parallaxImg, 'x', { duration: 0.5, ease: 'power3.out' });
@@ -525,15 +530,15 @@ function initFooterMotion() {
   });
 
   gsap.from(footerWord.querySelectorAll('.k-char'), {
-    yPercent: 50,
-    rotate: 3,
-    stagger: 0.025,
+    y: 22,
+    duration: 0.52,
+    stagger: 0.022,
     ease: 'power3.out',
+    clearProps: 'transform',
     scrollTrigger: {
       trigger: '.footer-col-center',
-      start: 'top 95%',
-      end: 'bottom bottom',
-      scrub: 0.45,
+      start: 'top 92%',
+      once: true,
     },
   });
 }

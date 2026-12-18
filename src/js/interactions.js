@@ -11,7 +11,7 @@ export function initInteractions() {
   initRoleFlipper();
   initPhilosophyLens();
   initStudioControlsAndCommandDeck();
-  initAboutSwipeDeck();
+  initAboutRealityAperture();
   initAboutTabs();
   initCapabilityQuad();
   initStackMatrix();
@@ -318,201 +318,146 @@ const PROJECT_ART_SVGS = {
     '<circle cx="120" cy="60" r="24" stroke="currentColor" stroke-width="1.7"/><circle cx="48" cy="34" r="9" stroke="currentColor" stroke-width="1.4"/><circle cx="48" cy="86" r="9" stroke="currentColor" stroke-width="1.4"/><circle cx="192" cy="34" r="9" stroke="currentColor" stroke-width="1.4"/><circle cx="192" cy="86" r="9" stroke="currentColor" stroke-width="1.4"/><path d="M57 38 L98 52 M57 82 L98 68 M183 38 L142 52 M183 82 L142 68" stroke="currentColor" stroke-width="1.3"/>',
 };
 
-function initAboutSwipeDeck() {
-  const viewport = document.querySelector('[data-deck-viewport]');
-  const cards = Array.from(document.querySelectorAll('[data-deck-card]'));
+function initAboutRealityAperture() {
+  const apertureRoot = document.querySelector('[data-about-aperture]');
+  const frame = document.querySelector('[data-aperture-frame]');
+  const revealClip = document.querySelector('[data-aperture-reveal]');
+  const caliper = document.querySelector('[data-aperture-caliper]');
   const labelEl = document.querySelector('[data-edition-label]');
-  const prevBtn = document.querySelector('[data-carousel-prev]');
-  const nextBtn = document.querySelector('[data-carousel-next]');
-  const dots = Array.from(document.querySelectorAll('[data-carousel-dot]'));
+  const pctLeftEl = document.querySelector('[data-aperture-pct-left]');
+  const pctRightEl = document.querySelector('[data-aperture-pct-right]');
+  const altLayers = Array.from(document.querySelectorAll('[data-alt-layer]'));
+  const modeBtns = Array.from(document.querySelectorAll('[data-aperture-mode]'));
 
-  if (!viewport || cards.length < 3) return;
+  if (!apertureRoot || !frame || !revealClip || !caliper) return;
 
-  const labels = [
-    '01 / 03 // ORIGINAL PORTRAIT',
-    '02 / 03 // CARTOON EDITION',
-    '03 / 03 // CYBER HOLOGRAM',
-  ];
-
-  let activeIdx = 0;
-  let isHovered = false;
+  let currentMode = 'split';
+  let activeAlt = 'cyber';
+  let splitRatio = 52;
   let isDragging = false;
-  let hasHorizontalIntent = false;
-  let startX = 0;
-  let startY = 0;
-  let dragDelta = 0;
-  let movedY = 0;
+  let pointerPending = false;
+  const tweenProxy = { val: 52 };
 
-  function layoutDeck(animate = true) {
-    const total = cards.length;
-    cards.forEach((card, idx) => {
-      const offset = (idx - activeIdx + total) % total;
-      const zIndex = total - offset;
-      let targetProps;
-
-      if (offset === 0) {
-        targetProps = {
-          x: 0,
-          y: 0,
-          scale: 1,
-          rotation: 0,
-          opacity: 1,
-          zIndex,
-        };
-      } else if (offset === 1) {
-        targetProps = {
-          x: isHovered ? 24 : 14,
-          y: isHovered ? 10 : 8,
-          scale: 0.94,
-          rotation: isHovered ? 5 : 2.5,
-          opacity: 0.94,
-          zIndex,
-        };
-      } else {
-        targetProps = {
-          x: isHovered ? -22 : -12,
-          y: isHovered ? 16 : 14,
-          scale: 0.89,
-          rotation: isHovered ? -4.5 : -2.2,
-          opacity: 0.84,
-          zIndex,
-        };
-      }
-
-      card.classList.toggle('is-front', offset === 0);
-      if (animate) {
-        gsap.to(card, { ...targetProps, duration: 0.48, ease: 'power3.out', overwrite: 'auto' });
-      } else {
-        gsap.set(card, targetProps);
-      }
-    });
-
-    if (labelEl) labelEl.textContent = labels[activeIdx];
-    dots.forEach((dot, idx) => {
-      const active = idx === activeIdx;
-      dot.classList.toggle('is-active', active);
-      dot.setAttribute('aria-pressed', String(active));
+  function setAltLayer(altName) {
+    activeAlt = altName;
+    altLayers.forEach((layer) => {
+      layer.classList.toggle('is-alt-active', layer.dataset.altLayer === altName);
     });
   }
 
-  function stepDeck(dir) {
-    const outgoing = cards[activeIdx];
-    const total = cards.length;
-    const nextIdx = (activeIdx + dir + total) % total;
-    sfx.playSwipe();
-
-    gsap.to(outgoing, {
-      x: dir * 240,
-      y: -18,
-      rotation: dir * 14,
-      opacity: 0.1,
-      duration: 0.26,
-      ease: 'power2.in',
-      onComplete: () => {
-        activeIdx = nextIdx;
-        layoutDeck(true);
-      },
-    });
-  }
-
-  layoutDeck(false);
-
-  prevBtn?.addEventListener('click', () => stepDeck(-1));
-  nextBtn?.addEventListener('click', () => stepDeck(1));
-  dots.forEach((dot, idx) => {
-    dot.addEventListener('click', () => {
-      if (idx === activeIdx) return;
-      activeIdx = idx;
-      layoutDeck(true);
-    });
-  });
-
-  viewport.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    isDragging = true;
-    hasHorizontalIntent = e.pointerType === 'mouse';
-    startX = e.clientX;
-    startY = e.clientY;
-    dragDelta = 0;
-    movedY = 0;
-    if (e.pointerType === 'mouse') {
-      viewport.setPointerCapture(e.pointerId);
+  function applySplit(pct) {
+    splitRatio = Math.max(0, Math.min(100, pct));
+    const roundedLeft = Math.round(splitRatio);
+    const roundedRight = 100 - roundedLeft;
+    frame.style.setProperty('--split', `${splitRatio.toFixed(2)}%`);
+    if (pctLeftEl) pctLeftEl.textContent = `REALITY ${roundedLeft}%`;
+    if (pctRightEl) {
+      const altLabel = activeAlt === 'cartoon' ? 'TOON' : 'CYBER';
+      pctRightEl.textContent = `${altLabel} ${roundedRight}%`;
     }
+  }
+
+  function updateHeader(mode) {
+    if (!labelEl) return;
+    if (mode === 'heritage') labelEl.textContent = '01 / 03 // HERITAGE SANDSTONE';
+    else if (mode === 'cartoon') labelEl.textContent = '02 / 03 // CARTOON POP-ART';
+    else if (mode === 'cyber') labelEl.textContent = '03 / 03 // CYBER MATRIX';
+    else labelEl.textContent = `REALITY APERTURE // HERITAGE ↔ ${activeAlt === 'cartoon' ? 'CARTOON' : 'CYBER'}`;
+  }
+
+  function selectMode(mode) {
+    currentMode = mode;
+    modeBtns.forEach((btn) => {
+      const active = btn.dataset.apertureMode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    if (mode === 'cartoon') {
+      setAltLayer('cartoon');
+      tweenProxy.val = splitRatio;
+      gsap.to(tweenProxy, { val: 0, duration: 0.45, ease: 'power3.out', onUpdate: () => applySplit(tweenProxy.val) });
+    } else if (mode === 'cyber') {
+      setAltLayer('cyber');
+      tweenProxy.val = splitRatio;
+      gsap.to(tweenProxy, { val: 0, duration: 0.45, ease: 'power3.out', onUpdate: () => applySplit(tweenProxy.val) });
+    } else if (mode === 'heritage') {
+      tweenProxy.val = splitRatio;
+      gsap.to(tweenProxy, { val: 100, duration: 0.45, ease: 'power3.out', onUpdate: () => applySplit(tweenProxy.val) });
+    } else {
+      setAltLayer(activeAlt);
+      tweenProxy.val = splitRatio;
+      gsap.to(tweenProxy, { val: 52, duration: 0.42, ease: 'power3.out', onUpdate: () => applySplit(tweenProxy.val) });
+    }
+    updateHeader(mode);
+  }
+
+  applySplit(52);
+  setAltLayer('cyber');
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sfx.playTick(560);
+      selectMode(btn.dataset.apertureMode || 'split');
+    });
   });
 
-  viewport.addEventListener(
+  const updateFromClientX = (clientX, clientY) => {
+    const rect = frame.getBoundingClientRect();
+    const px = ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
+    const py = ((clientY - rect.top) / Math.max(1, rect.height)) * 100;
+    if (currentMode !== 'split') {
+      currentMode = 'split';
+      modeBtns.forEach((b) => {
+        const isSplit = b.dataset.apertureMode === 'split';
+        b.classList.toggle('is-active', isSplit);
+        b.setAttribute('aria-pressed', String(isSplit));
+      });
+      updateHeader('split');
+    }
+    applySplit(Math.max(4, Math.min(96, px)));
+    frame.style.setProperty('--mx', `${px.toFixed(1)}%`);
+    frame.style.setProperty('--my', `${py.toFixed(1)}%`);
+    if (window.matchMedia('(pointer: fine)').matches) {
+      const rx = ((py - 50) / 50) * -4.5;
+      const ry = ((px - 50) / 50) * 5.5;
+      frame.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    }
+  };
+
+  frame.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    try {
+      frame.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore synthetic events
+    }
+    updateFromClientX(e.clientX, e.clientY);
+  });
+
+  frame.addEventListener(
     'pointermove',
     (e) => {
-      const topCard = cards[activeIdx];
-      if (isDragging) {
-        dragDelta = e.clientX - startX;
-        movedY = Math.max(movedY, Math.abs(e.clientY - startY));
-        if (!hasHorizontalIntent && Math.abs(dragDelta) > 10 && Math.abs(dragDelta) > movedY) {
-          hasHorizontalIntent = true;
-          try {
-            viewport.setPointerCapture(e.pointerId);
-          } catch {
-            // ignore synthetic capture failure
-          }
-        }
-        if (hasHorizontalIntent) {
-          gsap.set(topCard, {
-            x: dragDelta,
-            rotation: dragDelta * 0.045,
-            rotationY: 0,
-            rotationX: 0,
-          });
-        }
-        return;
-      }
-
-      if (window.matchMedia('(pointer: fine)').matches) {
-        const rect = viewport.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        viewport.style.setProperty('--mx', `${((nx + 0.5) * 100).toFixed(1)}%`);
-        viewport.style.setProperty('--my', `${((ny + 0.5) * 100).toFixed(1)}%`);
-        gsap.to(topCard, {
-          rotationY: nx * 12,
-          rotationX: -ny * 10,
-          duration: 0.35,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
+      if (!isDragging && (e.pointerType !== 'mouse' || currentMode !== 'split')) return;
+      if (pointerPending) return;
+      pointerPending = true;
+      const { clientX, clientY } = e;
+      requestAnimationFrame(() => {
+        pointerPending = false;
+        updateFromClientX(clientX, clientY);
+      });
     },
     { passive: true }
   );
 
   const endDrag = () => {
-    if (!isDragging) return;
     isDragging = false;
-    if (Math.abs(dragDelta) > 42 && hasHorizontalIntent) {
-      stepDeck(dragDelta < 0 ? 1 : -1);
-    } else if (Math.abs(dragDelta) < 8 && movedY < 10) {
-      stepDeck(1);
-    } else {
-      layoutDeck(true);
-    }
-    dragDelta = 0;
-    movedY = 0;
-    hasHorizontalIntent = false;
   };
-
-  viewport.addEventListener('pointerup', endDrag);
-  viewport.addEventListener('pointercancel', endDrag);
-
-  viewport.addEventListener('pointerenter', () => {
-    isHovered = true;
-    if (!isDragging) layoutDeck(true);
-  });
-
-  viewport.addEventListener('pointerleave', () => {
-    isHovered = false;
-    if (!isDragging) {
-      gsap.to(cards[activeIdx], { rotationX: 0, rotationY: 0, duration: 0.4, ease: 'power3.out' });
-      layoutDeck(true);
-    }
+  frame.addEventListener('pointerup', endDrag);
+  frame.addEventListener('pointercancel', endDrag);
+  frame.addEventListener('pointerleave', () => {
+    isDragging = false;
+    frame.style.transform = '';
   });
 }
 
@@ -1526,7 +1471,12 @@ function initFooterCrazyDeck() {
     (e) => {
       const rect = footerEl.getBoundingClientRect();
       const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+      const dx = ((px - 50) / 50) * 4;
+      const dy = ((py - 50) / 50) * 2.5;
       footerEl.style.setProperty('--footer-x', `${px.toFixed(1)}%`);
+      footerEl.style.setProperty('--footer-dx', `${dx.toFixed(1)}px`);
+      footerEl.style.setProperty('--footer-dy', `${dy.toFixed(1)}px`);
     },
     { passive: true }
   );
