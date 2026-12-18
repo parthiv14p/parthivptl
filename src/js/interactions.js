@@ -9,6 +9,7 @@ export function initInteractions() {
   initCustomCursor();
   initMagneticElements();
   initRoleFlipper();
+  initPhilosophyLens();
   initStudioControlsAndCommandDeck();
   initAboutSwipeDeck();
   initAboutTabs();
@@ -178,13 +179,6 @@ function initStudioControlsAndCommandDeck() {
     }
   }
 
-  function triggerOverdrive() {
-    sfx.playChord();
-    window.dispatchEvent(new CustomEvent('parthiv:telemetry-spike'));
-    const anchor = document.querySelector('.brand-mark') || document.body;
-    spawnSparkBurst(anchor, 28);
-  }
-
   sfxBtn?.addEventListener('click', toggleSfx);
   bpBtn?.addEventListener('click', toggleBlueprint);
 
@@ -198,7 +192,7 @@ function initStudioControlsAndCommandDeck() {
 
   if (window.matchMedia('(pointer: fine)').matches) {
     document
-      .querySelectorAll('.nav-link, .cap-track-row, .project-tile-btn, .stack-pill, .approach-step-row, .scope-chip, .cipher-link, .btn-primary, .btn-ghost')
+      .querySelectorAll('.nav-link, .phil-tab, .cap-track-row, .vault-row-btn, .stage-open-btn, .stack-pill, .approach-tab, .bp-step-btn, .scope-chip, .cipher-link, .btn-primary, .btn-ghost')
       .forEach((el) => {
         el.addEventListener('pointerenter', () => {
           sfx.playHover();
@@ -261,8 +255,6 @@ function initStudioControlsAndCommandDeck() {
           toggleBlueprint();
         } else if (action === 'sfx') {
           toggleSfx();
-        } else if (action === 'overdrive') {
-          triggerOverdrive();
         } else if (action === 'resume') {
           window.open('/Parthiv-Patel-Resume.pdf', '_blank', 'noopener,noreferrer');
         } else if (action === 'copy') {
@@ -668,38 +660,207 @@ function initStackMatrix() {
   });
 }
 
+const WORK_STAGE_MOCKUPS = {
+  udaan: `
+    <div class="mock-win mock-udaan">
+      <div class="mock-bar"><span>UDAAN // EVENT OPS</span><span class="mock-pill-gold">LIVE PORTAL</span></div>
+      <div class="mock-kpis">
+        <div><strong>01</strong><span>REGISTRATION INTAKE</span></div>
+        <div><strong>02</strong><span>PAYMENT VERIFIED</span></div>
+        <div><strong>03</strong><span>ORGANIZER SYNC</span></div>
+      </div>
+      <div class="mock-tracks">
+        <div class="mock-line"><span>ONBOARDING QUEUE</span><i style="width:92%"></i></div>
+        <div class="mock-line"><span>CHECK-IN LEDGER</span><i style="width:84%"></i></div>
+      </div>
+    </div>`,
+  kaviq: `
+    <div class="mock-win mock-kaviq">
+      <div class="mock-bar"><span>KAVIQ // STUDIO</span><span class="mock-pill-outline">IDENTITY &amp; 3D WEB</span></div>
+      <div class="mock-canvas-art">
+        <div class="mock-ring"></div>
+        <div class="mock-monogram">KAVIQ</div>
+      </div>
+      <div class="mock-palette-row">
+        <span style="background:#fec504"></span>
+        <span style="background:#f7f5ee"></span>
+        <span style="background:#38bdf8"></span>
+        <em>BRAND &middot; MOTION &middot; PRODUCT</em>
+      </div>
+    </div>`,
+  'dcode-institute': `
+    <div class="mock-win mock-dcode">
+      <div class="mock-bar"><span>DCODE INSTITUTE</span><span class="mock-pill-gold">EDTECH PORTAL</span></div>
+      <div class="mock-modules">
+        <div><span>01</span><strong>CURRICULUM TRACKS</strong></div>
+        <div><span>02</span><strong>MENTORSHIP IDENTITY</strong></div>
+        <div><span>03</span><strong>STUDENT INQUIRY FLOW</strong></div>
+      </div>
+    </div>`,
+  'kaviq-clinic': `
+    <div class="mock-win mock-clinic">
+      <div class="mock-bar"><span>KAVIQ CLINIC AI</span><span class="mock-pill-cyan">WEB + WHATSAPP</span></div>
+      <div class="mock-chat">
+        <p class="chat-in">"Need an evening dental slot tomorrow."</p>
+        <p class="chat-ai">Slot confirmed for 5:30 PM &middot; Intake logged for reception.</p>
+      </div>
+    </div>`,
+  'personal-knowledge-ai': `
+    <div class="mock-win mock-knowledge">
+      <div class="mock-bar"><span>KNOWLEDGE AI // LAB</span><span class="mock-pill-outline">PYTHON + MONGODB</span></div>
+      <div class="mock-query">Query: "Summarize distributed DB notes..."</div>
+      <div class="mock-nodes">
+        <span>INDEXED CHUNKS</span>
+        <span>SEMANTIC MATCH</span>
+        <span>INSTANT CONTEXT</span>
+      </div>
+    </div>`,
+};
+
+function initPhilosophyLens() {
+  const wrap = document.querySelector('[data-story-lens]');
+  if (!wrap) return;
+  const tabs = Array.from(wrap.querySelectorAll('[data-phil-tab]'));
+  const badgeEl = wrap.querySelector('[data-phil-step-badge]');
+  const titleEl = wrap.querySelector('[data-phil-title]');
+  const copyEl = wrap.querySelector('[data-phil-copy]');
+  const outEl = wrap.querySelector('[data-phil-output]');
+
+  const stages = [
+    {
+      badge: 'STAGE 01 / 03',
+      title: 'Clarity Before Code',
+      copy: 'Mapping user friction, business workflows, and core value first — ensuring every interface serves a real purpose instead of decorative noise.',
+      output: 'PRODUCT SPEC & SYSTEM FLOW',
+    },
+    {
+      badge: 'STAGE 02 / 03',
+      title: 'Integrated Engineering & Brand',
+      copy: 'Connecting responsive React interfaces, Python/Flask APIs, structured databases, and cohesive visual identity under one unified product architecture.',
+      output: 'FULL-STACK UI + API SYSTEM',
+    },
+    {
+      badge: 'STAGE 03 / 03',
+      title: 'Built to Ship & Scale',
+      copy: 'Delivering production-ready platforms and AI automation flows validated for clarity, mobile responsiveness, and measurable real-world usability.',
+      output: 'PRODUCTION DEPLOY & IMPACT',
+    },
+  ];
+
+  tabs.forEach((tab) => {
+    const idx = Number(tab.dataset.philTab || 0);
+    const selectStage = () => {
+      const s = stages[idx] || stages[0];
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      if (badgeEl) badgeEl.textContent = s.badge;
+      if (titleEl) titleEl.textContent = s.title;
+      if (copyEl) copyEl.textContent = s.copy;
+      if (outEl) outEl.textContent = s.output;
+    };
+    tab.addEventListener('click', () => {
+      sfx.playTick(540 + idx * 80);
+      selectStage();
+    });
+    tab.addEventListener('pointerenter', selectStage);
+  });
+}
+
 function initWorkFiltersAndPreview() {
   const filterBtns = Array.from(document.querySelectorAll('[data-filter]'));
   const items = Array.from(document.querySelectorAll('.project-tile'));
-  if (!filterBtns.length || !items.length) return;
+  const stageEl = document.querySelector('[data-work-stage]');
+  const mockupEl = document.querySelector('[data-stage-mockup]');
+  const kickerEl = document.querySelector('[data-stage-kicker]');
+  const catEl = document.querySelector('[data-stage-category]');
+  const titleEl = document.querySelector('[data-stage-title]');
+  const summaryEl = document.querySelector('[data-stage-summary]');
+  const metricsEl = document.querySelector('[data-stage-metrics]');
+  const stackEl = document.querySelector('[data-stage-stack]');
+  const openActiveBtn = document.querySelector('[data-open-active-project]');
 
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter;
-      sfx.playTick(620);
-      filterBtns.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
+  if (!items.length) return;
+
+  function renderStage(projectId) {
+    const p = PROJECTS.find((item) => item.id === projectId) || PROJECTS[0];
+    if (!p || !stageEl) return;
+
+    items.forEach((row) => row.classList.toggle('is-active', row.dataset.projectId === p.id));
+    stageEl.setAttribute('data-tone', p.tone);
+    if (kickerEl) kickerEl.textContent = `${p.index} // ${p.year}`;
+    if (catEl) catEl.textContent = p.categoryLabel;
+    if (mockupEl) mockupEl.innerHTML = WORK_STAGE_MOCKUPS[p.id] || '';
+    if (titleEl) titleEl.textContent = p.title;
+    if (summaryEl) summaryEl.textContent = p.summary;
+    if (stackEl) stackEl.textContent = p.stack.join(' · ');
+    if (openActiveBtn) openActiveBtn.setAttribute('data-open-active-project', p.id);
+
+    if (metricsEl) {
+      metricsEl.innerHTML = '';
+      p.metrics.forEach((m) => {
+        const box = document.createElement('div');
+        box.className = 'stage-metric-chip';
+        const strong = document.createElement('strong');
+        strong.textContent = m.value;
+        const span = document.createElement('span');
+        span.textContent = m.label;
+        box.append(strong, span);
+        metricsEl.appendChild(box);
       });
+    }
+  }
 
-      const visibleItems = [];
-      items.forEach((item) => {
-        const cats = (item.dataset.category || '').split(/\s+/);
-        const match = filter === 'all' || cats.includes(filter);
-        item.hidden = !match;
-        if (match) visibleItems.push(item);
-      });
+  renderStage(PROJECTS[0].id);
 
-      if (visibleItems.length) {
-        gsap.fromTo(
-          visibleItems,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.34, stagger: 0.04, ease: 'power2.out', clearProps: 'transform' }
-        );
-      }
-    });
+  items.forEach((row) => {
+    const id = row.dataset.projectId;
+    const triggerBtn = row.querySelector('[data-select-project]') || row;
+    triggerBtn.addEventListener('pointerenter', () => renderStage(id));
+    triggerBtn.addEventListener('focus', () => renderStage(id));
   });
+
+  if (openActiveBtn) {
+    openActiveBtn.addEventListener('click', () => {
+      const activeId = openActiveBtn.getAttribute('data-open-active-project') || PROJECTS[0].id;
+      const modalTrigger = document.querySelector(`[data-open-project="${activeId}"]`);
+      if (modalTrigger) modalTrigger.click();
+    });
+  }
+
+  if (filterBtns.length) {
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        sfx.playTick(620);
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+
+        const visibleItems = [];
+        items.forEach((item) => {
+          const cats = (item.dataset.category || '').split(/\s+/);
+          const match = filter === 'all' || cats.includes(filter);
+          item.hidden = !match;
+          if (match) visibleItems.push(item);
+        });
+
+        if (visibleItems.length) {
+          const activeVisible = visibleItems.find((el) => el.classList.contains('is-active')) || visibleItems[0];
+          if (activeVisible?.dataset.projectId) renderStage(activeVisible.dataset.projectId);
+          gsap.fromTo(
+            visibleItems,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.34, stagger: 0.04, ease: 'power2.out', clearProps: 'transform' }
+          );
+        }
+      });
+    });
+  }
 }
 
 function canTransitionDisplay() {
@@ -840,71 +1001,126 @@ function initApproachInteractiveConduit() {
   if (!deck) return;
 
   const buttons = Array.from(deck.querySelectorAll('[data-approach-step]'));
-  const needleEl = deck.querySelector('[data-approach-needle]');
+  const beamEl = deck.querySelector('[data-approach-beam]');
+  const panelEl = deck.querySelector('[data-approach-panel]');
   const numEl = deck.querySelector('[data-approach-num]');
   const verbEl = deck.querySelector('[data-approach-verb]');
+  const svgEl = deck.querySelector('[data-approach-svg]');
   const badgeEl = deck.querySelector('[data-approach-badge]');
   const tagEl = deck.querySelector('[data-approach-tag]');
+  const titleEl = deck.querySelector('[data-approach-title]');
   const descEl = deck.querySelector('[data-approach-desc]');
+  const pointsEl = deck.querySelector('[data-approach-points]');
+  const prevBtn = deck.querySelector('[data-approach-prev]');
+  const nextBtn = deck.querySelector('[data-approach-next]');
   if (!buttons.length) return;
 
   const steps = [
     {
       num: '01',
       verb: 'Understand.',
-      deg: 0,
       badge: '01 / 05 — DISCOVER',
       tag: 'Problem Map',
+      title: 'Understand the problem.',
       desc: 'Before touching code or pixels, I unpack business goals, user bottlenecks, and operational constraints so we solve the real underlying challenge.',
+      points: [
+        'Stakeholder goals & user journey mapping',
+        'Scope boundaries & priority workflows',
+        'Technical & operational feasibility check',
+      ],
+      svg: `<svg viewBox="0 0 260 130" fill="none"><circle cx="130" cy="65" r="46" stroke="#fec504" stroke-opacity=".28" stroke-dasharray="4 5"/><circle cx="130" cy="65" r="24" stroke="#f7f5ee" stroke-opacity=".4"/><polygon points="154,41 136,71 106,89 124,59" fill="#fec504" fill-opacity=".85"/><circle cx="62" cy="40" r="4" fill="#38bdf8"/><circle cx="198" cy="90" r="4" fill="#fec504"/><path d="M66 42L108 58M194 88L152 72" stroke="#f7f5ee" stroke-opacity=".28"/></svg>`,
     },
     {
       num: '02',
       verb: 'Architect.',
-      deg: 72,
       badge: '02 / 05 — STRATEGIZE',
       tag: 'System Blueprint',
+      title: 'Plan the solution.',
       desc: 'Define the product structure, database schema, automation touchpoints, and focused technology roadmap tailored cleanly to the idea.',
+      points: [
+        'Relational & document database schema',
+        'Frontend routes, APIs & AI touchpoints',
+        'Lean performance & milestone plan',
+      ],
+      svg: `<svg viewBox="0 0 260 130" fill="none"><rect x="30" y="24" width="60" height="28" rx="6" stroke="#fec504" stroke-width="1.4"/><rect x="102" y="51" width="60" height="28" rx="6" stroke="#f7f5ee" stroke-opacity=".6"/><rect x="174" y="78" width="56" height="28" rx="6" stroke="#38bdf8" stroke-width="1.4"/><path d="M90 38h22v13M162 65h22v13" stroke="#fec504" stroke-opacity=".6" stroke-dasharray="3 3"/></svg>`,
     },
     {
       num: '03',
       verb: 'Sculpt.',
-      deg: 144,
       badge: '03 / 05 — DESIGN',
       tag: 'Visual & UI System',
+      title: 'Create the experience.',
       desc: 'Craft cohesive visual identity, typography hierarchy, tactile UI interfaces, and intentional motion flow so every screen feels memorable.',
+      points: [
+        'Editorial typography & color contrast system',
+        'Interactive layout choreography & responsiveness',
+        'Bespoke iconography & brand storytelling',
+      ],
+      svg: `<svg viewBox="0 0 260 130" fill="none"><rect x="44" y="22" width="172" height="86" rx="10" stroke="#f7f5ee" stroke-opacity=".25"/><rect x="58" y="36" width="68" height="58" rx="6" fill="#fec504" fill-opacity=".18" stroke="#fec504"/><line x1="138" y1="44" x2="200" y2="44" stroke="#f7f5ee" stroke-width="2"/><line x1="138" y1="58" x2="188" y2="58" stroke="#f7f5ee" stroke-opacity=".5" stroke-width="2"/><rect x="138" y="72" width="44" height="16" rx="8" fill="#fec504"/></svg>`,
     },
     {
       num: '04',
       verb: 'Engineer.',
-      deg: 216,
       badge: '04 / 05 — DEVELOP',
       tag: 'Production Build',
+      title: 'Build and refine.',
       desc: 'Engineer fast frontends, Flask/Python APIs, databases, interactive 3D scenes, and AI integrations while refining every micro-detail.',
+      points: [
+        'Modular UI components & RESTful endpoints',
+        'GPU-composited animations & zero layout shift',
+        'Cross-viewport testing on desktop & mobile',
+      ],
+      svg: `<svg viewBox="0 0 260 130" fill="none"><polyline points="92,42 64,65 92,88" stroke="#fec504" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="168,42 196,65 168,88" stroke="#fec504" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="140" y1="34" x2="120" y2="96" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/></svg>`,
     },
     {
       num: '05',
       verb: 'Launch.',
-      deg: 288,
       badge: '05 / 05 — DELIVER',
       tag: 'Deploy & Iterate',
+      title: 'Launch and improve.',
       desc: 'Deploy a reliable, production-ready solution, validate real-world speed and clarity, and iterate smoothly as business needs grow.',
+      points: [
+        'Production edge deploy & SEO readiness',
+        'Speed verification & live handoff clarity',
+        'Post-launch iteration as metrics evolve',
+      ],
+      svg: `<svg viewBox="0 0 260 130" fill="none"><circle cx="130" cy="65" r="44" stroke="#fec504" stroke-opacity=".22"/><circle cx="130" cy="65" r="28" stroke="#38bdf8" stroke-opacity=".35"/><path d="M116 67l10 10 20-24" stroke="#fec504" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     },
   ];
 
-  function activateStep(idx) {
-    const step = steps[idx] || steps[0];
+  let currentIdx = 0;
+
+  function activateStep(idx, scrollTab = false) {
+    currentIdx = ((idx % steps.length) + steps.length) % steps.length;
+    const step = steps[currentIdx];
+
     buttons.forEach((btn, i) => {
-      const active = i === idx;
+      const active = i === currentIdx;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
+      if (active && scrollTab) {
+        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
     });
 
-    if (needleEl) needleEl.style.transform = `rotate(${step.deg}deg)`;
+    if (beamEl) beamEl.style.transform = `scaleX(${((currentIdx + 1) / steps.length).toFixed(2)})`;
+    if (panelEl) panelEl.setAttribute('aria-labelledby', `app-tab-${currentIdx}`);
     if (numEl) numEl.textContent = step.num;
     if (verbEl) verbEl.textContent = step.verb;
+    if (svgEl) svgEl.innerHTML = step.svg;
     if (badgeEl) badgeEl.textContent = step.badge;
     if (tagEl) tagEl.textContent = step.tag;
+    if (titleEl) titleEl.textContent = step.title;
     if (descEl) descEl.textContent = step.desc;
+
+    if (pointsEl) {
+      pointsEl.innerHTML = '';
+      step.points.forEach((pt) => {
+        const li = document.createElement('li');
+        li.textContent = pt;
+        pointsEl.appendChild(li);
+      });
+    }
   }
 
   activateStep(0);
@@ -912,25 +1128,32 @@ function initApproachInteractiveConduit() {
   buttons.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       sfx.playTick(520 + idx * 65);
-      activateStep(idx);
-    });
-    btn.addEventListener('pointerenter', () => {
-      if (!btn.classList.contains('is-active')) {
-        sfx.playHover();
-        activateStep(idx);
-      }
+      activateStep(idx, true);
     });
     btn.addEventListener('keydown', (e) => {
       let nextIdx = idx;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextIdx = (idx + 1) % buttons.length;
-      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') nextIdx = (idx - 1 + buttons.length) % buttons.length;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % buttons.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + buttons.length) % buttons.length;
       else return;
       e.preventDefault();
       buttons[nextIdx].focus();
       sfx.playTick(520 + nextIdx * 65);
-      activateStep(nextIdx);
+      activateStep(nextIdx, true);
     });
   });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      sfx.playTick(540);
+      activateStep(currentIdx - 1, true);
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      sfx.playTick(660);
+      activateStep(currentIdx + 1, true);
+    });
+  }
 }
 
 function initKineticLab() {
@@ -1247,7 +1470,7 @@ function initFooterCrazyDeck() {
     });
   });
 
-  // 2. Stipple Spark Burst on Footer Copy & Center Ignite Button
+  // 2. Direct Email Copy on Footer Channel Row
   const footerCopyBtn = document.querySelector('[data-footer-copy]');
   const footerCopyLabel = document.querySelector('[data-footer-copy-label]');
   if (footerCopyBtn && footerCopyLabel) {
@@ -1259,24 +1482,10 @@ function initFooterCrazyDeck() {
         // Fallback
       }
       footerCopyLabel.textContent = 'COPIED TO CLIPBOARD!';
-      spawnSparkBurst(footerCopyBtn, 16);
+      sfx.playChord();
       setTimeout(() => {
         footerCopyLabel.textContent = 'PARTHIVP1403@GMAIL.COM';
       }, 2200);
-    });
-  }
-
-  const centerSparkBtn = document.querySelector('[data-footer-burst]');
-  if (centerSparkBtn) {
-    centerSparkBtn.addEventListener('click', () => {
-      sfx.playChord();
-      window.dispatchEvent(new CustomEvent('parthiv:telemetry-spike'));
-      spawnSparkBurst(centerSparkBtn, 28);
-      gsap.fromTo(
-        '.footer-center-type .k-char',
-        { y: -12, color: '#fec504' },
-        { y: 0, color: '', duration: 0.65, stagger: 0.025, ease: 'elastic.out(1, 0.4)', clearProps: 'color,transform' }
-      );
     });
   }
 
@@ -1437,31 +1646,5 @@ function initFooterCrazyDeck() {
     ctx.stroke();
 
     rafId = requestAnimationFrame(drawWave);
-  }
-}
-
-function spawnSparkBurst(anchorEl, count = 16) {
-  const rect = anchorEl.getBoundingClientRect();
-  const cx = rect.left + rect.width * 0.5;
-  const cy = rect.top + rect.height / 2;
-
-  for (let i = 0; i < count; i++) {
-    const px = document.createElement('span');
-    px.className = 'burst-pixel';
-    px.style.left = `${cx}px`;
-    px.style.top = `${cy}px`;
-    document.body.appendChild(px);
-
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-    const dist = 42 + Math.random() * 78;
-    gsap.to(px, {
-      x: Math.cos(angle) * dist,
-      y: Math.sin(angle) * dist - 18,
-      opacity: 0,
-      scale: 0.3,
-      duration: 0.72,
-      ease: 'power3.out',
-      onComplete: () => px.remove(),
-    });
   }
 }

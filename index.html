@@ -122,9 +122,11 @@
       <circle cx="18.5" cy="5.5" r="2.2" fill="#fec504" stroke="none"/>
     </symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 2.5 14.3 8.7 20.5 11l-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3L12 2.5Z" fill="#38bdf8" fill-opacity="0.25"/>
-      <circle cx="19" cy="4.5" r="1.5" fill="#fec504" stroke="none"/>
-      <circle cx="5" cy="18.5" r="1.5" fill="#38bdf8" stroke="none"/>
+      <circle cx="6" cy="12" r="2.2" fill="#38bdf8" fill-opacity="0.35"/>
+      <circle cx="17.5" cy="6.5" r="2.2" fill="#fec504" fill-opacity="0.45"/>
+      <circle cx="17.5" cy="17.5" r="2.2"/>
+      <line x1="8" y1="11" x2="15.5" y2="7.5"/>
+      <line x1="8" y1="13" x2="15.5" y2="16.5"/>
     </symbol>
     <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
       <polygon points="12 2 20 12 16 20 8 20 4 12 12 2" fill="#fec504" fill-opacity="0.16"/>
@@ -356,9 +358,6 @@
     <div class="scroll-progress-bar" data-scroll-progress></div>
   </div>
 
-  <!-- Scroll-Driven Stipple Particles ("move with intent." -> Parthiv Shirt) -->
-  <canvas class="story-particles-canvas" data-particles-canvas aria-hidden="true"></canvas>
-
   <!-- Frosted Black Glass Pointer Cursor (fine pointer only) -->
   <div class="custom-cursor" data-cursor aria-hidden="true">
     <span class="custom-cursor-ring"></span>
@@ -523,40 +522,85 @@
     </section>
 
     <!-- ================================================================
-         PAGE 02: STORYTELLING MANIFESTO ("move with intent." spawns stipples!)
+         PAGE 02: PRODUCT PHILOSOPHY (Architectural Split + Concept Pipeline)
          ================================================================ -->
-    <section id="story" class="story-section" data-section-theme="dark" data-chapter="02 / STORY" aria-labelledby="story-heading">
+    <section id="story" class="story-section" data-section-theme="dark" data-chapter="02 / PHILOSOPHY" aria-labelledby="story-heading">
       <div class="story-spotlight" aria-hidden="true"></div>
       <div class="container story-container">
         <div class="section-header-row">
           <span class="mono-tag accent-gold">02 // PRODUCT PHILOSOPHY</span>
-          <span class="mono-tag muted-light">FOR FOUNDERS, BUSINESSES &amp; TEAMS</span>
+          <span class="mono-tag muted-light">FROM RAW IDEA TO SHIPPED SOFTWARE</span>
         </div>
 
         <h2 id="story-heading" class="visually-hidden">Design and product building philosophy</h2>
 
-        <p
-          class="manifesto-text"
-          data-scrub-words
-          aria-label="An ambitious idea only matters when it reaches real users cleanly. Combining full-stack software, interactive 3D web, AI workflows, and brand direction, I build products that move with intent."
-        >
-          An ambitious idea only matters when it reaches real users <span class="accent-word">cleanly.</span> Combining full-stack software, interactive 3D web, <span class="accent-word">AI workflows,</span> and brand direction, I build products that <span class="accent-word pixel-origin-phrase" data-pixel-origin>move with intent.</span>
-        </p>
+        <div class="philosophy-split-grid">
+          <div class="philosophy-statement-col">
+            <p
+              class="manifesto-text"
+              data-scrub-words
+              aria-label="An ambitious idea only matters when it reaches real users cleanly. Combining full-stack software, interactive web engineering, AI automation, and brand clarity, I ship digital products built to last."
+            >
+              An ambitious idea only matters when it reaches real users <span class="accent-word">cleanly.</span> Combining full-stack software, interactive web craft, <span class="accent-word">AI systems,</span> and brand clarity, I build products <span class="accent-word">built to last.</span>
+            </p>
+
+            <div class="philosophy-pillars-strip">
+              <div class="phil-pillar">
+                <span class="mono-tag accent-gold">01 // ARCHITECTURE</span>
+                <p>Full-stack React, Python &amp; SQL systems structured for real operations.</p>
+              </div>
+              <div class="phil-pillar">
+                <span class="mono-tag accent-gold">02 // CRAFT</span>
+                <p>Interactive web experiences with crisp typography and GPU-smooth motion.</p>
+              </div>
+              <div class="phil-pillar">
+                <span class="mono-tag accent-gold">03 // AUTOMATION</span>
+                <p>Practical AI workflows cutting repetitive bottlenecks across channels.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="philosophy-lens-col" data-story-lens>
+            <div class="phil-lens-card">
+              <div class="phil-lens-top">
+                <span class="mono-tag accent-gold">TRANSFORMATION ENGINE</span>
+                <span class="mono-tag muted-light" data-phil-step-badge>STAGE 01 / 03</span>
+              </div>
+
+              <div class="phil-stage-tabs" role="tablist" aria-label="Product evolution stages">
+                <button type="button" role="tab" aria-selected="true" class="phil-tab is-active" data-phil-tab="0">01 Concept</button>
+                <button type="button" role="tab" aria-selected="false" class="phil-tab" data-phil-tab="1">02 Build</button>
+                <button type="button" role="tab" aria-selected="false" class="phil-tab" data-phil-tab="2">03 Impact</button>
+              </div>
+
+              <div class="phil-lens-body">
+                <h3 class="phil-lens-title" data-phil-title>Clarity Before Code</h3>
+                <p class="phil-lens-copy" data-phil-copy>
+                  Mapping user friction, business workflows, and core value first &mdash; ensuring every interface serves a real purpose instead of decorative noise.
+                </p>
+                <div class="phil-lens-spec">
+                  <span class="mono-tag muted-light">OUTPUT</span>
+                  <span class="mono-tag accent-gold" data-phil-output>PRODUCT SPEC &amp; SYSTEM FLOW</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
 
-      <div class="marquee-band" aria-label="Core craft highlights">
+      <div class="marquee-band" data-marquee-band aria-label="Core craft highlights">
         <div class="marquee-track marquee-track-solid">
           <div class="marquee-group">
-            <span>DIGITAL PRODUCTS</span><span class="m-dot" aria-hidden="true">&diams;</span>
-            <span>IMMERSIVE 3D WEBSITES</span><span class="m-dot" aria-hidden="true">&diams;</span>
-            <span>AI &amp; AUTOMATION</span><span class="m-dot" aria-hidden="true">&diams;</span>
-            <span>BRAND IDENTITY</span><span class="m-dot" aria-hidden="true">&diams;</span>
+            <span>DIGITAL PRODUCTS</span><span class="m-dot" aria-hidden="true">/</span>
+            <span>INTERACTIVE WEBSITES</span><span class="m-dot" aria-hidden="true">/</span>
+            <span>AI &amp; AUTOMATION</span><span class="m-dot" aria-hidden="true">/</span>
+            <span>BRAND IDENTITY</span><span class="m-dot" aria-hidden="true">/</span>
           </div>
           <div class="marquee-group" aria-hidden="true">
-            <span>DIGITAL PRODUCTS</span><span class="m-dot">&diams;</span>
-            <span>IMMERSIVE 3D WEBSITES</span><span class="m-dot">&diams;</span>
-            <span>AI &amp; AUTOMATION</span><span class="m-dot">&diams;</span>
-            <span>BRAND IDENTITY</span><span class="m-dot">&diams;</span>
+            <span>DIGITAL PRODUCTS</span><span class="m-dot">/</span>
+            <span>INTERACTIVE WEBSITES</span><span class="m-dot">/</span>
+            <span>AI &amp; AUTOMATION</span><span class="m-dot">/</span>
+            <span>BRAND IDENTITY</span><span class="m-dot">/</span>
           </div>
         </div>
 
@@ -565,14 +609,14 @@
             <span>UDAAN</span><span class="m-dot" aria-hidden="true">&bull;</span>
             <span>KAVIQ</span><span class="m-dot" aria-hidden="true">&bull;</span>
             <span>DCODE INSTITUTE</span><span class="m-dot" aria-hidden="true">&bull;</span>
-            <span>EVENT TECH &amp; AI</span><span class="m-dot" aria-hidden="true">&bull;</span>
+            <span>CLINIC AI</span><span class="m-dot" aria-hidden="true">&bull;</span>
             <span>CONCEPT TO LAUNCH</span><span class="m-dot" aria-hidden="true">&bull;</span>
           </div>
           <div class="marquee-group" aria-hidden="true">
             <span>UDAAN</span><span class="m-dot">&bull;</span>
             <span>KAVIQ</span><span class="m-dot">&bull;</span>
             <span>DCODE INSTITUTE</span><span class="m-dot">&bull;</span>
-            <span>EVENT TECH &amp; AI</span><span class="m-dot">&bull;</span>
+            <span>CLINIC AI</span><span class="m-dot">&bull;</span>
             <span>CONCEPT TO LAUNCH</span><span class="m-dot">&bull;</span>
           </div>
         </div>
@@ -842,7 +886,7 @@
     </section>
 
     <!-- ================================================================
-         PAGE 05: SELECTED PROJECTS (Curated Exhibition Grid)
+         PAGE 05: SELECTED PROJECTS (Interactive Split Exhibition Vault + Live UI Mockup Stage)
          ================================================================ -->
     <section id="work" class="work-section" data-section-theme="dark" data-chapter="05 / PROJECTS" aria-labelledby="work-heading">
       <div class="container">
@@ -862,128 +906,113 @@
           </div>
         </div>
 
-        <div class="projects-showcase-grid" data-work-list>
-          <!-- 01 — UDAAN (Flagship Wide Exhibition Plate) -->
-          <article class="project-tile project-tile-featured" data-category="software" data-project-id="udaan">
-            <button type="button" class="project-tile-btn tile-split-layout" data-open-project="udaan" data-cursor-text="OPEN">
-              <div class="tile-featured-left">
-                <div class="tile-head">
-                  <span class="tile-num mono-tag"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-udaan"/></svg>01 // FLAGSHIP EVENT PLATFORM</span>
+        <div class="work-vault-grid" data-work-vault>
+          <!-- LEFT: Interactive Curatorial Index -->
+          <div class="work-index-col" data-work-list>
+            <article class="project-tile vault-row is-active" data-category="software" data-project-id="udaan">
+              <button type="button" class="vault-row-btn" data-select-project="udaan" data-open-project="udaan" data-cursor-text="OPEN">
+                <div class="vault-row-top">
+                  <span class="vault-num mono-tag accent-gold"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-udaan"/></svg>01 // FLAGSHIP EVENT PLATFORM</span>
+                  <span class="vault-arrow" aria-hidden="true">&nearr;</span>
                 </div>
-                <div class="tile-main-copy">
-                  <h3 class="tile-title">UDAAN</h3>
-                  <p class="tile-role">Event Management &amp; Registration Platform</p>
-                  <p class="tile-summary">
-                    A digital platform focused on event registrations, participant management, payment workflows, and event operations.
-                  </p>
+                <h3 class="vault-title">UDAAN</h3>
+                <p class="vault-sub">Event Management &amp; Registration Platform</p>
+                <div class="vault-foot">
+                  <span class="vault-stack mono-tag">React &middot; Vite &middot; Python &middot; Flask &middot; MySQL</span>
+                  <span class="vault-action mono-tag">Inspect Brief &rarr;</span>
                 </div>
-                <div class="tile-footer-row">
-                  <p class="tile-stack-line mono-tag">React &middot; Vite &middot; Python &middot; Flask &middot; MySQL</p>
-                  <span class="tile-cta mono-tag">Inspect Case &rarr;</span>
+              </button>
+            </article>
+
+            <article class="project-tile vault-row" data-category="software brand" data-project-id="kaviq">
+              <button type="button" class="vault-row-btn" data-select-project="kaviq" data-open-project="kaviq" data-cursor-text="OPEN">
+                <div class="vault-row-top">
+                  <span class="vault-num mono-tag accent-gold"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-kaviq"/></svg>02 // CREATIVE STUDIO</span>
+                  <span class="vault-arrow" aria-hidden="true">&nearr;</span>
                 </div>
+                <h3 class="vault-title">KAVIQ</h3>
+                <p class="vault-sub">Creative Studio &amp; Digital Product Initiative</p>
+                <div class="vault-foot">
+                  <span class="vault-stack mono-tag">Branding &middot; UI/UX &middot; React &middot; Three.js &middot; GSAP</span>
+                  <span class="vault-action mono-tag">Inspect Brief &rarr;</span>
+                </div>
+              </button>
+            </article>
+
+            <article class="project-tile vault-row" data-category="software brand" data-project-id="dcode-institute">
+              <button type="button" class="vault-row-btn" data-select-project="dcode-institute" data-open-project="dcode-institute" data-cursor-text="OPEN">
+                <div class="vault-row-top">
+                  <span class="vault-num mono-tag accent-gold"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-dcode"/></svg>03 // EDTECH PLATFORM</span>
+                  <span class="vault-arrow" aria-hidden="true">&nearr;</span>
+                </div>
+                <h3 class="vault-title">DCODE INSTITUTE</h3>
+                <p class="vault-sub">Institute Digital Platform &amp; Brand Experience</p>
+                <div class="vault-foot">
+                  <span class="vault-stack mono-tag">HTML &middot; CSS &middot; JavaScript &middot; React &middot; Branding</span>
+                  <span class="vault-action mono-tag">Inspect Brief &rarr;</span>
+                </div>
+              </button>
+            </article>
+
+            <article class="project-tile vault-row" data-category="ai" data-project-id="kaviq-clinic">
+              <button type="button" class="vault-row-btn" data-select-project="kaviq-clinic" data-open-project="kaviq-clinic" data-cursor-text="OPEN">
+                <div class="vault-row-top">
+                  <span class="vault-num mono-tag accent-cyan"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-clinic"/></svg>04 // AI + WHATSAPP</span>
+                  <span class="vault-arrow" aria-hidden="true">&nearr;</span>
+                </div>
+                <h3 class="vault-title">KAVIQ CLINIC AUTOMATION</h3>
+                <p class="vault-sub">AI-Powered Patient Assistant</p>
+                <div class="vault-foot">
+                  <span class="vault-stack mono-tag">AI Agents &middot; Prompt Engineering &middot; Workflow Automation</span>
+                  <span class="vault-action mono-tag">Inspect Brief &rarr;</span>
+                </div>
+              </button>
+            </article>
+
+            <article class="project-tile vault-row" data-category="ai software" data-project-id="personal-knowledge-ai">
+              <button type="button" class="vault-row-btn" data-select-project="personal-knowledge-ai" data-open-project="personal-knowledge-ai" data-cursor-text="OPEN">
+                <div class="vault-row-top">
+                  <span class="vault-num mono-tag accent-gold"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-knowledge"/></svg>05 // ACADEMIC AI</span>
+                  <span class="vault-arrow" aria-hidden="true">&nearr;</span>
+                </div>
+                <h3 class="vault-title">AI-POWERED PERSONAL KNOWLEDGE ASSISTANT</h3>
+                <p class="vault-sub">Academic Software Project</p>
+                <div class="vault-foot">
+                  <span class="vault-stack mono-tag">Python &middot; Flask &middot; MongoDB &middot; AI Integration</span>
+                  <span class="vault-action mono-tag">Inspect Brief &rarr;</span>
+                </div>
+              </button>
+            </article>
+          </div>
+
+          <!-- RIGHT: Live Sticky Interactive Exhibition Viewport -->
+          <aside class="work-stage-col">
+            <div class="work-live-stage" data-work-stage data-tone="gold">
+              <div class="stage-topbar">
+                <span class="mono-tag accent-gold" data-stage-kicker>01 // EVENT TECH</span>
+                <span class="mono-tag muted-light" data-stage-category>Event Management &amp; Registration Platform</span>
               </div>
 
-              <div class="udaan-architectural-plate" data-tilt-foil aria-hidden="true">
-                <div class="holo-pass-glare"></div>
-                <div class="arch-plate-top">
-                  <span class="mono-tag">EDITION 01</span>
-                  <span class="mono-tag arch-accent">EVENT OPS</span>
-                </div>
-                <div class="arch-plate-center">
-                  <span class="arch-num">01</span>
-                  <span class="arch-sub serif-italic">Registrations &middot; Payments &middot; Operations</span>
-                </div>
-                <div class="arch-plate-foot">
-                  <span class="mono-tag">FULL-STACK ARCHITECTURE</span>
+              <!-- Live Interactive System Preview Frame (dynamically rendered per project) -->
+              <div class="stage-mockup-frame" data-stage-mockup aria-hidden="true"></div>
+
+              <div class="stage-copy-block">
+                <h3 class="stage-project-name" data-stage-title>UDAAN</h3>
+                <p class="stage-summary" data-stage-summary>
+                  A digital platform focused on event registrations, participant management, payment workflows, and event operations.
+                </p>
+                <div class="stage-metrics-row" data-stage-metrics></div>
+              </div>
+
+              <div class="stage-bottom-bar">
+                <p class="stage-stack mono-tag" data-stage-stack>React &middot; Vite &middot; Python &middot; Flask &middot; MySQL</p>
+                <button type="button" class="stage-open-btn mono-tag" data-open-active-project="udaan">
+                  <span>OPEN FULL CASE STUDY</span>
                   <span aria-hidden="true">&nearr;</span>
-                </div>
+                </button>
               </div>
-            </button>
-          </article>
-
-          <!-- 02 — KAVIQ -->
-          <article class="project-tile project-plate project-tile-dark" data-category="software brand" data-project-id="kaviq">
-            <button type="button" class="project-tile-btn" data-open-project="kaviq" data-cursor-text="OPEN">
-              <div class="tile-head">
-                <span class="tile-num mono-tag"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-kaviq"/></svg>02 // CREATIVE STUDIO</span>
-                <span class="tile-arrow" aria-hidden="true">&nearr;</span>
-              </div>
-              <div class="tile-main-copy">
-                <h3 class="tile-title">KAVIQ</h3>
-                <p class="tile-role">Creative Studio &amp; Digital Product Initiative</p>
-                <p class="tile-summary">
-                  Branding, visual storytelling, digital experiences, and software solutions engineered from concept through launch.
-                </p>
-              </div>
-              <div class="tile-footer-row">
-                <p class="tile-stack-line mono-tag">Branding &middot; UI/UX &middot; React &middot; Three.js &middot; GSAP</p>
-                <span class="tile-cta mono-tag">Case Brief &rarr;</span>
-              </div>
-            </button>
-          </article>
-
-          <!-- 03 — DCODE INSTITUTE -->
-          <article class="project-tile project-plate project-tile-dark" data-category="software brand" data-project-id="dcode-institute">
-            <button type="button" class="project-tile-btn" data-open-project="dcode-institute" data-cursor-text="OPEN">
-              <div class="tile-head">
-                <span class="tile-num mono-tag"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-dcode"/></svg>03 // EDTECH PLATFORM</span>
-                <span class="tile-arrow" aria-hidden="true">&nearr;</span>
-              </div>
-              <div class="tile-main-copy">
-                <h3 class="tile-title">DCODE INSTITUTE</h3>
-                <p class="tile-role">Institute Digital Platform &amp; Brand Experience</p>
-                <p class="tile-summary">
-                  A structured digital web platform, brand identity system, and student engagement experience built for Dcode Institute.
-                </p>
-              </div>
-              <div class="tile-footer-row">
-                <p class="tile-stack-line mono-tag">HTML &middot; CSS &middot; JavaScript &middot; React &middot; Branding</p>
-                <span class="tile-cta mono-tag">Case Brief &rarr;</span>
-              </div>
-            </button>
-          </article>
-
-          <!-- 04 — KAVIQ CLINIC AUTOMATION -->
-          <article class="project-tile project-plate project-tile-cyan" data-category="ai" data-project-id="kaviq-clinic">
-            <button type="button" class="project-tile-btn" data-open-project="kaviq-clinic" data-cursor-text="OPEN">
-              <div class="tile-head">
-                <span class="tile-num mono-tag"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-clinic"/></svg>04 // AI + WHATSAPP</span>
-                <span class="tile-arrow" aria-hidden="true">&nearr;</span>
-              </div>
-              <div class="tile-main-copy">
-                <h3 class="tile-title">KAVIQ CLINIC AUTOMATION</h3>
-                <p class="tile-role">AI-Powered Patient Assistant</p>
-                <p class="tile-summary">
-                  A concept for patient communication, appointment bookings, common queries, and receptionist handovers through website and WhatsApp.
-                </p>
-              </div>
-              <div class="tile-footer-row">
-                <p class="tile-stack-line mono-tag">AI Agents &middot; Prompt Engineering &middot; Workflow Automation &middot; REST APIs</p>
-                <span class="tile-cta mono-tag">Case Brief &rarr;</span>
-              </div>
-            </button>
-          </article>
-
-          <!-- 05 — AI-POWERED PERSONAL KNOWLEDGE ASSISTANT -->
-          <article class="project-tile project-plate project-tile-dark" data-category="ai software" data-project-id="personal-knowledge-ai">
-            <button type="button" class="project-tile-btn" data-open-project="personal-knowledge-ai" data-cursor-text="OPEN">
-              <div class="tile-head">
-                <span class="tile-num mono-tag"><svg class="ui-icon tile-badge-icon" aria-hidden="true"><use href="#i-proj-knowledge"/></svg>05 // ACADEMIC AI</span>
-                <span class="tile-arrow" aria-hidden="true">&nearr;</span>
-              </div>
-              <div class="tile-main-copy">
-                <h3 class="tile-title">AI-POWERED PERSONAL KNOWLEDGE ASSISTANT</h3>
-                <p class="tile-role">Academic Software Project</p>
-                <p class="tile-summary">
-                  Academic software project exploring AI-powered organization and retrieval of personal information.
-                </p>
-              </div>
-              <div class="tile-footer-row">
-                <p class="tile-stack-line mono-tag">Python &middot; Flask &middot; MongoDB &middot; AI Integration</p>
-                <span class="tile-cta mono-tag">Case Brief &rarr;</span>
-              </div>
-            </button>
-          </article>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -1169,90 +1198,91 @@
     </section>
 
     <!-- ================================================================
-         PAGE 07: MY APPROACH (Clean Open Split Progression)
+         PAGE 07: MY APPROACH (Interactive 5-Stage Product Runway & Blueprint Panel)
          ================================================================ -->
     <section id="approach" class="approach-section" data-section-theme="dark" data-chapter="07 / APPROACH" aria-labelledby="approach-heading">
       <div class="container">
         <div class="section-header-row">
           <span class="mono-tag accent-gold">07 // MY APPROACH</span>
-          <span class="mono-tag muted-light">FROM CONCEPT TO PRODUCTION</span>
+          <span class="mono-tag muted-light">5-STAGE PRODUCT EXECUTION RUNWAY</span>
         </div>
 
-        <h2 id="approach-heading" class="section-heading approach-main-title" data-hover-chars aria-label="My product building approach.">
-          <span data-split-chars>HOW AN IDEA BECOMES </span><em class="serif-italic accent-gold" data-split-chars>real.</em>
-        </h2>
+        <div class="approach-head-split">
+          <h2 id="approach-heading" class="section-heading approach-main-title" data-hover-chars aria-label="My product building approach.">
+            <span data-split-chars>HOW AN IDEA BECOMES </span><em class="serif-italic accent-gold" data-split-chars>real.</em>
+          </h2>
+          <p class="approach-intro-note">
+            Every build follows five structured milestones &mdash; uniting strategy, interface craft, and dependable code.
+          </p>
+        </div>
 
-        <div class="approach-dial-grid" data-approach-deck>
-          <!-- LEFT: Borderless Precision Orbital Readout -->
-          <div class="approach-dial-sticky">
-            <div class="orbital-open-stage">
-              <div class="orbital-ring-frame" aria-hidden="true">
-                <div class="orbital-ticks"></div>
-                <div class="orbital-needle" data-approach-needle></div>
-                <div class="orbital-readout">
-                  <span class="orbital-phase-num" data-approach-num>01</span>
-                </div>
-              </div>
-
-              <div class="orbital-editorial-copy">
-                <div class="orbital-meta-line">
-                  <span class="mono-tag accent-gold" data-approach-badge>01 / 05 &mdash; DISCOVER</span>
-                  <span class="approach-deliverable mono-tag" data-approach-tag>Problem Map</span>
-                </div>
-                <p class="orbital-stage-headline serif-italic" data-approach-verb>Understand.</p>
-                <p class="approach-stage-desc" data-approach-desc>
-                  Before touching code or pixels, I unpack business goals, user bottlenecks, and operational constraints so we solve the real underlying challenge.
-                </p>
-              </div>
+        <div class="approach-runway-shell" data-approach-deck>
+          <!-- Horizontal Precision Tab Runway + Progress Beam -->
+          <div class="approach-rail-wrap">
+            <div class="approach-rail-track" aria-hidden="true">
+              <div class="approach-rail-progress" data-approach-beam style="transform: scaleX(0.2);"></div>
+            </div>
+            <div class="approach-runway-tabs" role="tablist" aria-label="Five stages of my product building process">
+              <button type="button" role="tab" id="app-tab-0" aria-selected="true" class="approach-tab is-active" data-approach-step="0">
+                <span class="app-tab-num mono-tag">01</span>
+                <svg class="ui-icon app-tab-icon" aria-hidden="true"><use href="#i-compass"/></svg>
+                <span class="app-tab-label">Discover</span>
+              </button>
+              <button type="button" role="tab" id="app-tab-1" aria-selected="false" class="approach-tab" data-approach-step="1">
+                <span class="app-tab-num mono-tag">02</span>
+                <svg class="ui-icon app-tab-icon" aria-hidden="true"><use href="#i-blueprint"/></svg>
+                <span class="app-tab-label">Strategize</span>
+              </button>
+              <button type="button" role="tab" id="app-tab-2" aria-selected="false" class="approach-tab" data-approach-step="2">
+                <span class="app-tab-num mono-tag">03</span>
+                <svg class="ui-icon app-tab-icon" aria-hidden="true"><use href="#i-pen"/></svg>
+                <span class="app-tab-label">Design</span>
+              </button>
+              <button type="button" role="tab" id="app-tab-3" aria-selected="false" class="approach-tab" data-approach-step="3">
+                <span class="app-tab-num mono-tag">04</span>
+                <svg class="ui-icon app-tab-icon" aria-hidden="true"><use href="#i-code"/></svg>
+                <span class="app-tab-label">Develop</span>
+              </button>
+              <button type="button" role="tab" id="app-tab-4" aria-selected="false" class="approach-tab" data-approach-step="4">
+                <span class="app-tab-num mono-tag">05</span>
+                <svg class="ui-icon app-tab-icon" aria-hidden="true"><use href="#i-rocket"/></svg>
+                <span class="app-tab-label">Deliver</span>
+              </button>
             </div>
           </div>
 
-          <!-- RIGHT: 5 Clean Hairline Stage Selectors -->
-          <div class="approach-steps-col" role="tablist" aria-label="Five stages of my product building process">
-            <button type="button" role="tab" aria-selected="true" class="approach-step-row is-active" data-approach-step="0">
-              <span class="step-row-meta"><span class="step-row-num mono-tag">01</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-compass"/></svg></span>
-              <div class="step-row-copy">
-                <h3 class="step-row-title">Discover</h3>
-                <p class="step-row-sub">Understand the problem.</p>
+          <!-- Active Stage Blueprint Panel -->
+          <div class="approach-blueprint-stage" role="tabpanel" aria-labelledby="app-tab-0" data-approach-panel tabindex="0">
+            <div class="blueprint-visual-pane">
+              <div class="blueprint-phase-header">
+                <span class="orbital-phase-num" data-approach-num>01</span>
+                <span class="orbital-stage-headline serif-italic" data-approach-verb>Understand.</span>
               </div>
-              <span class="step-row-verb serif-italic">Understand.</span>
-            </button>
+              <div class="blueprint-diagram-box" data-approach-svg aria-hidden="true"></div>
+            </div>
 
-            <button type="button" role="tab" aria-selected="false" class="approach-step-row" data-approach-step="1">
-              <span class="step-row-meta"><span class="step-row-num mono-tag">02</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-blueprint"/></svg></span>
-              <div class="step-row-copy">
-                <h3 class="step-row-title">Strategize</h3>
-                <p class="step-row-sub">Plan the solution.</p>
+            <div class="blueprint-detail-pane">
+              <div class="blueprint-meta-row">
+                <span class="mono-tag accent-gold" data-approach-badge>01 / 05 &mdash; DISCOVER</span>
+                <span class="approach-deliverable mono-tag" data-approach-tag>Problem Map</span>
               </div>
-              <span class="step-row-verb serif-italic">Architect.</span>
-            </button>
 
-            <button type="button" role="tab" aria-selected="false" class="approach-step-row" data-approach-step="2">
-              <span class="step-row-meta"><span class="step-row-num mono-tag">03</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-pen"/></svg></span>
-              <div class="step-row-copy">
-                <h3 class="step-row-title">Design</h3>
-                <p class="step-row-sub">Create the experience.</p>
-              </div>
-              <span class="step-row-verb serif-italic">Sculpt.</span>
-            </button>
+              <h3 class="blueprint-stage-title" data-approach-title>Understand the problem.</h3>
+              <p class="approach-stage-desc" data-approach-desc>
+                Before touching code or pixels, I unpack business goals, user bottlenecks, and operational constraints so we solve the real underlying challenge.
+              </p>
 
-            <button type="button" role="tab" aria-selected="false" class="approach-step-row" data-approach-step="3">
-              <span class="step-row-meta"><span class="step-row-num mono-tag">04</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-code"/></svg></span>
-              <div class="step-row-copy">
-                <h3 class="step-row-title">Develop</h3>
-                <p class="step-row-sub">Build and refine.</p>
-              </div>
-              <span class="step-row-verb serif-italic">Engineer.</span>
-            </button>
+              <ul class="blueprint-points" data-approach-points>
+                <li>Stakeholder goals &amp; user journey mapping</li>
+                <li>Scope boundaries &amp; priority workflows</li>
+                <li>Technical &amp; operational feasibility check</li>
+              </ul>
 
-            <button type="button" role="tab" aria-selected="false" class="approach-step-row" data-approach-step="4">
-              <span class="step-row-meta"><span class="step-row-num mono-tag">05</span><svg class="ui-icon step-row-icon" aria-hidden="true"><use href="#i-rocket"/></svg></span>
-              <div class="step-row-copy">
-                <h3 class="step-row-title">Deliver</h3>
-                <p class="step-row-sub">Launch and improve.</p>
+              <div class="blueprint-stepper-controls">
+                <button type="button" class="bp-step-btn mono-tag" data-approach-prev>&larr; Prev Stage</button>
+                <button type="button" class="bp-step-btn mono-tag bp-step-next" data-approach-next>Next Stage &rarr;</button>
               </div>
-              <span class="step-row-verb serif-italic">Launch.</span>
-            </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1397,22 +1427,47 @@
         </div>
       </div>
 
-      <!-- 3-Column Obsidian Atelier Footer Finale -->
+      <!-- Architectural Signature Footer (Clean Hairline Layout — Zero Sparkles) -->
       <footer class="site-footer" data-footer>
         <div class="footer-glow" aria-hidden="true"></div>
         <div class="container footer-inner">
-          <div class="footer-bridge-bar">
-            <span class="mono-tag accent-gold">PARTHIV PATEL · CREATIVE DEVELOPER &amp; DIGITAL PRODUCT BUILDER</span>
-            <span class="mono-tag muted-light">IDEA &rarr; WORKING SOLUTION</span>
+          <div class="footer-signature-band">
+            <div class="footer-center-type" data-footer-word data-hover-chars aria-label="Parthiv Patel">
+              <span class="footer-first-wrap">
+                <span class="footer-first-shadow" aria-hidden="true">PARTHIV</span>
+                <span class="footer-first" data-split-chars>PARTHIV</span>
+              </span>
+              <span class="footer-last" data-split-chars>Patel</span>
+            </div>
+
+            <div class="footer-orb-cluster">
+              <div class="footer-identity-copy">
+                <span class="mono-tag accent-gold">CREATIVE DEVELOPER &amp; PRODUCT BUILDER</span>
+                <p class="mono-tag muted-light">PATAN, GUJARAT &middot; INDIA</p>
+              </div>
+              <div class="footer-orb-stage">
+                <svg class="footer-stamp-ring" viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <path id="footerStampPath" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+                  </defs>
+                  <text fill="#fec504" fill-opacity="0.78" font-family="JetBrains Mono, monospace" font-size="8.2" letter-spacing="3.1">
+                    <textPath href="#footerStampPath">BACK TO TOP • PRODUCT BUILDER • </textPath>
+                  </text>
+                </svg>
+                <button type="button" class="back-top-orb magnetic" data-magnetic data-scroll-top aria-label="Scroll smoothly back to top">
+                  <svg class="orb-progress-svg" viewBox="0 0 64 64" aria-hidden="true">
+                    <circle cx="32" cy="32" r="28" class="orb-ring-bg" />
+                    <circle cx="32" cy="32" r="28" class="orb-ring-active" data-orb-progress />
+                  </svg>
+                  <span class="orb-arrow" aria-hidden="true">&uarr;</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="footer-triptych">
-            <div class="footer-col-connect">
-              <div class="footer-col-head">
-                <span class="signal-radar" aria-hidden="true"></span>
-                <span class="mono-tag accent-gold">CONNECT // CHANNELS</span>
-              </div>
-
+          <div class="footer-columns-ledger">
+            <div class="footer-ledger-col">
+              <span class="footer-col-label mono-tag accent-gold">01 // CONNECT CHANNELS</span>
               <ul class="connect-cipher-list">
                 <li>
                   <a href="https://github.com/parthiv14p" target="_blank" rel="noopener noreferrer" class="cipher-link" data-scramble="GITHUB">
@@ -1457,91 +1512,45 @@
                   </a>
                 </li>
               </ul>
-
-              <div class="footer-mini-chapters">
-                <a href="#hero" class="mono-tag">01 Hero</a>
-                <a href="#about" class="mono-tag">03 About</a>
-                <a href="#capabilities" class="mono-tag">04 What I Do</a>
-                <a href="#work" class="mono-tag">05 Projects</a>
-                <a href="#skills" class="mono-tag">06 Skills</a>
-                <a href="#approach" class="mono-tag">07 Approach</a>
-              </div>
             </div>
 
-            <div class="footer-col-center">
-              <div class="footer-orb-stage">
-                <svg class="footer-stamp-ring" viewBox="0 0 120 120" aria-hidden="true">
-                  <defs>
-                    <path id="footerStampPath" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
-                  </defs>
-                  <text fill="#fec504" fill-opacity="0.78" font-family="JetBrains Mono, monospace" font-size="8.2" letter-spacing="3.1">
-                    <textPath href="#footerStampPath">BACK TO TOP • PRODUCT BUILDER • </textPath>
-                  </text>
-                </svg>
-                <button type="button" class="back-top-orb magnetic" data-magnetic data-scroll-top aria-label="Scroll smoothly back to top">
-                  <svg class="orb-progress-svg" viewBox="0 0 64 64" aria-hidden="true">
-                    <circle cx="32" cy="32" r="28" class="orb-ring-bg" />
-                    <circle cx="32" cy="32" r="28" class="orb-ring-active" data-orb-progress />
-                  </svg>
-                  <span class="orb-arrow" aria-hidden="true">&uarr;</span>
-                </button>
-              </div>
-
-              <div class="footer-center-type" data-footer-word data-hover-chars aria-label="Parthiv Patel">
-                <span class="footer-first-wrap">
-                  <span class="footer-first-shadow" aria-hidden="true">PARTHIV</span>
-                  <span class="footer-first" data-split-chars>PARTHIV</span>
-                </span>
-                <span class="footer-last" data-split-chars>Patel</span>
-                <span class="footer-center-rule" aria-hidden="true"></span>
-              </div>
-
-              <button type="button" class="footer-spark-btn magnetic" data-magnetic data-footer-burst>
-                <span>IGNITE SPARKS &#10022;</span>
-              </button>
-
-              <p class="footer-tagline mono-tag">DESIGNED &amp; ENGINEERED BY PARTHIV PATEL &middot; &copy; 2026</p>
+            <div class="footer-ledger-col">
+              <span class="footer-col-label mono-tag accent-gold">02 // SITE INDEX</span>
+              <nav class="footer-sitemap-grid" aria-label="Footer chapter shortcuts">
+                <a href="#hero" class="mono-tag">01 / Hero Stage</a>
+                <a href="#story" class="mono-tag">02 / Philosophy</a>
+                <a href="#about" class="mono-tag">03 / About Parthiv</a>
+                <a href="#capabilities" class="mono-tag">04 / What I Do</a>
+                <a href="#work" class="mono-tag">05 / Projects</a>
+                <a href="#skills" class="mono-tag">06 / Verified Stack</a>
+                <a href="#approach" class="mono-tag">07 / Approach</a>
+                <a href="#lab" class="mono-tag">08 / Motion Lab</a>
+                <a href="#contact" class="mono-tag">09 / Contact Desk</a>
+              </nav>
             </div>
 
-            <div class="footer-col-telemetry">
-              <div class="footer-col-head">
-                <span class="status-dot-gold" aria-hidden="true"></span>
-                <span class="mono-tag accent-gold">STUDIO TELEMETRY // LIVE</span>
-              </div>
-
-              <div class="telemetry-hud">
-                <div class="telemetry-row">
-                  <span class="mono-tag muted-light">IST CLOCK</span>
+            <div class="footer-ledger-col">
+              <span class="footer-col-label mono-tag accent-gold">03 // STUDIO STATUS</span>
+              <div class="footer-status-stack">
+                <div class="footer-status-line">
+                  <span class="mono-tag muted-light">LOCAL TIME</span>
                   <span class="telemetry-clock" data-live-seconds>--:--:--</span>
                 </div>
-
-                <div class="telemetry-row">
-                  <span class="mono-tag muted-light">CHAPTER</span>
+                <div class="footer-status-line">
+                  <span class="mono-tag muted-light">SECTION</span>
                   <span class="telemetry-chapter mono-tag" data-tele-chapter>09 / CONTACT</span>
                 </div>
-
-                <div class="telemetry-stats-grid">
-                  <div class="telemetry-cell">
-                    <span class="mono-tag muted-light">FPS</span>
-                    <strong data-tele-fps>60</strong>
-                  </div>
-                  <div class="telemetry-cell">
-                    <span class="mono-tag muted-light">VELOCITY</span>
-                    <strong data-tele-vel>0</strong>
-                  </div>
-                  <div class="telemetry-cell">
-                    <span class="mono-tag muted-light">DEPTH</span>
-                    <strong data-tele-depth>0%</strong>
-                  </div>
-                </div>
-
-                <div class="telemetry-wave-wrap">
+                <div class="footer-wave-strip">
                   <canvas class="telemetry-wave-canvas" data-telemetry-wave aria-hidden="true"></canvas>
                 </div>
-
-                <p class="telemetry-status mono-tag">ATELIER READY · ALL SYSTEMS NOMINAL</p>
+                <a href="#contact" class="footer-cta-link mono-tag">START A NEW BUILD &uarr;</a>
               </div>
             </div>
+          </div>
+
+          <div class="footer-colophon">
+            <span class="mono-tag muted-light">&copy; 2026 PARTHIV PATEL &middot; DESIGNED &amp; ENGINEERED FROM CONCEPT TO LAUNCH</span>
+            <span class="mono-tag accent-gold">BCA &rsquo;27 &middot; GOKUL GLOBAL UNIVERSITY</span>
           </div>
         </div>
       </footer>
@@ -1612,7 +1621,7 @@
           <span class="cmd-group-label mono-tag">NAVIGATION</span>
           <ul class="cmd-list">
             <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#hero"><span>01 // Enter Hero Stage</span><kbd>1</kbd></button></li>
-            <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#story"><span>02 // Philosophy &amp; Stipple Flow</span><kbd>2</kbd></button></li>
+            <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#story"><span>02 // Philosophy &amp; Concept Engine</span><kbd>2</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#about"><span>03 // About Parthiv &amp; Portrait Deck</span><kbd>3</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#capabilities"><span>04 // What I Do (4 Capabilities)</span><kbd>4</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#work"><span>05 // Selected Projects</span><kbd>5</kbd></button></li>
@@ -1628,7 +1637,6 @@
           <ul class="cmd-list">
             <li><button type="button" class="cmd-item" data-cmd-action="blueprint"><span>Toggle X-Ray Skeleton Scan Mode</span><kbd>X</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="sfx"><span>Toggle Studio Web Audio Synth</span><kbd>M</kbd></button></li>
-            <li><button type="button" class="cmd-item" data-cmd-action="overdrive"><span>Trigger Golden Spark Overdrive</span><kbd>&#10022;</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="copy"><span>Copy Direct Email (parthivp1403@gmail.com)</span><kbd>C</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="resume"><span>Open ATS Resume (PDF)</span><kbd>R</kbd></button></li>
           </ul>

@@ -431,6 +431,21 @@ function initCounters() {
 }
 
 function initWorkAndLabMotion() {
+  if (document.querySelector('.phil-pillar')) {
+    gsap.from('.phil-pillar', {
+      y: 18,
+      duration: 0.5,
+      stagger: 0.08,
+      ease: 'power3.out',
+      clearProps: 'transform',
+      scrollTrigger: {
+        trigger: '.philosophy-pillars-strip',
+        start: 'top 88%',
+        once: true,
+      },
+    });
+  }
+
   if (document.querySelector('.cap-track-row')) {
     gsap.from('.cap-track-row', {
       x: -20,
@@ -446,15 +461,15 @@ function initWorkAndLabMotion() {
     });
   }
 
-  if (document.querySelector('.project-tile')) {
-    gsap.from('.project-tile', {
-      y: 26,
-      duration: 0.55,
-      stagger: 0.07,
+  if (document.querySelector('.vault-row')) {
+    gsap.from('.vault-row', {
+      y: 22,
+      duration: 0.52,
+      stagger: 0.065,
       ease: 'power3.out',
       clearProps: 'transform',
       scrollTrigger: {
-        trigger: '.projects-showcase-grid',
+        trigger: '.work-index-col',
         start: 'top 86%',
         once: true,
       },
@@ -476,16 +491,16 @@ function initWorkAndLabMotion() {
     });
   }
 
-  if (document.querySelector('.approach-step-row')) {
-    gsap.from('.approach-step-row', {
-      x: 24,
-      duration: 0.55,
-      stagger: 0.07,
+  if (document.querySelector('.approach-tab')) {
+    gsap.from('.approach-tab', {
+      y: 16,
+      duration: 0.48,
+      stagger: 0.06,
       ease: 'power3.out',
       clearProps: 'transform',
       scrollTrigger: {
-        trigger: '.approach-steps-col',
-        start: 'top 86%',
+        trigger: '.approach-runway-tabs',
+        start: 'top 88%',
         once: true,
       },
     });
