@@ -42,6 +42,7 @@ export function initMotionSystem() {
   });
 
   initHeroScrollAndPointer();
+  // Wire pointer + gyroscope reactive portrait halo and silhouette lighting
   initPaperAmbienceMotion();
   initStoryScrub();
   initVelocityEffects();
@@ -199,6 +200,7 @@ function initScrollProgressAndThemes() {
 
 function initHeroScrollAndPointer() {
   const hero = document.querySelector('#hero');
+  const heroStage = document.querySelector('[data-hero-stage]');
   const parallaxImg = document.querySelector('[data-hero-parallax]');
   const portraitImgEl = document.querySelector('.hero-portrait-img');
   const watermark = document.querySelector('[data-hero-watermark]');
@@ -227,6 +229,23 @@ function initHeroScrollAndPointer() {
     if (watermark) heroScrollTl.to(watermark, { xPercent: -8, ease: 'none' }, 0);
   });
 
+  function updateStageLighting(nx, ny, sourceTag = '120HZ') {
+    if (heroStage) {
+      const lightX = Math.max(12, Math.min(88, 50 + nx * 62));
+      const lightY = Math.max(10, Math.min(72, 38 + ny * 46));
+      const shadowX = -nx * 32;
+      const shadowY = 16 - ny * 14;
+      heroStage.style.setProperty('--light-x', `${lightX.toFixed(1)}%`);
+      heroStage.style.setProperty('--light-y', `${lightY.toFixed(1)}%`);
+      heroStage.style.setProperty('--shadow-x', `${shadowX.toFixed(1)}px`);
+      heroStage.style.setProperty('--shadow-y', `${shadowY.toFixed(1)}px`);
+    }
+    if (coordsEl) {
+      const sign = nx >= 0 ? '+' : '';
+      coordsEl.textContent = `AXIS ${sign}${nx.toFixed(2)} // ${sourceTag}`;
+    }
+  }
+
   if (parallaxImg && window.matchMedia('(pointer: fine)').matches) {
     const imgX = gsap.quickTo(parallaxImg, 'x', { duration: 0.5, ease: 'power3.out' });
     const imgY = gsap.quickTo(parallaxImg, 'y', { duration: 0.5, ease: 'power3.out' });
@@ -241,10 +260,7 @@ function initHeroScrollAndPointer() {
       imgY(ny * 12);
       markX?.(-nx * 36);
       markY?.(-ny * 18);
-      if (coordsEl) {
-        const sign = nx >= 0 ? '+' : '';
-        coordsEl.textContent = `AXIS ${sign}${nx.toFixed(2)} // 120HZ`;
-      }
+      updateStageLighting(nx, ny, '120HZ');
     });
 
     hero.addEventListener('pointerleave', () => {
@@ -252,8 +268,32 @@ function initHeroScrollAndPointer() {
       imgY(0);
       markX?.(0);
       markY?.(0);
-      if (coordsEl) coordsEl.textContent = 'AXIS +0.00 // 120HZ';
+      updateStageLighting(0, 0, '120HZ');
     });
+  } else if (
+    parallaxImg &&
+    typeof window.DeviceOrientationEvent !== 'undefined' &&
+    typeof window.DeviceOrientationEvent.requestPermission !== 'function'
+  ) {
+    let gyroPending = false;
+    let lastNx = 0;
+    let lastNy = 0;
+    window.addEventListener(
+      'deviceorientation',
+      (e) => {
+        if (e.gamma == null || e.beta == null) return;
+        lastNx = Math.max(-0.5, Math.min(0.5, e.gamma / 75));
+        lastNy = Math.max(-0.5, Math.min(0.5, (e.beta - 35) / 75));
+        if (gyroPending) return;
+        gyroPending = true;
+        requestAnimationFrame(() => {
+          gyroPending = false;
+          updateStageLighting(lastNx, lastNy, 'GYRO');
+          gsap.set(parallaxImg, { x: lastNx * 14, y: lastNy * 8 });
+        });
+      },
+      { passive: true }
+    );
   }
 }
 

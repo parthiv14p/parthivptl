@@ -454,16 +454,26 @@
             </span>
           </h1>
 
-          <div class="hero-discipline-strip" aria-label="Core capabilities">
-            <span class="hover-word-pill" data-magnetic>Digital Products</span>
-            <span class="hover-word-pill" data-magnetic>3D &amp; Motion Web</span>
-            <span class="hover-word-pill" data-magnetic>AI &amp; Automation</span>
-            <span class="hover-word-pill" data-magnetic>Brand Identity</span>
+          <div class="hero-discipline-strip hero-proof-strip" aria-label="Verified traction and roles">
+            <button type="button" class="hover-word-pill proof-pill" data-open-project="kaviq" data-magnetic data-cursor-text="OPEN">
+              <span class="proof-dot" aria-hidden="true"></span>
+              <span>Founder @ KAVIQ</span>
+            </button>
+            <button type="button" class="hover-word-pill proof-pill" data-open-project="udaan" data-magnetic data-cursor-text="OPEN">
+              <span class="proof-dot" aria-hidden="true"></span>
+              <span>UDAAN Event Engine</span>
+            </button>
+            <a href="#contact" class="hover-word-pill proof-pill" data-magnetic data-cursor-text="HIRE">
+              <span class="proof-dot proof-dot-live" aria-hidden="true"></span>
+              <span>Open for Builds &amp; Roles</span>
+            </a>
           </div>
         </div>
 
         <div class="hero-portrait-col">
-          <div class="portrait-stage" data-hero-stage>
+          <div class="portrait-stage" data-hero-stage style="--light-x: 50%; --light-y: 38%; --shadow-x: 0px; --shadow-y: 16px;">
+            <div class="hero-shader-halo" aria-hidden="true"></div>
+            <div class="hero-portrait-ground" aria-hidden="true"></div>
             <div class="hero-image-wrap" data-hero-parallax data-cursor-text="PARTHIV">
               <img
                 src="/images/parthiv-hero.png"
@@ -478,7 +488,7 @@
             </div>
             <div class="hero-axis-badge mono-tag" data-hero-hud aria-hidden="true">
               <span class="axis-dot"></span>
-              <span data-hero-coords>AXIS +0.00 // LIVE</span>
+              <span data-hero-coords>AXIS +0.00 // 120HZ</span>
             </div>
           </div>
         </div>
@@ -495,9 +505,25 @@
                 <path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </a>
-            <a href="#contact" class="btn-ghost" data-cursor-text="HIRE">
-              <span class="roll-link" data-roll-link><span>Start a Build</span></span>
-            </a>
+            <div class="hero-secondary-actions">
+              <a href="#contact" class="btn-ghost" data-cursor-text="HIRE">
+                <span class="roll-link" data-roll-link><span>Start a Build</span></span>
+              </a>
+              <span class="hero-copy-wrap">
+                <button
+                  type="button"
+                  class="btn-hero-copy mono-tag"
+                  data-hero-copy="parthivp1403@gmail.com"
+                  data-cursor-text="COPY"
+                  title="Copy email: parthivp1403@gmail.com"
+                >
+                  <svg class="ui-icon hero-copy-icon hero-icon-mail" aria-hidden="true"><use href="#i-mail"/></svg>
+                  <svg class="ui-icon hero-copy-icon hero-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Copy Email</span>
+                </button>
+                <span class="hero-copy-tip mono-tag" role="status" data-hero-copy-status></span>
+              </span>
+            </div>
           </div>
           <div class="hero-scroll-hint">
             <span class="scroll-pulse-bar" aria-hidden="true"></span>

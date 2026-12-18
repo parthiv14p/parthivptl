@@ -9,6 +9,7 @@ export function initInteractions() {
   initCustomCursor();
   initMagneticElements();
   initRoleFlipper();
+  initHeroCopyAction();
   initPhilosophyLens();
   initStudioControlsAndCommandDeck();
   initAboutRealityAperture();
@@ -79,6 +80,66 @@ function initMagneticElements() {
     el.addEventListener('pointerleave', () => {
       gsap.to(el, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.45)', overwrite: 'auto' });
     });
+  });
+}
+
+function legacyCopyText(text) {
+  const prev = document.activeElement;
+  const field = Object.assign(document.createElement('textarea'), { value: text });
+  field.setAttribute('readonly', '');
+  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand('copy');
+  } finally {
+    field.remove();
+    prev?.focus({ preventScroll: true });
+  }
+}
+
+function initHeroCopyAction() {
+  const btn = document.querySelector('[data-hero-copy]');
+  const statusEl = document.querySelector('[data-hero-copy-status]');
+  if (!btn || !statusEl) return;
+
+  let timer = null;
+  let lastMessage = '';
+
+  const report = (ok) => {
+    clearTimeout(timer);
+    btn.removeAttribute('data-copied');
+    btn.removeAttribute('data-failed');
+    let msg = ok ? 'Copied' : 'Copy failed';
+    if (msg === lastMessage) msg += '\u00A0';
+    lastMessage = msg;
+    statusEl.textContent = '';
+    void btn.offsetWidth;
+    btn.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    requestAnimationFrame(() => {
+      statusEl.textContent = msg;
+    });
+    timer = setTimeout(() => {
+      btn.removeAttribute('data-copied');
+      btn.removeAttribute('data-failed');
+      statusEl.textContent = '';
+    }, 2200);
+  };
+
+  btn.addEventListener('click', async () => {
+    const email = btn.getAttribute('data-hero-copy') || 'parthivp1403@gmail.com';
+    try {
+      await navigator.clipboard.writeText(email);
+      sfx.playChord();
+      report(true);
+    } catch {
+      if (legacyCopyText(email)) {
+        sfx.playChord();
+        report(true);
+      } else {
+        report(false);
+      }
+    }
   });
 }
 
