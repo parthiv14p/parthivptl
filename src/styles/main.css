@@ -726,38 +726,91 @@
     }
   }
 
-  /* Custom Pointer Cursor + Core Dot + Click Shockwave */
+  /* Custom Pointer Cursor + Adaptive Polarity + Kinetic Trail + Color Lens */
   .custom-cursor,
-  .custom-cursor-core {
+  .custom-cursor-core,
+  .custom-cursor-trail {
     display: none;
   }
 
   @keyframes cursor-click-burst {
     0% {
-      transform: translate(-50%, -50%) scale(0.35);
-      opacity: 0.85;
+      transform: translate(-50%, -50%) scale(0.32);
+      opacity: 0.9;
     }
     100% {
-      transform: translate(-50%, -50%) scale(2.8);
+      transform: translate(-50%, -50%) scale(3);
       opacity: 0;
     }
   }
 
+  @keyframes cursor-reticle-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   @media (pointer: fine) {
+    .custom-cursor-trail {
+      position: fixed;
+      inset: 0;
+      z-index: calc(var(--z-cursor) - 1);
+      pointer-events: none;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .custom-cursor-trail.is-visible {
+      opacity: 1;
+    }
+
+    .custom-cursor-trail > span {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgb(254 197 4 / 0.36);
+      box-shadow: 0 0 10px rgb(254 197 4 / 0.28);
+      will-change: transform;
+    }
+
+    .custom-cursor-trail[data-tone="gold"] > span {
+      background: rgb(13 13 13 / 0.22);
+      box-shadow: none;
+    }
+
+    .custom-cursor-trail[data-tone="paper"] > span {
+      background: rgb(217 163 0 / 0.36);
+      box-shadow: 0 0 8px rgb(254 197 4 / 0.26);
+    }
+
+    .custom-cursor-trail > span:nth-child(2) { opacity: 0.65; }
+    .custom-cursor-trail > span:nth-child(3) { opacity: 0.42; }
+    .custom-cursor-trail > span:nth-child(4) { opacity: 0.22; }
+
     .custom-cursor-core {
       position: fixed;
       inset-block-start: 0;
       inset-inline-start: 0;
-      z-index: calc(var(--z-cursor) + 1);
-      width: 6px;
-      height: 6px;
+      z-index: calc(var(--z-cursor) + 2);
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--color-gold-studio);
-      box-shadow: 0 0 8px rgb(254 197 4 / 0.75);
+      box-shadow: 0 0 10px rgb(254 197 4 / 0.8);
       pointer-events: none;
       display: block;
       opacity: 0;
-      transition: opacity 0.2s ease, transform 0.16s ease;
+      transition: opacity 0.2s ease, transform 0.16s ease, background-color 0.2s ease;
+    }
+
+    .custom-cursor-core[data-tone="gold"],
+    .custom-cursor-core[data-tone="paper"] {
+      background: var(--color-ink);
+      box-shadow: 0 0 0 2px rgb(254 197 4 / 0.6);
     }
 
     .custom-cursor-core.is-visible {
@@ -765,18 +818,22 @@
     }
 
     .custom-cursor-core.is-pressed {
-      transform: scale(1.65);
+      transform: scale(1.75);
     }
 
     .cursor-click-ripple {
       position: fixed;
       z-index: var(--z-cursor);
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 1.5px solid var(--color-gold-studio);
       pointer-events: none;
-      animation: cursor-click-burst 0.5s var(--ease-expo-out) forwards;
+      animation: cursor-click-burst 0.52s var(--ease-expo-out) forwards;
+    }
+
+    .cursor-click-ripple[data-tone="gold"] {
+      border-color: var(--color-ink);
     }
 
     .custom-cursor {
@@ -797,12 +854,12 @@
     }
 
     .custom-cursor-ring {
-      width: 1.75rem;
-      height: 1.75rem;
+      width: 2rem;
+      height: 2rem;
       border-radius: var(--radius-pill);
-      border: 1.5px solid rgb(255 255 255 / 0.52);
-      background: radial-gradient(circle at 32% 32%, rgb(255 255 255 / 0.18), rgb(12 12 14 / 0.45) 66%);
-      box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+      border: 1.5px solid rgb(254 197 4 / 0.72);
+      background: radial-gradient(circle at 32% 32%, rgb(254 197 4 / 0.16), rgb(12 12 14 / 0.24) 70%);
+      box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
       transition:
         width 0.26s var(--ease-expo-out),
         height 0.26s var(--ease-expo-out),
@@ -811,16 +868,40 @@
         transform 0.2s var(--ease-expo-out);
     }
 
+    .custom-cursor[data-tone="gold"] .custom-cursor-ring {
+      border-color: rgb(13 13 13 / 0.62);
+      background: radial-gradient(circle at 32% 32%, rgb(255 255 255 / 0.25), rgb(13 13 13 / 0.08) 70%);
+    }
+
+    .custom-cursor[data-tone="paper"] .custom-cursor-ring {
+      border-color: rgb(13 13 13 / 0.54);
+      background: radial-gradient(circle at 32% 32%, rgb(254 197 4 / 0.22), rgb(13 13 13 / 0.08) 70%);
+    }
+
+    .custom-cursor-reticle {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px dashed rgb(13 13 13 / 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
     .custom-cursor.is-pressed .custom-cursor-ring {
       transform: scale(0.76);
       border-color: var(--color-gold-studio);
+    }
+
+    .custom-cursor[data-tone="gold"].is-pressed .custom-cursor-ring {
+      border-color: var(--color-ink);
     }
 
     .custom-cursor-label {
       position: absolute;
       font-family: var(--font-mono);
       font-size: 0.64rem;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.12em;
       color: var(--color-paper);
       text-shadow: 0 1px 6px rgb(0 0 0 / 0.65);
@@ -830,13 +911,25 @@
       white-space: nowrap;
     }
 
+    .custom-cursor.is-text .custom-cursor-ring {
+      width: 3.1rem;
+      height: 3.1rem;
+      border-color: var(--color-gold-studio);
+      background: rgb(254 197 4 / 0.12);
+    }
+
+    .custom-cursor[data-tone="gold"].is-text .custom-cursor-ring {
+      border-color: rgb(13 13 13 / 0.68);
+      background: rgb(255 255 255 / 0.2);
+    }
+
     .custom-cursor.is-active .custom-cursor-ring {
       width: 4.85rem;
       height: 4.85rem;
-      background: linear-gradient(135deg, rgb(14 14 16 / 0.62), rgb(6 6 8 / 0.34));
+      background: linear-gradient(135deg, rgb(14 14 16 / 0.72), rgb(6 6 8 / 0.45));
       backdrop-filter: blur(8px) saturate(150%);
       -webkit-backdrop-filter: blur(8px) saturate(150%);
-      border: 1px solid rgb(254 197 4 / 0.52);
+      border: 1px solid rgb(254 197 4 / 0.62);
       box-shadow:
         inset 0 1.5px 2px rgb(255 255 255 / 0.42),
         inset 0 -6px 14px rgb(0 0 0 / 0.32),
@@ -848,11 +941,47 @@
       transform: scale(1);
     }
 
+    /* Unobstructed Hero Portrait Colorizing Viewfinder Lens */
+    .custom-cursor.is-color-lens .custom-cursor-ring {
+      width: 8.25rem;
+      height: 8.25rem;
+      background: transparent;
+      border: 2px solid rgb(13 13 13 / 0.78);
+      box-shadow:
+        0 0 0 1.5px rgb(255 255 255 / 0.55),
+        inset 0 0 18px rgb(254 197 4 / 0.24);
+    }
+
+    .custom-cursor.is-color-lens .custom-cursor-reticle {
+      opacity: 1;
+      border-color: rgb(13 13 13 / 0.42);
+      @media (prefers-reduced-motion: no-preference) {
+        animation: cursor-reticle-spin 9s linear infinite;
+      }
+    }
+
+    .custom-cursor.is-color-lens .custom-cursor-label {
+      opacity: 1;
+      transform: translateY(4.9rem) scale(1);
+      padding: 0.22rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--color-ink);
+      color: var(--color-gold-studio);
+      font-size: 0.58rem;
+      text-shadow: none;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.26);
+    }
+
     .custom-cursor.is-link .custom-cursor-ring {
-      width: 2.55rem;
-      height: 2.55rem;
-      background: radial-gradient(circle at 32% 32%, rgb(254 197 4 / 0.28), rgb(12 12 14 / 0.58) 68%);
-      border-color: rgb(254 197 4 / 0.85);
+      width: 2.75rem;
+      height: 2.75rem;
+      background: radial-gradient(circle at 32% 32%, rgb(254 197 4 / 0.34), rgb(12 12 14 / 0.52) 68%);
+      border-color: var(--color-gold-studio);
+    }
+
+    .custom-cursor[data-tone="gold"].is-link .custom-cursor-ring {
+      background: rgb(13 13 13 / 0.14);
+      border-color: var(--color-ink);
     }
   }
 
@@ -1591,20 +1720,37 @@
     align-items: flex-end;
   }
 
+  .hero-portrait-frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 1140 / 1024;
+    width: min(112%, calc(min(83svh, 52rem) * 1140 / 1024));
+    max-height: min(83svh, 52rem);
+    cursor: crosshair;
+  }
+
   .hero-portrait-img {
-    width: auto;
-    max-width: 112%;
-    height: min(83svh, 52rem);
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     object-position: center bottom;
     filter: drop-shadow(var(--shadow-x, 0px) var(--shadow-y, 16px) 26px rgb(13 13 13 / 0.32));
     transition: filter 0.18s ease-out;
   }
 
+  .hero-color-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
   @media (max-width: 51.99rem) {
-    .hero-portrait-img {
-      height: auto;
-      max-width: 92%;
+    .hero-portrait-frame {
+      width: min(92%, clamp(16rem, 41svh, 23.3rem));
       max-height: clamp(14.5rem, 37svh, 21rem);
     }
   }
@@ -7292,6 +7438,10 @@
   /* Radiological Negative X-Ray Filter on Portraits & Spatial Canvas */
   html.is-blueprint main :is(.hero-portrait-img, .deck-card-img) {
     filter: grayscale(1) invert(0.95) contrast(1.48) brightness(1.06);
+  }
+
+  html.is-blueprint main .hero-color-canvas {
+    opacity: 0;
   }
 
   html.is-blueprint main .cap-spatial-canvas {

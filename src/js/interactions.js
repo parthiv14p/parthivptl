@@ -30,6 +30,8 @@ function initCustomCursor() {
   const cursor = document.querySelector('[data-cursor]');
   const core = document.querySelector('[data-cursor-core]');
   const label = document.querySelector('[data-cursor-label]');
+  const trailWrap = document.querySelector('[data-cursor-trail]');
+  const trailNodes = trailWrap ? Array.from(trailWrap.querySelectorAll('span')) : [];
   if (!cursor || !label) return;
   if (!window.matchMedia('(pointer: fine)').matches) return;
 
@@ -38,14 +40,52 @@ function initCustomCursor() {
   gsap.set(cursor, { xPercent: -50, yPercent: -50, x: -100, y: -100 });
   if (core) gsap.set(core, { xPercent: -50, yPercent: -50, x: -100, y: -100 });
 
-  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.24, ease: 'power3.out' });
-  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.24, ease: 'power3.out' });
-  const coreX = core ? gsap.quickTo(core, 'x', { duration: 0.08, ease: 'power2.out' }) : null;
-  const coreY = core ? gsap.quickTo(core, 'y', { duration: 0.08, ease: 'power2.out' }) : null;
+  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.22, ease: 'power3.out' });
+  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.22, ease: 'power3.out' });
+  const coreX = core ? gsap.quickTo(core, 'x', { duration: 0.06, ease: 'power2.out' }) : null;
+  const coreY = core ? gsap.quickTo(core, 'y', { duration: 0.06, ease: 'power2.out' }) : null;
 
+  const trailState = trailNodes.map(() => ({ x: -100, y: -100 }));
+  let targetX = -100;
+  let targetY = -100;
+  let trailRaf = null;
   let prevX = -100;
   let prevY = -100;
   let resetScaleTimer = null;
+
+  function stepTrail() {
+    trailRaf = null;
+    if (!trailNodes.length || prefersReduced()) return;
+
+    let leadX = targetX;
+    let leadY = targetY;
+    let maxDelta = 0;
+
+    for (let i = 0; i < trailNodes.length; i++) {
+      const node = trailState[i];
+      const ease = 0.28 - i * 0.036;
+      node.x += (leadX - node.x) * ease;
+      node.y += (leadY - node.y) * ease;
+      maxDelta = Math.max(maxDelta, Math.abs(leadX - node.x), Math.abs(leadY - node.y));
+
+      const scale = Math.max(0.26, 0.88 - i * 0.16);
+      trailNodes[i].style.transform = `translate3d(${node.x.toFixed(1)}px, ${node.y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(2)})`;
+      leadX = node.x;
+      leadY = node.y;
+    }
+
+    if (maxDelta > 0.25) {
+      trailRaf = requestAnimationFrame(stepTrail);
+    }
+  }
+
+  function updateCursorTone(target) {
+    const themeHost = target?.closest?.('[data-section-theme], footer');
+    const tone = themeHost?.getAttribute('data-section-theme') || 'dark';
+    cursor.dataset.tone = tone;
+    if (core) core.dataset.tone = tone;
+    if (trailWrap) trailWrap.dataset.tone = tone;
+  }
 
   window.addEventListener(
     'pointermove',
@@ -53,16 +93,38 @@ function initCustomCursor() {
       if (e.pointerType === 'touch' || window.innerWidth < 832) {
         cursor.classList.remove('is-visible');
         core?.classList.remove('is-visible');
+        trailWrap?.classList.remove('is-visible');
         return;
       }
+
+      if (!cursor.classList.contains('is-visible')) {
+        trailState.forEach((pt) => {
+          pt.x = e.clientX;
+          pt.y = e.clientY;
+        });
+      }
+
       cursor.classList.add('is-visible');
       core?.classList.add('is-visible');
+      if (!prefersReduced()) trailWrap?.classList.add('is-visible');
+
+      targetX = e.clientX;
+      targetY = e.clientY;
       xTo(e.clientX);
       yTo(e.clientY);
       coreX?.(e.clientX);
       coreY?.(e.clientY);
+      updateCursorTone(e.target);
 
-      if (!prefersReduced() && !cursor.classList.contains('is-active')) {
+      if (!trailRaf && trailNodes.length && !prefersReduced()) {
+        trailRaf = requestAnimationFrame(stepTrail);
+      }
+
+      if (
+        !prefersReduced() &&
+        !cursor.classList.contains('is-active') &&
+        !cursor.classList.contains('is-color-lens')
+      ) {
         const dx = e.clientX - prevX;
         const dy = e.clientY - prevY;
         const speed = Math.min(28, Math.hypot(dx, dy));
@@ -88,6 +150,7 @@ function initCustomCursor() {
 
   window.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch' || window.innerWidth < 832 || prefersReduced()) return;
+    updateCursorTone(e.target);
     cursor.classList.add('is-pressed');
     core?.classList.add('is-pressed');
     setTimeout(() => {
@@ -97,15 +160,30 @@ function initCustomCursor() {
 
     const ripple = document.createElement('span');
     ripple.className = 'cursor-click-ripple';
+    ripple.dataset.tone = cursor.dataset.tone || 'dark';
     ripple.style.left = `${e.clientX}px`;
     ripple.style.top = `${e.clientY}px`;
     document.body.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 520);
+    setTimeout(() => ripple.remove(), 540);
   });
 
   document.addEventListener('pointerleave', () => {
     cursor.classList.remove('is-visible');
     core?.classList.remove('is-visible');
+    trailWrap?.classList.remove('is-visible');
+  });
+
+  document.querySelectorAll('[data-cursor-lens="color"]').forEach((el) => {
+    el.addEventListener('pointerenter', () => {
+      cursor.classList.remove('is-active', 'is-link', 'is-text');
+      cursor.classList.add('is-color-lens');
+      label.textContent = 'COLORIZE';
+      cursor.style.transform = '';
+    });
+    el.addEventListener('pointerleave', () => {
+      cursor.classList.remove('is-color-lens');
+      label.textContent = '';
+    });
   });
 
   document.querySelectorAll('[data-cursor-text]').forEach((el) => {
@@ -124,6 +202,15 @@ function initCustomCursor() {
     if (el.hasAttribute('data-cursor-text')) return;
     el.addEventListener('pointerenter', () => cursor.classList.add('is-link'));
     el.addEventListener('pointerleave', () => cursor.classList.remove('is-link'));
+  });
+
+  document.querySelectorAll('h1, h2, .story-quote, .about-editorial-heading').forEach((el) => {
+    el.addEventListener('pointerenter', () => {
+      if (!cursor.classList.contains('is-active') && !cursor.classList.contains('is-color-lens')) {
+        cursor.classList.add('is-text');
+      }
+    });
+    el.addEventListener('pointerleave', () => cursor.classList.remove('is-text'));
   });
 }
 
