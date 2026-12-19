@@ -384,11 +384,14 @@ function initAboutDimensionDeck() {
   const deckRoot = document.querySelector('[data-about-deck]');
   const stage = document.querySelector('[data-deck-stage]');
   const cards = Array.from(document.querySelectorAll('[data-deck-card]'));
-  const thumbs = Array.from(document.querySelectorAll('[data-deck-pick]'));
+  const pills = Array.from(document.querySelectorAll('[data-deck-pick]'));
   const labelEl = document.querySelector('[data-edition-label]');
   const captionEl = document.querySelector('[data-deck-caption]');
   const prevBtn = document.querySelector('[data-deck-prev]');
   const nextBtn = document.querySelector('[data-deck-next]');
+  const syncChips = Array.from(document.querySelectorAll('[data-sync-deck]'));
+  const beaconEl = document.querySelector('[data-dossier-beacon]');
+  const proofEl = document.querySelector('[data-about-proof]');
 
   if (!deckRoot || !stage || !cards.length) return;
 
@@ -398,8 +401,35 @@ function initAboutDimensionDeck() {
   let swipeStartY = null;
   let swipeConsumed = false;
   let pendingTilt = false;
+  let scrambleTimer = null;
 
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function scrambleBeacon(targetText) {
+    if (!beaconEl || !targetText) return;
+    if (prefersReduced()) {
+      beaconEl.textContent = targetText;
+      return;
+    }
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/&+';
+    clearInterval(scrambleTimer);
+    let tick = 0;
+    scrambleTimer = setInterval(() => {
+      beaconEl.textContent = targetText
+        .split('')
+        .map((ch, idx) => {
+          if (ch === ' ' || ch === ':' || ch === '&') return ch;
+          if (idx < tick / 1.5) return targetText[idx];
+          return glyphs[Math.floor(Math.random() * glyphs.length)];
+        })
+        .join('');
+      tick += 1;
+      if (tick > targetText.length * 1.5 + 2) {
+        clearInterval(scrambleTimer);
+        beaconEl.textContent = targetText;
+      }
+    }, 20);
+  }
 
   function applyStackLayout(direction = 1) {
     const activeCard = cards[activeIdx];
@@ -410,10 +440,7 @@ function initAboutDimensionDeck() {
       const isActive = offset === 0;
       card.classList.toggle('is-active', isActive);
       card.setAttribute('aria-hidden', String(!isActive));
-
-      // Compute layered depth card stack placement
-      const stackZ = total - offset;
-      card.style.zIndex = String(stackZ);
+      card.style.zIndex = String(total - offset);
 
       if (isActive) {
         if (reduced) {
@@ -426,11 +453,11 @@ function initAboutDimensionDeck() {
           );
         }
       } else {
-        const tx = offset * 8;
-        const ty = offset * 4;
-        const rot = offset % 2 === 1 ? offset * 1.4 : -offset * 0.9;
-        const sc = Math.max(0.86, 1 - offset * 0.032);
-        const op = Math.max(0.28, 1 - offset * 0.16);
+        const tx = offset * 9;
+        const ty = offset * 4.5;
+        const rot = offset % 2 === 1 ? offset * 1.5 : -offset * 0.95;
+        const sc = Math.max(0.86, 1 - offset * 0.034);
+        const op = Math.max(0.32, 1 - offset * 0.16);
         gsap.to(card, {
           x: tx,
           y: ty,
@@ -444,14 +471,19 @@ function initAboutDimensionDeck() {
       }
     });
 
-    thumbs.forEach((thumb, i) => {
+    pills.forEach((pill, i) => {
       const selected = i === activeIdx;
-      thumb.classList.toggle('is-active', selected);
-      thumb.setAttribute('aria-pressed', String(selected));
+      pill.classList.toggle('is-active', selected);
+      pill.setAttribute('aria-pressed', String(selected));
+    });
+
+    syncChips.forEach((chip) => {
+      const match = Number(chip.dataset.syncDeck || -1) === activeIdx;
+      chip.classList.toggle('is-synced', match);
     });
 
     if (labelEl && activeCard) {
-      labelEl.textContent = activeCard.dataset.editionCode || '01 OF 05 // EDITION';
+      labelEl.textContent = activeCard.dataset.editionCode || '01 OF 04 // EDITION';
     }
     if (captionEl && activeCard) {
       captionEl.textContent = activeCard.dataset.editionNote || '';
@@ -470,12 +502,31 @@ function initAboutDimensionDeck() {
 
   applyStackLayout(1);
 
+  syncChips.forEach((chip) => {
+    const triggerSync = (withTick = false) => {
+      const targetIdx = Number(chip.dataset.syncDeck || 0);
+      syncChips.forEach((c) => c.classList.remove('is-synced'));
+      chip.classList.add('is-synced');
+      if (proofEl && chip.dataset.proof) {
+        proofEl.textContent = chip.dataset.proof;
+      }
+      if (chip.dataset.syncLabel) {
+        scrambleBeacon(chip.dataset.syncLabel);
+      }
+      selectCard(targetIdx, withTick);
+    };
+
+    chip.addEventListener('pointerenter', () => triggerSync(false));
+    chip.addEventListener('focus', () => triggerSync(false));
+    chip.addEventListener('click', () => triggerSync(true));
+  });
+
   prevBtn?.addEventListener('click', () => selectCard(activeIdx - 1));
   nextBtn?.addEventListener('click', () => selectCard(activeIdx + 1));
 
-  thumbs.forEach((thumb) => {
-    const idx = Number(thumb.dataset.deckPick || 0);
-    thumb.addEventListener('click', () => selectCard(idx));
+  pills.forEach((pill) => {
+    const idx = Number(pill.dataset.deckPick || 0);
+    pill.addEventListener('click', () => selectCard(idx));
   });
 
   stage.addEventListener('keydown', (e) => {
@@ -555,9 +606,10 @@ function initAboutDimensionDeck() {
 function initAboutTabs() {
   const tabs = Array.from(document.querySelectorAll('[data-story-tab]'));
   const panels = Array.from(document.querySelectorAll('.story-panel'));
+  const blades = Array.from(document.querySelectorAll('[data-blade-item]'));
   if (!tabs.length) return;
 
-  function activateTab(nextTab) {
+  function activateTab(nextTab, withSound = true) {
     tabs.forEach((tab) => {
       const selected = tab === nextTab;
       tab.setAttribute('aria-selected', String(selected));
@@ -565,31 +617,37 @@ function initAboutTabs() {
       tab.classList.toggle('active', selected);
     });
 
+    blades.forEach((blade) => {
+      blade.classList.toggle('is-open', blade.contains(nextTab));
+    });
+
+    if (withSound) sfx.playTick(620);
+
     const targetId = nextTab.getAttribute('aria-controls');
     panels.forEach((panel) => {
       const isMatch = panel.id === targetId;
       panel.hidden = !isMatch;
       panel.classList.toggle('is-active', isMatch);
       if (isMatch) {
-        gsap.fromTo(panel, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out' });
+        gsap.fromTo(panel, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.34, ease: 'power2.out' });
       }
     });
   }
 
   tabs.forEach((tab, idx) => {
-    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('click', () => activateTab(tab, true));
 
     tab.addEventListener('keydown', (e) => {
       let nextIdx = idx;
-      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
       else if (e.key === 'Home') nextIdx = 0;
       else if (e.key === 'End') nextIdx = tabs.length - 1;
       else return;
 
       e.preventDefault();
       tabs[nextIdx].focus();
-      activateTab(tabs[nextIdx]);
+      activateTab(tabs[nextIdx], true);
     });
   });
 }
