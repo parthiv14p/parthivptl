@@ -1,20 +1,19 @@
 import gsap from 'gsap';
 import { sfx } from './sfx.js';
 
-const PRELOADER_BEATS = [
-  { at: 0, text: 'COMPILING REACT + THREE.JS + PYTHON SYSTEMS...', chai: 'CHAI TANK: BREWING' },
-  { at: 22, text: 'NEGOTIATING PEACE BETWEEN PYTHON BACKEND & UI...', chai: 'CHAI TANK: SIPPING' },
-  { at: 46, text: 'CLOSING 14 STACKOVERFLOW TABS QUIETLY...', chai: 'CHAI TANK: 54%' },
-  { at: 70, text: 'DELETE FAKE SPARKLES -> KEEP PURE CRAFT...', chai: 'CHAI TANK: LOW' },
-  { at: 92, text: '100% CAFFEINE COMPLIANT // STUDIO READY.', chai: 'CHAI TANK: REFILLED ✓' },
+const QUIPS = [
+  { at: 0, text: 'WARMING THREE.JS SHADERS & BREWING CHAI...', chai: 'CHAI ENGINE: BREWING' },
+  { at: 26, text: 'CLOSING 14 STACKOVERFLOW TABS QUIETLY...', chai: 'CHAI ENGINE: WARM' },
+  { at: 55, text: 'REMOVING BORING RESUME TEMPLATES...', chai: 'CHAI ENGINE: STEADY' },
+  { at: 84, text: 'CONCEPT -> REALITY // READY TO LAUNCH.', chai: 'CHAI ENGINE: FULL TANK ✓' },
 ];
 
+const RING_CIRCUMFERENCE = 553;
+
 /**
- * Full-Viewport 1-of-1 PARTHIV.OS Reality Compiler Preloader:
- * - Zero boxy containers; runs smoothly on every machine (including reduced-motion OS settings)
- *   via an interactive requestAnimationFrame progress clock + 5-row live boot log.
- * - Includes an interactive "SIP CHAI (+20%)" turbo button and exits with a 5-blade
- *   alternating obsidian shutter split into the gold studio flash and Hero reveal.
+ * Full-Viewport 1-of-1 Orbital Monolith Studio Preloader:
+ * - Features a precision orbital SVG ring gauge orbiting centered PARTHIV Patel typography,
+ *   witty one-liner studio quips, interactive "WARP x2" boost, and a 2-leaf horizontal split curtain.
  */
 export function runCrazyPreloader(onRevealStart) {
   const root = document.querySelector('[data-preloader]');
@@ -28,62 +27,48 @@ export function runCrazyPreloader(onRevealStart) {
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = root.querySelector('[data-preloader-stage]');
-  const goldFlash = root.querySelector('[data-preloader-gold]');
-  const shutters = Array.from(root.querySelectorAll('[data-preloader-shutter]'));
-  const fillType = root.querySelector('[data-preloader-fill]');
+  const goldWash = root.querySelector('[data-preloader-gold]');
+  const topDoor = root.querySelector('[data-preloader-top]');
+  const bottomDoor = root.querySelector('[data-preloader-bottom]');
+  const ringEl = root.querySelector('[data-preloader-ring]');
   const countEl = root.querySelector('[data-preloader-count]');
+  const quipEl = root.querySelector('[data-preloader-quip]');
   const chaiEl = root.querySelector('[data-preloader-chai]');
   const barEl = root.querySelector('[data-preloader-bar]');
-  const statusEl = root.querySelector('[data-preloader-status]');
   const boostBtn = root.querySelector('[data-preloader-boost]');
   const skipBtn = root.querySelector('[data-preloader-skip]');
-  const bootRows = Array.from(root.querySelectorAll('[data-boot-at]'));
 
   let dismissed = false;
   let rafId = null;
-  let targetBoost = 0;
   let lastProgress = 0;
+  let boostOffset = 0;
   let boostCount = 0;
   let assetsDone = false;
   let progressDone = false;
   const startTime = performance.now();
-  const BASE_DURATION_MS = 2350;
+  const BASE_DURATION_MS = 2050;
 
   function renderProgress(rawPct) {
     const pct = Math.min(100, Math.max(0, rawPct));
     const rounded = Math.round(pct);
 
-    if (countEl) countEl.textContent = `${String(rounded).padStart(3, '0')}%`;
-    if (fillType) fillType.style.setProperty('--load-pct', `${pct.toFixed(1)}%`);
+    if (countEl) countEl.textContent = `${String(rounded).padStart(2, '0')}%`;
     if (barEl) barEl.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
-
-    let activeBeat = PRELOADER_BEATS[0];
-    for (const beat of PRELOADER_BEATS) {
-      if (rounded >= beat.at) activeBeat = beat;
-    }
-    if (statusEl && statusEl.textContent !== activeBeat.text) {
-      statusEl.textContent = activeBeat.text;
-    }
-    if (chaiEl && boostCount === 0 && chaiEl.textContent !== activeBeat.chai) {
-      chaiEl.textContent = activeBeat.chai;
-      chaiEl.dataset.chaiTone = rounded >= 70 && rounded < 92 ? 'critical' : rounded >= 92 ? 'ready' : 'normal';
+    if (ringEl) {
+      ringEl.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(1);
     }
 
-    bootRows.forEach((row, i) => {
-      const at = Number(row.dataset.bootAt || 0);
-      const nextAt = i < bootRows.length - 1 ? Number(bootRows[i + 1].dataset.bootAt || 100) : 99;
-      const badge = row.querySelector('[data-boot-badge]');
-      const isDone = rounded >= nextAt || rounded === 100;
-      const isActive = !isDone && rounded >= at;
-
-      row.classList.toggle('is-done', isDone);
-      row.classList.toggle('is-active', isActive);
-
-      if (badge) {
-        const nextLabel = isDone ? 'OK ✓' : isActive ? 'RUN' : 'WAIT';
-        if (badge.textContent !== nextLabel) badge.textContent = nextLabel;
-      }
-    });
+    let activeQuip = QUIPS[0];
+    for (const q of QUIPS) {
+      if (rounded >= q.at) activeQuip = q;
+    }
+    if (quipEl && quipEl.textContent !== activeQuip.text) {
+      quipEl.textContent = activeQuip.text;
+    }
+    if (chaiEl && boostCount === 0 && chaiEl.textContent !== activeQuip.chai) {
+      chaiEl.textContent = activeQuip.chai;
+      chaiEl.dataset.chaiTone = rounded >= 84 ? 'ready' : 'normal';
+    }
   }
 
   const onKeyDown = (e) => {
@@ -113,54 +98,26 @@ export function runCrazyPreloader(onRevealStart) {
     });
 
     if (immediate) {
-      if (goldFlash) goldFlash.style.opacity = '1';
+      if (goldWash) goldWash.style.opacity = '1';
       if (stage) stage.style.background = 'transparent';
       onRevealStart?.();
-      tl.to(stage, { opacity: 0, duration: 0.16, ease: 'power2.in' }, 0)
-        .to(
-          shutters,
-          {
-            yPercent: (i) => (i % 2 === 0 ? -102 : 102),
-            duration: 0.42,
-            stagger: 0.03,
-            ease: 'expo.inOut',
-          },
-          0.04
-        )
-        .to(goldFlash, { opacity: 0, duration: 0.22 }, 0.22);
+      tl.to(stage, { opacity: 0, scale: 0.96, duration: 0.16, ease: 'power2.in' }, 0)
+        .to(topDoor, { yPercent: -102, duration: 0.44, ease: 'expo.inOut' }, 0.04)
+        .to(bottomDoor, { yPercent: 102, duration: 0.44, ease: 'expo.inOut' }, 0.04)
+        .to(goldWash, { opacity: 0, duration: 0.22 }, 0.22);
       return;
     }
 
-    tl.set(goldFlash, { opacity: 1 })
+    tl.set(goldWash, { opacity: 1 })
       .set(stage, { background: 'transparent' })
-      .to(stage, {
-      opacity: 0,
-      y: -14,
-      duration: 0.24,
-      ease: 'power2.in',
-    })
-      .to(
-        shutters,
-        {
-          yPercent: (i) => (i % 2 === 0 ? -102 : 102),
-          duration: 0.62,
-          stagger: 0.048,
-          ease: 'expo.inOut',
-        },
-        0.12
-      )
+      .to('.preloader-orbit-frame', { scale: 1.12, opacity: 0, duration: 0.24, ease: 'power2.in' }, 0)
+      .to(['.preloader-top-rail', '.preloader-bottom-rail', '.preloader-quip'], { opacity: 0, duration: 0.18 }, 0)
+      .to(topDoor, { yPercent: -102, duration: 0.62, ease: 'expo.inOut' }, 0.12)
+      .to(bottomDoor, { yPercent: 102, duration: 0.62, ease: 'expo.inOut' }, 0.12)
       .add(() => {
         onRevealStart?.();
-      }, 0.28)
-      .to(
-        goldFlash,
-        {
-          yPercent: -102,
-          duration: 0.46,
-          ease: 'expo.inOut',
-        },
-        0.34
-      );
+      }, 0.24)
+      .to(goldWash, { opacity: 0, duration: 0.34, ease: 'power2.out' }, 0.36);
   }
 
   function tryFinish() {
@@ -175,7 +132,7 @@ export function runCrazyPreloader(onRevealStart) {
     if (dismissed) return;
     const elapsedRatio = Math.min(1, (now - startTime) / BASE_DURATION_MS);
     const natural = easeInOutCubic(elapsedRatio) * 100;
-    const combined = Math.min(100, Math.max(lastProgress, natural + targetBoost));
+    const combined = Math.min(100, Math.max(lastProgress, natural + boostOffset));
     lastProgress = combined;
 
     renderProgress(combined);
@@ -190,7 +147,6 @@ export function runCrazyPreloader(onRevealStart) {
     rafId = requestAnimationFrame(tick);
   }
 
-  // Wait for Hero portrait and web fonts (capped cleanly so it never stalls)
   const heroImg = document.querySelector('.hero-portrait-img');
   const heroReady = heroImg
     ? heroImg.complete
@@ -203,31 +159,30 @@ export function runCrazyPreloader(onRevealStart) {
 
   Promise.race([
     Promise.all([document.fonts?.ready || Promise.resolve(), heroReady]),
-    new Promise((resolve) => setTimeout(resolve, 1400)),
+    new Promise((resolve) => setTimeout(resolve, 1350)),
   ]).then(() => {
     assetsDone = true;
     tryFinish();
   });
 
-  // Safety failsafe: never strand visitor past 3.8s max even if browser suspends rAF
   setTimeout(() => {
     if (!dismissed) {
       assetsDone = true;
       progressDone = true;
       finishExit(false);
     }
-  }, 3800);
+  }, 3600);
 
   boostBtn?.addEventListener('click', () => {
     if (dismissed) return;
     boostCount += 1;
-    targetBoost += 22;
-    sfx.playTick(560 + boostCount * 90);
+    boostOffset += 25;
+    sfx.playTick(580 + boostCount * 105);
     if (chaiEl) {
-      chaiEl.textContent = `TURBO SIP x${boostCount} ⚡`;
+      chaiEl.textContent = `WARP DRIVE ×${boostCount + 1} ⚡`;
       chaiEl.dataset.chaiTone = 'ready';
     }
-    const next = Math.min(100, lastProgress + 22);
+    const next = Math.min(100, lastProgress + 25);
     lastProgress = next;
     renderProgress(next);
     if (next >= 100) {

@@ -365,21 +365,151 @@ function initVelocityEffects() {
 }
 
 function initAboutMotion() {
+  const aboutSection = document.querySelector('#about');
   const revealStage = document.querySelector('[data-about-reveal]');
-  if (!revealStage) return;
+  if (!aboutSection || !revealStage) return;
 
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const deckCards = Array.from(aboutSection.querySelectorAll('.deck-card'));
+  const headingChars = Array.from(aboutSection.querySelectorAll('.about-editorial-heading .k-char'));
+  const scrubWords = Array.from(aboutSection.querySelectorAll('.about-scrub-word'));
+  const cleanQuote = aboutSection.querySelector('.about-clean-quote');
+  const lensTabs = Array.from(aboutSection.querySelectorAll('.about-lens-tab'));
+  const lensPanels = aboutSection.querySelector('.about-lens-panels');
+  const datums = Array.from(aboutSection.querySelectorAll('.origin-datum'));
+
+  // Left 4-Photo Deck entry cascade from Page 02 -> Page 03
   gsap.from(revealStage, {
-    scale: 0.94,
-    y: 34,
-    duration: 0.85,
+    scale: prefersReduced ? 1 : 0.92,
+    y: prefersReduced ? 0 : 48,
+    duration: prefersReduced ? 0.2 : 0.95,
     ease: 'power3.out',
     clearProps: 'transform',
     scrollTrigger: {
-      trigger: revealStage,
-      start: 'top 84%',
+      trigger: '#about',
+      start: 'top 80%',
       once: true,
     },
   });
+
+  if (!prefersReduced && deckCards.length) {
+    gsap.from(deckCards, {
+      x: (i) => (i % 2 === 0 ? -24 : 24),
+      rotate: (i) => (i - 1.5) * 3,
+      duration: 0.8,
+      stagger: 0.07,
+      ease: 'expo.out',
+      clearProps: 'transform',
+      scrollTrigger: {
+        trigger: revealStage,
+        start: 'top 82%',
+        once: true,
+      },
+    });
+  }
+
+  // Right Heading kinetic character cascade when entering About from Page 02
+  if (headingChars.length) {
+    gsap.from(headingChars, {
+      y: prefersReduced ? 0 : 34,
+      rotate: prefersReduced ? 0 : 4,
+      opacity: 0.2,
+      duration: prefersReduced ? 0.25 : 0.72,
+      stagger: 0.018,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: '.about-dossier-col',
+        start: 'top 84%',
+        once: true,
+      },
+    });
+  }
+
+  // Continuous Scroll-Driven Word-by-Word Prose Reveal from Page 02 -> Page 03
+  if (scrubWords.length) {
+    gsap.fromTo(
+      scrubWords,
+      { opacity: 0.2, y: prefersReduced ? 0 : 9 },
+      {
+        opacity: 1,
+        y: 0,
+        stagger: 0.035,
+        ease: 'none',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: '.about-clean-prose',
+          start: 'top 86%',
+          end: 'bottom 52%',
+          scrub: prefersReduced ? false : 0.45,
+        },
+      }
+    );
+  }
+
+  // Quote, Lens Tabs & Metrics cascade choreography
+  if (cleanQuote) {
+    gsap.from(cleanQuote, {
+      x: prefersReduced ? 0 : -22,
+      opacity: 0.2,
+      duration: 0.7,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: cleanQuote,
+        start: 'top 88%',
+        once: true,
+      },
+    });
+  }
+
+  if (lensTabs.length) {
+    gsap.from(lensTabs, {
+      y: prefersReduced ? 0 : 18,
+      opacity: 0.2,
+      duration: 0.55,
+      stagger: 0.08,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: '.about-lens-switcher',
+        start: 'top 88%',
+        once: true,
+      },
+    });
+  }
+
+  if (lensPanels) {
+    gsap.from(lensPanels, {
+      y: prefersReduced ? 0 : 14,
+      opacity: 0.25,
+      duration: 0.55,
+      delay: 0.12,
+      ease: 'power2.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: '.about-lens-switcher',
+        start: 'top 88%',
+        once: true,
+      },
+    });
+  }
+
+  if (datums.length) {
+    gsap.from(datums, {
+      y: prefersReduced ? 0 : 22,
+      opacity: 0.2,
+      duration: 0.55,
+      stagger: 0.09,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: '.about-origin-strip',
+        start: 'top 90%',
+        once: true,
+      },
+    });
+  }
 }
 
 function initPaperAmbienceMotion() {

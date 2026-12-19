@@ -7,6 +7,7 @@ let supportsDisplayTransition;
 
 export function initInteractions() {
   initCustomCursor();
+  initCardSheenAndMicro();
   initMagneticElements();
   initRoleFlipper();
   initHeroCopyAction();
@@ -27,32 +28,91 @@ export function initInteractions() {
 
 function initCustomCursor() {
   const cursor = document.querySelector('[data-cursor]');
+  const core = document.querySelector('[data-cursor-core]');
   const label = document.querySelector('[data-cursor-label]');
   if (!cursor || !label) return;
   if (!window.matchMedia('(pointer: fine)').matches) return;
 
-  gsap.set(cursor, { xPercent: -50, yPercent: -50, x: -100, y: -100 });
-  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.2, ease: 'power3.out' });
-  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.2, ease: 'power3.out' });
+  const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || window.innerWidth < 832) {
-      cursor.classList.remove('is-visible');
-      return;
-    }
-    cursor.classList.add('is-visible');
-    xTo(e.clientX);
-    yTo(e.clientY);
+  gsap.set(cursor, { xPercent: -50, yPercent: -50, x: -100, y: -100 });
+  if (core) gsap.set(core, { xPercent: -50, yPercent: -50, x: -100, y: -100 });
+
+  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.24, ease: 'power3.out' });
+  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.24, ease: 'power3.out' });
+  const coreX = core ? gsap.quickTo(core, 'x', { duration: 0.08, ease: 'power2.out' }) : null;
+  const coreY = core ? gsap.quickTo(core, 'y', { duration: 0.08, ease: 'power2.out' }) : null;
+
+  let prevX = -100;
+  let prevY = -100;
+  let resetScaleTimer = null;
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch' || window.innerWidth < 832) {
+        cursor.classList.remove('is-visible');
+        core?.classList.remove('is-visible');
+        return;
+      }
+      cursor.classList.add('is-visible');
+      core?.classList.add('is-visible');
+      xTo(e.clientX);
+      yTo(e.clientY);
+      coreX?.(e.clientX);
+      coreY?.(e.clientY);
+
+      if (!prefersReduced() && !cursor.classList.contains('is-active')) {
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        const speed = Math.min(28, Math.hypot(dx, dy));
+        if (speed > 2) {
+          const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+          const sx = 1 + speed * 0.015;
+          const sy = 1 - speed * 0.008;
+          cursor.style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${sx.toFixed(2)}, ${sy.toFixed(2)})`;
+          clearTimeout(resetScaleTimer);
+          resetScaleTimer = setTimeout(() => {
+            cursor.style.transform = '';
+          }, 90);
+        }
+      } else {
+        cursor.style.transform = '';
+      }
+
+      prevX = e.clientX;
+      prevY = e.clientY;
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || window.innerWidth < 832 || prefersReduced()) return;
+    cursor.classList.add('is-pressed');
+    core?.classList.add('is-pressed');
+    setTimeout(() => {
+      cursor.classList.remove('is-pressed');
+      core?.classList.remove('is-pressed');
+    }, 180);
+
+    const ripple = document.createElement('span');
+    ripple.className = 'cursor-click-ripple';
+    ripple.style.left = `${e.clientX}px`;
+    ripple.style.top = `${e.clientY}px`;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 520);
   });
 
   document.addEventListener('pointerleave', () => {
     cursor.classList.remove('is-visible');
+    core?.classList.remove('is-visible');
   });
 
   document.querySelectorAll('[data-cursor-text]').forEach((el) => {
     el.addEventListener('pointerenter', () => {
       label.textContent = el.getAttribute('data-cursor-text') || '';
       cursor.classList.add('is-active');
+      cursor.style.transform = '';
     });
     el.addEventListener('pointerleave', () => {
       cursor.classList.remove('is-active');
@@ -65,6 +125,36 @@ function initCustomCursor() {
     el.addEventListener('pointerenter', () => cursor.classList.add('is-link'));
     el.addEventListener('pointerleave', () => cursor.classList.remove('is-link'));
   });
+}
+
+function initCardSheenAndMicro() {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+
+  document
+    .querySelectorAll('.phil-lens-card, .work-live-stage, .skills-bento-card, .approach-blueprint-stage, .kinetic-stage, .contact-form')
+    .forEach((surface) => {
+      surface.classList.add('has-interactive-sheen');
+      let pending = false;
+      let sx = 50;
+      let sy = 50;
+
+      surface.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = surface.getBoundingClientRect();
+          sx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+          sy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+          if (pending) return;
+          pending = true;
+          requestAnimationFrame(() => {
+            pending = false;
+            surface.style.setProperty('--sx', `${sx.toFixed(1)}%`);
+            surface.style.setProperty('--sy', `${sy.toFixed(1)}%`);
+          });
+        },
+        { passive: true }
+      );
+    });
 }
 
 function initMagneticElements() {

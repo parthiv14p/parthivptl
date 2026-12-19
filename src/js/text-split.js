@@ -67,6 +67,27 @@ export function initTextSplits() {
     span.dataset.termClone = span.textContent || '';
   });
 
+  // Split About editorial prose words cleanly so scrolling from Page 02 into About reveals word-by-word
+  document.querySelectorAll('.about-lead-line, .about-sub-line').forEach((para) => {
+    const nodes = Array.from(para.childNodes);
+    const frag = document.createDocumentFragment();
+
+    nodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        appendAboutWordSpans(frag, node.textContent || '', false);
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'STRONG') {
+        const strongWrap = document.createElement('strong');
+        appendAboutWordSpans(strongWrap, node.textContent || '', true);
+        frag.appendChild(strongWrap);
+      } else {
+        frag.appendChild(node.cloneNode(true));
+      }
+    });
+
+    para.textContent = '';
+    para.appendChild(frag);
+  });
+
   initCharWaveHover();
   initHeroKineticType();
   initAboutTermsLens();
@@ -98,6 +119,21 @@ function appendWordSpans(fragment, text, isAccent, isOrigin) {
   if (originGroup) {
     fragment.appendChild(originGroup);
   }
+}
+
+function appendAboutWordSpans(container, text, isStrong) {
+  const parts = text.split(/(\s+)/);
+  parts.forEach((part) => {
+    if (!part) return;
+    if (/^\s+$/.test(part)) {
+      container.appendChild(document.createTextNode(' '));
+    } else {
+      const span = document.createElement('span');
+      span.className = isStrong ? 'about-scrub-word is-key' : 'about-scrub-word';
+      span.textContent = part;
+      container.appendChild(span);
+    }
+  });
 }
 
 function initCharWaveHover() {
