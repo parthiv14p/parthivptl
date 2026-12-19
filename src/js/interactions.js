@@ -12,7 +12,7 @@ export function initInteractions() {
   initHeroCopyAction();
   initPhilosophyLens();
   initStudioControlsAndCommandDeck();
-  initAboutRealityAperture();
+  initAboutDimensionDeck();
   initAboutTabs();
   initCapabilityQuad();
   initCapabilityAiSandbox();
@@ -380,147 +380,176 @@ const PROJECT_ART_SVGS = {
     '<circle cx="120" cy="60" r="24" stroke="currentColor" stroke-width="1.7"/><circle cx="48" cy="34" r="9" stroke="currentColor" stroke-width="1.4"/><circle cx="48" cy="86" r="9" stroke="currentColor" stroke-width="1.4"/><circle cx="192" cy="34" r="9" stroke="currentColor" stroke-width="1.4"/><circle cx="192" cy="86" r="9" stroke="currentColor" stroke-width="1.4"/><path d="M57 38 L98 52 M57 82 L98 68 M183 38 L142 52 M183 82 L142 68" stroke="currentColor" stroke-width="1.3"/>',
 };
 
-function initAboutRealityAperture() {
-  const apertureRoot = document.querySelector('[data-about-aperture]');
-  const frame = document.querySelector('[data-aperture-frame]');
-  const revealClip = document.querySelector('[data-aperture-reveal]');
-  const caliper = document.querySelector('[data-aperture-caliper]');
+function initAboutDimensionDeck() {
+  const deckRoot = document.querySelector('[data-about-deck]');
+  const stage = document.querySelector('[data-deck-stage]');
+  const cards = Array.from(document.querySelectorAll('[data-deck-card]'));
+  const thumbs = Array.from(document.querySelectorAll('[data-deck-pick]'));
   const labelEl = document.querySelector('[data-edition-label]');
-  const pctLeftEl = document.querySelector('[data-aperture-pct-left]');
-  const pctRightEl = document.querySelector('[data-aperture-pct-right]');
-  const altLayers = Array.from(document.querySelectorAll('[data-alt-layer]'));
-  const modeBtns = Array.from(document.querySelectorAll('[data-aperture-mode]'));
+  const captionEl = document.querySelector('[data-deck-caption]');
+  const prevBtn = document.querySelector('[data-deck-prev]');
+  const nextBtn = document.querySelector('[data-deck-next]');
 
-  if (!apertureRoot || !frame || !revealClip || !caliper) return;
+  if (!deckRoot || !stage || !cards.length) return;
 
-  let currentMode = 'split';
-  let activeAlt = 'cyber';
-  let splitRatio = 52;
-  let isDragging = false;
-  let pointerPending = false;
-  const tweenProxy = { val: 52 };
+  const total = cards.length;
+  let activeIdx = 0;
+  let swipeStartX = null;
+  let swipeStartY = null;
+  let swipeConsumed = false;
+  let pendingTilt = false;
 
-  function setAltLayer(altName) {
-    activeAlt = altName;
-    altLayers.forEach((layer) => {
-      layer.classList.toggle('is-alt-active', layer.dataset.altLayer === altName);
+  const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function applyStackLayout(direction = 1) {
+    const activeCard = cards[activeIdx];
+    const reduced = prefersReduced();
+
+    cards.forEach((card, i) => {
+      const offset = (i - activeIdx + total) % total;
+      const isActive = offset === 0;
+      card.classList.toggle('is-active', isActive);
+      card.setAttribute('aria-hidden', String(!isActive));
+
+      // Compute layered depth card stack placement
+      const stackZ = total - offset;
+      card.style.zIndex = String(stackZ);
+
+      if (isActive) {
+        if (reduced) {
+          gsap.set(card, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 });
+        } else {
+          gsap.fromTo(
+            card,
+            { x: direction >= 0 ? 44 : -44, y: 8, scale: 0.96, rotate: direction >= 0 ? 3.5 : -3.5, opacity: 0.72 },
+            { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.52, ease: 'expo.out', overwrite: true }
+          );
+        }
+      } else {
+        const tx = offset * 8;
+        const ty = offset * 4;
+        const rot = offset % 2 === 1 ? offset * 1.4 : -offset * 0.9;
+        const sc = Math.max(0.86, 1 - offset * 0.032);
+        const op = Math.max(0.28, 1 - offset * 0.16);
+        gsap.to(card, {
+          x: tx,
+          y: ty,
+          scale: sc,
+          rotate: rot,
+          opacity: op,
+          duration: reduced ? 0.01 : 0.42,
+          ease: 'power3.out',
+          overwrite: true,
+        });
+      }
     });
-  }
 
-  function applySplit(pct) {
-    splitRatio = Math.max(0, Math.min(100, pct));
-    const roundedLeft = Math.round(splitRatio);
-    const roundedRight = 100 - roundedLeft;
-    frame.style.setProperty('--split', `${splitRatio.toFixed(2)}%`);
-    if (pctLeftEl) pctLeftEl.textContent = `REALITY ${roundedLeft}%`;
-    if (pctRightEl) {
-      const altLabel = activeAlt === 'cartoon' ? 'TOON' : 'CYBER';
-      pctRightEl.textContent = `${altLabel} ${roundedRight}%`;
+    thumbs.forEach((thumb, i) => {
+      const selected = i === activeIdx;
+      thumb.classList.toggle('is-active', selected);
+      thumb.setAttribute('aria-pressed', String(selected));
+    });
+
+    if (labelEl && activeCard) {
+      labelEl.textContent = activeCard.dataset.editionCode || '01 OF 05 // EDITION';
+    }
+    if (captionEl && activeCard) {
+      captionEl.textContent = activeCard.dataset.editionNote || '';
     }
   }
 
-  function updateHeader(mode) {
-    if (!labelEl) return;
-    if (mode === 'heritage') labelEl.textContent = '01 / 03 // HERITAGE SANDSTONE';
-    else if (mode === 'cartoon') labelEl.textContent = '02 / 03 // CARTOON POP-ART';
-    else if (mode === 'cyber') labelEl.textContent = '03 / 03 // CYBER MATRIX';
-    else labelEl.textContent = `REALITY APERTURE // HERITAGE ↔ ${activeAlt === 'cartoon' ? 'CARTOON' : 'CYBER'}`;
+  function selectCard(nextIndex, playSound = true) {
+    const normalized = ((nextIndex % total) + total) % total;
+    if (normalized === activeIdx) return;
+    const forwardDiff = (normalized - activeIdx + total) % total;
+    const direction = forwardDiff <= Math.floor(total / 2) ? 1 : -1;
+    activeIdx = normalized;
+    if (playSound) sfx.playTick(540 + activeIdx * 45);
+    applyStackLayout(direction);
   }
 
-  function selectMode(mode) {
-    currentMode = mode;
-    modeBtns.forEach((btn) => {
-      const active = btn.dataset.apertureMode === mode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
+  applyStackLayout(1);
 
-    if (mode === 'cartoon') {
-      setAltLayer('cartoon');
-      tweenProxy.val = splitRatio;
-      gsap.to(tweenProxy, { val: 0, duration: 0.45, ease: 'power3.out', onUpdate: () => applySplit(tweenProxy.val) });
-    } else if (mode === 'cyber') {
-      setAltLayer('cyber');
-      tweenProxy.val = splitRatio;
-      gsap.to(tweenProxy, { val: 0, duration: 0.45, ease: 'power3.out', onUpdate: () => applySplit(tweenProxy.val) });
-    } else if (mode === 'heritage') {
-      tweenProxy.val = splitRatio;
-      gsap.to(tweenProxy, { val: 100, duration: 0.45, ease: 'power3.out', onUpdate: () => applySplit(tweenProxy.val) });
-    } else {
-      setAltLayer(activeAlt);
-      tweenProxy.val = splitRatio;
-      gsap.to(tweenProxy, { val: 52, duration: 0.42, ease: 'power3.out', onUpdate: () => applySplit(tweenProxy.val) });
-    }
-    updateHeader(mode);
-  }
+  prevBtn?.addEventListener('click', () => selectCard(activeIdx - 1));
+  nextBtn?.addEventListener('click', () => selectCard(activeIdx + 1));
 
-  applySplit(52);
-  setAltLayer('cyber');
-
-  modeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      sfx.playTick(560);
-      selectMode(btn.dataset.apertureMode || 'split');
-    });
+  thumbs.forEach((thumb) => {
+    const idx = Number(thumb.dataset.deckPick || 0);
+    thumb.addEventListener('click', () => selectCard(idx));
   });
 
-  const updateFromClientX = (clientX, clientY) => {
-    const rect = frame.getBoundingClientRect();
-    const px = ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
-    const py = ((clientY - rect.top) / Math.max(1, rect.height)) * 100;
-    if (currentMode !== 'split') {
-      currentMode = 'split';
-      modeBtns.forEach((b) => {
-        const isSplit = b.dataset.apertureMode === 'split';
-        b.classList.toggle('is-active', isSplit);
-        b.setAttribute('aria-pressed', String(isSplit));
-      });
-      updateHeader('split');
+  stage.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      selectCard(activeIdx + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      selectCard(activeIdx - 1);
     }
-    applySplit(Math.max(4, Math.min(96, px)));
-    frame.style.setProperty('--mx', `${px.toFixed(1)}%`);
-    frame.style.setProperty('--my', `${py.toFixed(1)}%`);
-    if (window.matchMedia('(pointer: fine)').matches) {
-      const rx = ((py - 50) / 50) * -4.5;
-      const ry = ((px - 50) / 50) * 5.5;
-      frame.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    }
-  };
-
-  frame.addEventListener('pointerdown', (e) => {
-    isDragging = true;
-    try {
-      frame.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore synthetic events
-    }
-    updateFromClientX(e.clientX, e.clientY);
   });
 
-  frame.addEventListener(
-    'pointermove',
+  stage.addEventListener(
+    'pointerdown',
     (e) => {
-      if (!isDragging && (e.pointerType !== 'mouse' || currentMode !== 'split')) return;
-      if (pointerPending) return;
-      pointerPending = true;
-      const { clientX, clientY } = e;
-      requestAnimationFrame(() => {
-        pointerPending = false;
-        updateFromClientX(clientX, clientY);
-      });
+      swipeStartX = e.clientX;
+      swipeStartY = e.clientY;
+      swipeConsumed = false;
     },
     { passive: true }
   );
 
-  const endDrag = () => {
-    isDragging = false;
-  };
-  frame.addEventListener('pointerup', endDrag);
-  frame.addEventListener('pointercancel', endDrag);
-  frame.addEventListener('pointerleave', () => {
-    isDragging = false;
-    frame.style.transform = '';
+  stage.addEventListener(
+    'pointerup',
+    (e) => {
+      if (swipeStartX === null) return;
+      const dx = e.clientX - swipeStartX;
+      const dy = e.clientY - (swipeStartY || e.clientY);
+      swipeStartX = null;
+      swipeStartY = null;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+        swipeConsumed = true;
+        selectCard(dx < 0 ? activeIdx + 1 : activeIdx - 1);
+      }
+    },
+    { passive: true }
+  );
+
+  stage.addEventListener('click', () => {
+    if (swipeConsumed) {
+      swipeConsumed = false;
+      return;
+    }
+    selectCard(activeIdx + 1);
   });
+
+  if (window.matchMedia('(pointer: fine)').matches) {
+    stage.addEventListener(
+      'pointermove',
+      (e) => {
+        if (pendingTilt) return;
+        pendingTilt = true;
+        const { clientX, clientY } = e;
+        requestAnimationFrame(() => {
+          pendingTilt = false;
+          const rect = stage.getBoundingClientRect();
+          const px = ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
+          const py = ((clientY - rect.top) / Math.max(1, rect.height)) * 100;
+          stage.style.setProperty('--mx', `${px.toFixed(1)}%`);
+          stage.style.setProperty('--my', `${py.toFixed(1)}%`);
+          if (!prefersReduced()) {
+            const rx = ((py - 50) / 50) * -3.5;
+            const ry = ((px - 50) / 50) * 4.5;
+            stage.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+          }
+        });
+      },
+      { passive: true }
+    );
+
+    stage.addEventListener('pointerleave', () => {
+      stage.style.transform = '';
+    });
+  }
 }
 
 function initAboutTabs() {

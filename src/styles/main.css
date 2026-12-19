@@ -2119,15 +2119,15 @@
     color: #3f3f46;
   }
 
-  .about-grid {
+  .about-exhibition-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(2.25rem, 5vw, 5rem);
-    align-items: center;
+    gap: clamp(2.5rem, 5vw, 5.25rem);
+    align-items: start;
   }
 
   @media (min-width: 58rem) {
-    .about-grid {
+    .about-exhibition-grid {
       grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     }
   }
@@ -2138,32 +2138,53 @@
     max-width: 100%;
   }
 
-  .about-aperture-shell {
+  .about-deck-shell {
     min-width: 0;
     max-width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.95rem;
+    gap: 1rem;
   }
 
-  .aperture-frame {
+  .portrait-deck-stage {
     position: relative;
     width: 100%;
     aspect-ratio: 3 / 4;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: #141418;
-    border: 1px solid rgb(13 13 13 / 0.14);
-    box-shadow: 0 28px 65px rgb(13 13 13 / 0.16);
+    padding-inline-end: 1.4rem;
+    padding-block-end: 0.75rem;
     touch-action: pan-y;
-    cursor: ew-resize;
+    cursor: pointer;
     user-select: none;
     will-change: transform;
   }
 
-  .aperture-img {
+  .portrait-deck-stage:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 6px;
+    border-radius: var(--radius-lg);
+  }
+
+  .deck-card {
     position: absolute;
-    inset: 0;
+    inset-block-start: 0;
+    inset-block-end: 0.75rem;
+    inset-inline-start: 0;
+    inset-inline-end: 1.4rem;
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #141418;
+    border: 1px solid rgb(13 13 13 / 0.16);
+    box-shadow: 0 24px 56px rgb(13 13 13 / 0.16);
+    transform-origin: center 75%;
+    pointer-events: none;
+  }
+
+  .deck-card.is-active {
+    box-shadow: 0 32px 72px rgb(13 13 13 / 0.22);
+  }
+
+  .deck-card-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -2171,46 +2192,31 @@
     pointer-events: none;
   }
 
-  .aperture-img-primary {
+  .deck-img-primary {
     object-position: 50% 42%;
   }
 
-  .aperture-reveal-clip {
+  .deck-glare {
     position: absolute;
-    inset: 0;
-    clip-path: inset(0 0 0 var(--split, 52%));
-    will-change: clip-path;
-  }
-
-  .aperture-alt-layer {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    transition: opacity 0.28s ease;
-    pointer-events: none;
-  }
-
-  .aperture-alt-layer.is-alt-active {
-    opacity: 1;
-  }
-
-  .aperture-glare {
-    position: absolute;
-    inset: 0;
+    inset-block-start: 0;
+    inset-block-end: 0.75rem;
+    inset-inline-start: 0;
+    inset-inline-end: 1.4rem;
+    border-radius: var(--radius-lg);
+    z-index: 8;
     pointer-events: none;
     opacity: 0;
     mix-blend-mode: soft-light;
     background: radial-gradient(
       circle 280px at var(--mx, 50%) var(--my, 50%),
-      rgb(255 255 255 / 0.48),
-      rgb(254 197 4 / 0.2) 38%,
+      rgb(255 255 255 / 0.44),
+      rgb(254 197 4 / 0.18) 38%,
       transparent 70%
     );
     transition: opacity 0.25s ease;
   }
 
-  .aperture-frame:hover .aperture-glare {
+  .portrait-deck-stage:hover .deck-glare {
     opacity: 1;
   }
 
@@ -2228,129 +2234,136 @@
     100% { transform: translateY(650%); }
   }
 
-  .aperture-tag {
+  .deck-card-pill {
     position: absolute;
-    z-index: 4;
-    padding: 0.26rem 0.62rem;
-    border-radius: var(--radius-pill);
-    font-size: 0.63rem;
-    backdrop-filter: blur(8px);
-    pointer-events: none;
-  }
-
-  .aperture-tag-base {
     inset-block-start: 0.85rem;
     inset-inline-start: 0.85rem;
-    background: rgb(11 11 12 / 0.72);
+    z-index: 4;
+    padding: 0.28rem 0.68rem;
+    border-radius: var(--radius-pill);
+    background: rgb(11 11 12 / 0.82);
     color: var(--color-ivory);
-    border: 1px solid rgb(255 255 255 / 0.16);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    font-size: 0.64rem;
+    backdrop-filter: blur(8px);
   }
 
-  .aperture-tag-gold {
-    inset-block-start: 0.85rem;
-    inset-inline-end: 0.85rem;
-    background: rgb(11 11 12 / 0.84);
+  .deck-pill-gold {
     color: var(--color-gold-studio);
-    border: 1px solid rgb(254 197 4 / 0.45);
+    border-color: rgb(254 197 4 / 0.48);
   }
 
-  .aperture-tag-cyan {
-    inset-block-start: 0.85rem;
-    inset-inline-end: 0.85rem;
-    background: rgb(8 14 24 / 0.84);
+  .deck-pill-cyan {
     color: #38bdf8;
-    border: 1px solid rgb(56 189 248 / 0.45);
+    border-color: rgb(56 189 248 / 0.48);
   }
 
-  .aperture-caliper {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: var(--split, 52%);
-    transform: translateX(-50%);
-    z-index: 5;
+  .deck-pill-paper {
+    background: rgb(250 248 242 / 0.92);
+    color: var(--color-ink);
+    border-color: rgb(13 13 13 / 0.22);
+  }
+
+  .deck-nav-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.35rem;
+  }
+
+  .deck-nav-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgb(13 13 13 / 0.24);
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .deck-nav-btn:hover,
+  .deck-nav-btn:focus-visible {
+    background: var(--color-ink);
+    color: var(--color-gold-studio);
+    border-color: var(--color-ink);
+    transform: translateY(-1px);
+  }
+
+  .deck-caption {
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: #27272a;
+    text-align: center;
+  }
+
+  .portrait-filmstrip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .filmstrip-thumb {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    pointer-events: none;
-  }
-
-  .caliper-line {
-    position: absolute;
-    inset-block: 0;
-    width: 2px;
-    background: linear-gradient(
-      to bottom,
-      rgb(254 197 4 / 0.28),
-      var(--color-gold-studio) 24%,
-      var(--color-gold-studio) 76%,
-      rgb(254 197 4 / 0.28)
-    );
-    box-shadow: 0 0 14px rgb(254 197 4 / 0.55);
-  }
-
-  .caliper-knob {
-    position: relative;
-    padding: 0.34rem 0.62rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-ink);
-    color: var(--color-gold-studio);
-    border: 1.5px solid var(--color-gold-studio);
-    font-size: 0.72rem;
-    font-weight: 700;
-    box-shadow: 0 8px 20px rgb(0 0 0 / 0.35);
-    white-space: nowrap;
-  }
-
-  .aperture-readout-strip {
-    position: absolute;
-    inset-inline: 0.85rem;
-    inset-block-end: 0.85rem;
-    z-index: 4;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.38rem 0.72rem;
+    gap: 0.32rem;
+    padding: 0.24rem;
     border-radius: var(--radius-sm);
-    background: rgb(11 11 12 / 0.76);
-    border: 1px solid rgb(255 255 255 / 0.14);
-    backdrop-filter: blur(8px);
-    font-size: 0.64rem;
-    color: var(--color-ivory);
-    pointer-events: none;
-  }
-
-  .aperture-mode-bar {
-    width: 100%;
-    max-width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.35rem;
-    border-block-end: 1px solid rgb(13 13 13 / 0.14);
-  }
-
-  .aperture-mode-btn {
-    flex: 1 1 auto;
-    min-block-size: 2.5rem;
-    padding: 0.45rem 0.45rem;
-    border: 0;
-    border-block-end: 2px solid transparent;
+    border: 1.5px solid transparent;
     background: transparent;
-    color: #52525b;
-    font-size: clamp(0.6rem, 0.54rem + 0.22vw, 0.69rem);
+    transition: border-color 0.2s ease, transform 0.22s var(--ease-expo-out);
+  }
+
+  .filmstrip-thumb:hover {
+    transform: translateY(-2px);
+  }
+
+  .filmstrip-thumb.is-active {
+    border-color: var(--color-ink);
+    background: rgb(254 197 4 / 0.22);
+  }
+
+  .thumb-img-wrap {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: calc(var(--radius-sm) - 2px);
+    overflow: hidden;
+    background: #141418;
+  }
+
+  .thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.75);
+    transition: filter 0.2s ease, transform 0.25s ease;
+  }
+
+  .thumb-img-primary {
+    object-position: 50% 42%;
+  }
+
+  .filmstrip-thumb.is-active .thumb-img,
+  .filmstrip-thumb:hover .thumb-img {
+    filter: saturate(1.05);
+    transform: scale(1.03);
+  }
+
+  .thumb-label {
+    font-size: clamp(0.55rem, 0.5rem + 0.16vw, 0.64rem);
     letter-spacing: 0.04em;
+    color: #52525b;
     white-space: nowrap;
-    transition: color 0.2s ease, border-color 0.2s ease;
   }
 
-  .aperture-mode-btn:hover {
+  .filmstrip-thumb.is-active .thumb-label {
     color: var(--color-ink);
-  }
-
-  .aperture-mode-btn.is-active,
-  .aperture-mode-btn[aria-pressed="true"] {
-    color: var(--color-ink);
-    border-block-end-color: var(--color-ink);
     font-weight: 700;
   }
 
@@ -2360,6 +2373,8 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 0.35rem 1rem;
+    padding-block-start: 0.45rem;
+    border-block-start: 1px solid rgb(13 13 13 / 0.12);
   }
 
   .about-sub-role {
@@ -2375,7 +2390,7 @@
     gap: 1.45rem;
   }
 
-  .about-story-cards {
+  .about-editorial-flow {
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -2394,39 +2409,38 @@
     color: #3f3f46;
   }
 
-  .about-manifesto-quote {
-    margin: 0;
-    padding: 1.2rem 1.35rem;
-    border-radius: var(--radius-md);
-    background:
-      radial-gradient(circle 220px at var(--qmx, 50%) var(--qmy, 50%), rgb(254 197 4 / 0.2), transparent 72%),
-      var(--color-obsidian);
-    color: var(--color-ivory);
+  .about-editorial-quote {
+    margin: 0.25rem 0 0;
+    padding: 0.35rem 0 0.35rem 1.25rem;
+    border-inline-start: 3px solid var(--color-gold-studio);
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    border: 1px solid rgb(254 197 4 / 0.24);
-    border-inline-start: 4px solid var(--color-gold-studio);
-    box-shadow: 0 18px 40px rgb(13 13 13 / 0.12);
-    transition: border-color 0.25s ease;
+    gap: 0.35rem;
   }
 
-  .about-manifesto-quote:hover {
-    border-color: rgb(254 197 4 / 0.65);
-  }
-
-  .quote-badge {
-    color: var(--color-gold-studio);
+  .quote-badge-paper {
+    color: #7c5900;
     font-size: 0.68rem;
+    font-weight: 700;
   }
 
-  .about-manifesto-quote p {
+  .about-editorial-quote p {
     font-family: var(--font-serif);
     font-style: italic;
     font-weight: 600;
-    font-size: clamp(1.15rem, 1.02rem + 0.45vw, 1.4rem);
-    line-height: 1.38;
-    color: var(--color-ivory);
+    font-size: clamp(1.22rem, 1.08rem + 0.55vw, 1.58rem);
+    line-height: 1.34;
+    color: var(--color-ink);
+  }
+
+  .about-proof-hairline {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-block: 0.55rem;
+    border-block: 1px solid rgb(13 13 13 / 0.12);
+    color: #27272a;
+    font-size: 0.69rem;
   }
 
   /* Editorial Paragraph Dim-Focus & Split-Roll Proof Terms in About */
@@ -2437,8 +2451,8 @@
   }
 
   @media (hover: hover) {
-    .about-story-cards:hover .about-paragraph-item:not(:hover) {
-      opacity: 0.56;
+    .about-editorial-flow:hover .about-paragraph-item:not(:hover) {
+      opacity: 0.6;
     }
 
     .about-paragraph-item:hover {
@@ -2489,18 +2503,6 @@
   .about-focus-term:focus-visible > span,
   .about-focus-term.is-term-active > span {
     transform: translateY(-100%);
-  }
-
-  .about-lens-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.68rem 1rem;
-    border-radius: var(--radius-sm);
-    background: rgb(13 13 13 / 0.055);
-    border: 1px solid rgb(13 13 13 / 0.12);
-    color: #27272a;
-    font-size: 0.7rem;
   }
 
   .lens-dot {
@@ -6980,8 +6982,8 @@
     .btn-hero-copy,
     .proof-pill,
     .footer-cta-pill,
-    .aperture-mode-btn,
-    .caliper-knob,
+    .deck-nav-btn,
+    .filmstrip-thumb,
     .lab-custom-input
   ) {
     color: transparent;
@@ -7001,7 +7003,7 @@
   }
 
   /* Radiological Negative X-Ray Filter on Portraits & Spatial Canvas */
-  html.is-blueprint main :is(.hero-portrait-img, .aperture-img) {
+  html.is-blueprint main :is(.hero-portrait-img, .deck-card-img, .thumb-img) {
     filter: grayscale(1) invert(0.95) contrast(1.48) brightness(1.06);
   }
 
@@ -7024,8 +7026,9 @@
     .btn-ghost,
     .phil-tab,
     .phil-lens-card,
-    .aperture-frame,
-    .aperture-mode-btn,
+    .deck-card,
+    .deck-nav-btn,
+    .filmstrip-thumb,
     .story-tab,
     .filter-btn,
     .mode-btn,
