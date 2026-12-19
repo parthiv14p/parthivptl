@@ -35,17 +35,47 @@ export function runCrazyPreloader(onRevealStart) {
   const state = { pct: 0 };
 
   if (prefersReduced) {
-    onRevealStart?.();
-    root.remove();
+    const fill = root.querySelector('[data-preloader-fill]');
+    const bar = root.querySelector('[data-preloader-bar]');
+    const count = root.querySelector('[data-preloader-count]');
+    const chai = root.querySelector('[data-preloader-chai]');
+    const status = root.querySelector('[data-preloader-status]');
+    const skip = root.querySelector('[data-preloader-skip]');
+
+    if (fill) fill.style.setProperty('--load-pct', '100%');
+    if (bar) bar.style.transform = 'scaleX(1)';
+    if (count) count.textContent = '100%';
+    if (chai) chai.textContent = 'CHAI: BREWED';
+    if (status) status.textContent = '14 STACKOVERFLOW TABS CLOSED. CHAI POURED.';
+
+    let done = false;
+    const dismissReduced = () => {
+      if (done) return;
+      done = true;
+      root.setAttribute('aria-hidden', 'true');
+      root.style.pointerEvents = 'none';
+      root.style.opacity = '0';
+      onRevealStart?.();
+      setTimeout(() => root.remove(), 220);
+    };
+
+    skip?.addEventListener('click', dismissReduced, { once: true });
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape') dismissReduced();
+      },
+      { once: true }
+    );
+    setTimeout(dismissReduced, 1250);
     return;
   }
 
   gsap.from('.preloader-liquid-type', {
-    y: 26,
-    opacity: 0,
-    duration: 0.52,
+    y: 18,
+    duration: 0.48,
     ease: 'power3.out',
-    clearProps: 'transform,opacity',
+    clearProps: 'transform',
   });
 
   function renderProgress(v) {

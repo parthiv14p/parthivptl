@@ -166,15 +166,19 @@ function initScrollProgressAndThemes() {
     );
   }
 
-  document.querySelectorAll('[data-section-theme]').forEach((section) => {
+  const footerTrigger = document.querySelector('[data-footer]');
+  document.querySelectorAll('[data-section-theme]').forEach((section, idx, all) => {
     const tone = section.getAttribute('data-section-theme');
     const chapter = section.getAttribute('data-chapter');
     const id = section.getAttribute('id');
+    const isContactBeforeFooter = id === 'contact' && footerTrigger && section.contains(footerTrigger);
+    const isLast = idx === all.length - 1;
 
     ScrollTrigger.create({
       trigger: section,
-      start: 'top 35%',
-      end: 'bottom 35%',
+      start: 'top 45%',
+      endTrigger: isContactBeforeFooter ? footerTrigger : section,
+      end: isContactBeforeFooter ? 'top 45%' : isLast ? 'bottom top' : 'bottom 45%',
       onEnter: () => syncHeader(tone, chapter, id),
       onEnterBack: () => syncHeader(tone, chapter, id),
     });

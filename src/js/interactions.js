@@ -641,8 +641,8 @@ function classifyClinicPrompt(rawText) {
   const q = rawText.toLowerCase();
   if (/(pain|urgent|emergen|bleed|swell|fever|accident|severe)/.test(q)) {
     return {
-      intent: 'URGENT_HANDOVER',
-      route: 'WHATSAPP + DESK ALERT',
+      intent: 'URGENT_CARE',
+      route: 'WHATSAPP + DESK',
       sla: 'PRIORITY // < 2 MIN CALL',
       reply:
         'Priority dental pain flagged. Alerting the on-duty coordinator at the reception desk right now for an immediate callback, while holding our next urgent triage opening.',
@@ -650,8 +650,8 @@ function classifyClinicPrompt(rawText) {
   }
   if (/(reschedule|move|change|cancel|postpone|earlier|later)/.test(q)) {
     return {
-      intent: 'RESCHEDULE_VISIT',
-      route: 'WHATSAPP -> CALENDAR SYNC',
+      intent: 'RESCHEDULE',
+      route: 'WHATSAPP -> SYNC',
       sla: 'AUTO-UPDATED // ZERO HOLD',
       reply:
         'Got it — I have moved your upcoming appointment to Saturday at 10:30 AM with Dr. Patel and synced a confirmation summary to the patient ledger.',
@@ -659,8 +659,8 @@ function classifyClinicPrompt(rawText) {
   }
   if (/(hour|timing|open|close|fee|cost|price|charge|location|address|Sunday|sat)/.test(q)) {
     return {
-      intent: 'FAQ_HOURS_AND_FEES',
-      route: 'INSTANT WEB KNOWLEDGE BASE',
+      intent: 'HOURS_FEES',
+      route: 'WEB KNOWLEDGE',
       sla: 'RESOLVED // 0.3s',
       reply:
         'OPD Hours: Mon–Sat, 9:30 AM – 1:30 PM & 4:30 PM – 8:00 PM. Consultation fees are shared clearly at check-in. Would you like me to reserve a morning or evening slot?',
@@ -668,16 +668,16 @@ function classifyClinicPrompt(rawText) {
   }
   if (/(slot|book|appointment|visit|tomorrow|evening|morning|dental|checkup|consultation)/.test(q)) {
     return {
-      intent: 'APPOINTMENT_BOOKING',
-      route: 'WEB + WHATSAPP REMINDER',
+      intent: 'SLOT_BOOKING',
+      route: 'WEB + WHATSAPP',
       sla: 'CONFIRMED // RECEPTION SYNCED',
       reply:
         'Evening checkup openings tomorrow are available at 5:30 PM and 6:15 PM. Tentatively holding 5:30 PM — your intake details and confirmation reminder are queued cleanly.',
     };
   }
   return {
-    intent: 'GENERAL_TRIAGE',
-    route: 'AI TRIAGE -> RECEPTION',
+    intent: 'TRIAGE_LOGGED',
+    route: 'AI -> RECEPTION',
     sla: 'LOGGED // READY FOR STAFF',
     reply:
       'Thank you for sharing those details. I have logged your patient inquiry under Reception Queue so our coordinator can confirm your doctor availability cleanly.',
@@ -774,7 +774,7 @@ function initCapabilityAiSandbox() {
     sfx.playTick(680);
     appendMessage('user', clean);
 
-    if (intentEl) intentEl.textContent = 'CLASSIFYING...';
+    if (intentEl) intentEl.textContent = 'TRIAGING...';
     if (slaEl) slaEl.textContent = 'PROCESSING';
 
     const thinkingNode = appendMessage('bot', 'Classifying intent & checking clinic slot table...', true);
@@ -1015,6 +1015,7 @@ function initWorkFiltersAndPreview() {
     const triggerBtn = row.querySelector('[data-select-project]') || row;
     triggerBtn.addEventListener('pointerenter', () => renderStage(id));
     triggerBtn.addEventListener('focus', () => renderStage(id));
+    triggerBtn.addEventListener('click', () => renderStage(id));
   });
 
   if (openActiveBtn) {
@@ -1972,6 +1973,9 @@ function initFooterCrazyDeck() {
       isFooterVisible = entries[0].isIntersecting;
       if (isFooterVisible) {
         sizeWave();
+        frames = 0;
+        fpsTimer = performance.now();
+        if (fpsEl && fpsEl.textContent === '0') fpsEl.textContent = '60';
         if (!rafId) rafId = requestAnimationFrame(drawWave);
       } else if (rafId) {
         cancelAnimationFrame(rafId);
@@ -1988,8 +1992,8 @@ function initFooterCrazyDeck() {
     if (!isFooterVisible) return;
 
     frames += 1;
-    if (now - fpsTimer >= 500) {
-      const fps = Math.min(144, Math.round((frames * 1000) / (now - fpsTimer)));
+    if (now - fpsTimer >= 500 && frames > 1) {
+      const fps = Math.max(24, Math.min(144, Math.round((frames * 1000) / (now - fpsTimer))));
       if (fpsEl) fpsEl.textContent = String(fps);
       frames = 0;
       fpsTimer = now;
