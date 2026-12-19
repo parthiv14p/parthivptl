@@ -464,7 +464,7 @@
   </nav>
 
   <!-- Persistent Floating Architectural Navigation -->
-  <header class="site-header" data-header data-theme-tone="dark">
+  <header class="site-header" data-header data-theme-tone="gold">
     <div class="header-inner">
       <a href="#hero" class="brand-mark magnetic" data-magnetic aria-label="Parthiv Patel home">
         <span class="brand-dot" aria-hidden="true"></span>
@@ -511,19 +511,10 @@
 
   <main id="main-content" tabindex="-1">
     <!-- ================================================================
-         PAGE 01: HERO SECTION (Obsidian Solar Eclipse Halo + Drafting Wings)
+         PAGE 01: HERO SECTION (Symmetric Typography, Centered Portrait)
          ================================================================ -->
-    <section id="hero" class="hero-section" data-section-theme="dark" data-chapter="01 / HERO" aria-labelledby="hero-heading">
+    <section id="hero" class="hero-section" data-section-theme="gold" data-chapter="01 / HERO" aria-labelledby="hero-heading">
       <canvas class="hero-bg-canvas" data-hero-bg-canvas aria-hidden="true"></canvas>
-
-      <div class="hero-corner-marks" aria-hidden="true">
-        <span class="h-cross h-cross-tl"></span>
-        <span class="h-cross h-cross-tr"></span>
-        <span class="h-cross h-cross-bl"></span>
-        <span class="h-cross h-cross-br"></span>
-      </div>
-
-      <span class="hero-edge-rail mono-tag" aria-hidden="true">CREATIVE DEVELOPER &middot; PATAN, IN &rarr; GLOBAL</span>
 
       <div class="hero-bg-watermark" data-hero-watermark aria-hidden="true">
         <span class="watermark-solid">PRODUCT&nbsp;BUILDER</span>
@@ -538,103 +529,100 @@
         </span>
       </div>
 
-      <div class="hero-stage-shell" data-hero-stage style="--light-x: 50%; --light-y: 38%; --shadow-x: 0px; --shadow-y: 16px;">
-        <div class="hero-eclipse-corona" aria-hidden="true"></div>
-        <div class="hero-eclipse-ring" aria-hidden="true">
-          <span class="ring-tick ring-tick-n"></span>
-          <span class="ring-tick ring-tick-e"></span>
-          <span class="ring-tick ring-tick-s"></span>
-          <span class="ring-tick ring-tick-w"></span>
-        </div>
+      <div class="hero-grid">
+        <div class="hero-name-col">
+          <button type="button" class="hero-role-flipper" data-role-flipper aria-label="Cycle core discipline focus">
+            <span class="role-dot" aria-hidden="true"></span>
+            <span class="mono-tag" data-role-text>CREATIVE DEVELOPER · BUILDER</span>
+          </button>
 
-        <div class="hero-lockup">
           <h1 id="hero-heading" class="hero-title hero-kinetic-title" aria-label="Parthiv Patel" data-hero-kinetic>
             <span class="hero-name-line1">
               <span class="hero-name-first" data-split-chars>PARTHIV</span>
             </span>
             <span class="hero-name-line2">
-              <span class="hero-name-last" data-split-chars>PATEL</span>
+              <span class="hero-name-last" data-split-chars>Patel</span>
+              <span class="hero-name-rule" aria-hidden="true"></span>
             </span>
           </h1>
-        </div>
 
-        <div class="hero-image-wrap" data-hero-parallax data-cursor-text="PARTHIV">
-          <img
-            src="/images/parthiv-hero.png"
-            alt="Parthiv Patel wearing black Ray-Ban sunglasses and a matte black puffer jacket centered before an illuminated acid gold solar eclipse halo"
-            width="1140"
-            height="1024"
-            fetchpriority="high"
-            loading="eager"
-            decoding="async"
-            class="hero-portrait-img"
-          >
-        </div>
-
-        <div class="hero-wings">
-          <div class="hero-wing-left">
-            <div class="hero-discipline-strip hero-proof-strip" aria-label="Verified traction and roles">
-              <button type="button" class="hero-role-flipper" data-role-flipper aria-label="Cycle core discipline focus">
-                <span class="role-dot" aria-hidden="true"></span>
-                <span class="mono-tag" data-role-text>Creative Developer</span>
-              </button>
-              <button type="button" class="hover-word-pill proof-pill" data-open-project="kaviq" data-magnetic data-cursor-text="OPEN">
-                <span class="proof-dot" aria-hidden="true"></span>
-                <span>Founder @ KAVIQ</span>
-              </button>
-              <button type="button" class="hover-word-pill proof-pill" data-open-project="udaan" data-magnetic data-cursor-text="OPEN">
-                <span class="proof-dot" aria-hidden="true"></span>
-                <span>UDAAN</span>
-              </button>
-              <a href="#contact" class="hover-word-pill proof-pill" data-magnetic data-cursor-text="HIRE">
-                <span class="proof-dot proof-dot-live" aria-hidden="true"></span>
-                <span>Open for Builds</span>
-              </a>
-            </div>
-
-            <p class="hero-oneliner">
-              Engineering <span class="hero-flip-term" data-flip="live software"><span>digital products</span></span>, <span class="hero-flip-term" data-flip="3D websites"><span>immersive sites</span></span>, and AI workflows that turn ideas into <span class="hero-flip-term" data-flip="reality."><span>reality.</span></span>
-            </p>
+          <div class="hero-discipline-strip hero-proof-strip" aria-label="Verified traction and roles">
+            <button type="button" class="hover-word-pill proof-pill" data-open-project="kaviq" data-magnetic data-cursor-text="OPEN">
+              <span class="proof-dot" aria-hidden="true"></span>
+              <span>Founder @ KAVIQ</span>
+            </button>
+            <button type="button" class="hover-word-pill proof-pill" data-open-project="udaan" data-magnetic data-cursor-text="OPEN">
+              <span class="proof-dot" aria-hidden="true"></span>
+              <span>UDAAN Event Engine</span>
+            </button>
+            <a href="#contact" class="hover-word-pill proof-pill" data-magnetic data-cursor-text="HIRE">
+              <span class="proof-dot proof-dot-live" aria-hidden="true"></span>
+              <span>Open for Builds &amp; Roles</span>
+            </a>
           </div>
+        </div>
 
-          <div class="hero-wing-right">
-            <div class="hero-cta-row">
-              <a href="#work" class="btn-primary hero-btn-gold magnetic" data-magnetic data-cursor-text="VIEW">
-                <span>Explore Projects</span>
-                <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </a>
-              <div class="hero-secondary-actions">
-                <a href="#contact" class="btn-ghost hero-btn-glass" data-cursor-text="HIRE">
-                  <span class="roll-link" data-roll-link><span>Start a Build</span></span>
-                </a>
-                <span class="hero-copy-wrap">
-                  <button
-                    type="button"
-                    class="btn-hero-copy mono-tag"
-                    data-hero-copy="parthivp1403@gmail.com"
-                    data-cursor-text="COPY"
-                    title="Copy email: parthivp1403@gmail.com"
-                  >
-                    <svg class="ui-icon hero-copy-icon hero-icon-mail" aria-hidden="true"><use href="#i-mail"/></svg>
-                    <svg class="ui-icon hero-copy-icon hero-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span class="hero-copy-default">Copy Email</span>
-                    <span class="hero-copy-done" aria-hidden="true">Copied &check;</span>
-                  </button>
-                  <span class="hero-copy-tip mono-tag" role="status" data-hero-copy-status></span>
-                </span>
-              </div>
+        <div class="hero-portrait-col">
+          <div class="portrait-stage" data-hero-stage style="--light-x: 50%; --light-y: 38%; --shadow-x: 0px; --shadow-y: 16px;">
+            <div class="hero-shader-halo" aria-hidden="true"></div>
+            <div class="hero-portrait-ground" aria-hidden="true"></div>
+            <div class="hero-image-wrap" data-hero-parallax data-cursor-text="PARTHIV">
+              <img
+                src="/images/parthiv-hero.png"
+                alt="Parthiv Patel wearing black Ray-Ban sunglasses and a matte black puffer jacket centered against a luminous signal gold backdrop"
+                width="1140"
+                height="1024"
+                fetchpriority="high"
+                loading="eager"
+                decoding="async"
+                class="hero-portrait-img"
+              >
             </div>
+            <div class="hero-axis-badge mono-tag" data-hero-hud aria-hidden="true">
+              <span class="axis-dot"></span>
+              <span data-hero-coords>AXIS +0.00 // 120HZ</span>
+            </div>
+          </div>
+        </div>
 
-            <div class="hero-scroll-hint">
-              <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="hero-resume-link mono-tag" data-cursor-text="PDF">RESUME (PDF) &nearr;</a>
-              <span class="hero-hint-sep" aria-hidden="true">&middot;</span>
-              <span class="hero-axis-badge mono-tag" data-hero-hud>
-                <span class="axis-dot" aria-hidden="true"></span>
-                <span data-hero-coords>AXIS +0.00 // 120HZ</span>
+        <div class="hero-intro-col">
+          <span class="intro-index mono-tag">CREATIVE DEVELOPER · DIGITAL PRODUCT BUILDER · AI ENTHUSIAST</span>
+          <p class="hero-oneliner">
+            I build <span class="hero-flip-term" data-flip="digital products"><span>digital products</span></span>, engineer <span class="hero-flip-term" data-flip="immersive websites"><span>immersive websites</span></span>, and create visual experiences that turn ideas into <span class="hero-flip-term" data-flip="reality."><span>reality.</span></span>
+          </p>
+          <div class="hero-cta-row">
+            <a href="#work" class="btn-primary magnetic" data-magnetic data-cursor-text="VIEW">
+              <span>Explore Projects</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <div class="hero-secondary-actions">
+              <a href="#contact" class="btn-ghost" data-cursor-text="HIRE">
+                <span class="roll-link" data-roll-link><span>Start a Build</span></span>
+              </a>
+              <span class="hero-copy-wrap">
+                <button
+                  type="button"
+                  class="btn-hero-copy mono-tag"
+                  data-hero-copy="parthivp1403@gmail.com"
+                  data-cursor-text="COPY"
+                  title="Copy email: parthivp1403@gmail.com"
+                >
+                  <svg class="ui-icon hero-copy-icon hero-icon-mail" aria-hidden="true"><use href="#i-mail"/></svg>
+                  <svg class="ui-icon hero-copy-icon hero-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="hero-copy-default">Copy Email</span>
+                  <span class="hero-copy-done" aria-hidden="true">Copied &check;</span>
+                </button>
+                <span class="hero-copy-tip mono-tag" role="status" data-hero-copy-status></span>
               </span>
             </div>
+          </div>
+          <div class="hero-scroll-hint">
+            <span class="scroll-pulse-bar" aria-hidden="true"></span>
+            <span class="mono-tag">CONCEPT TO WORKING SOLUTION</span>
+            <span class="hero-hint-sep" aria-hidden="true">&middot;</span>
+            <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="hero-resume-link mono-tag" data-cursor-text="PDF">RESUME (PDF) &nearr;</a>
           </div>
         </div>
       </div>

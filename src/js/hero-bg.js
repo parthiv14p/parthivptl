@@ -114,8 +114,8 @@ export function initHeroBg() {
       pts.push(rowPts);
     }
 
-    // Single batched grid path (warm gold architectural lines on obsidian canvas)
-    ctx.strokeStyle = 'rgba(254, 197, 4, 0.08)';
+    // Single batched grid path
+    ctx.strokeStyle = 'rgba(13, 13, 13, 0.075)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let r = 0; r <= rows; r++) {
@@ -133,13 +133,13 @@ export function initHeroBg() {
     ctx.stroke();
 
     // Batched intersection crosshairs near cursor or every 4th intersection
-    ctx.strokeStyle = 'rgba(254, 197, 4, 0.34)';
+    ctx.strokeStyle = 'rgba(13, 13, 13, 0.28)';
     ctx.beginPath();
     for (let r = 0; r <= rows; r++) {
       for (let c = 0; c <= cols; c++) {
         const pt = pts[r][c];
         if (pt.intensity > 0.08 || (r + c) % 4 === 0) {
-          const arm = 2.5 + pt.intensity * 4;
+          const arm = 2.5 + pt.intensity * 3.5;
           ctx.moveTo(pt.x - arm, pt.y);
           ctx.lineTo(pt.x + arm, pt.y);
           ctx.moveTo(pt.x, pt.y - arm);

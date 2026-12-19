@@ -14,7 +14,7 @@
   --color-muted-light: #a1a1aa;
 
   /* Tier 2: Semantic Tokens */
-  --surface-hero: var(--color-obsidian);
+  --surface-hero: var(--color-gold-studio);
   --surface-story: var(--color-obsidian);
   --surface-about: #faf8f2;
   --surface-work: var(--color-obsidian);
