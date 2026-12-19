@@ -15,6 +15,7 @@ export function initInteractions() {
   initAboutRealityAperture();
   initAboutTabs();
   initCapabilityQuad();
+  initCapabilityAiSandbox();
   initStackMatrix();
   initWorkFiltersAndPreview();
   initProjectDialog();
@@ -149,9 +150,9 @@ function initRoleFlipper() {
   if (!btn || !textEl) return;
 
   const roles = [
-    'CREATIVE DEVELOPER · PRODUCT BUILDER',
-    '3D WEBSITES & INTERACTIVE EXPERIENCES',
-    'AI APPS & WORKFLOW AUTOMATION',
+    'CREATIVE DEVELOPER · BUILDER',
+    '3D & INTERACTIVE WEB',
+    'AI APPS & AUTOMATION',
   ];
   const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/&·';
   let idx = 0;
@@ -633,6 +634,194 @@ function initCapabilityQuad() {
       },
       { passive: true }
     );
+  });
+}
+
+function classifyClinicPrompt(rawText) {
+  const q = rawText.toLowerCase();
+  if (/(pain|urgent|emergen|bleed|swell|fever|accident|severe)/.test(q)) {
+    return {
+      intent: 'URGENT_HANDOVER',
+      route: 'WHATSAPP + DESK ALERT',
+      sla: 'PRIORITY // < 2 MIN CALL',
+      reply:
+        'Priority dental pain flagged. Alerting the on-duty coordinator at the reception desk right now for an immediate callback, while holding our next urgent triage opening.',
+    };
+  }
+  if (/(reschedule|move|change|cancel|postpone|earlier|later)/.test(q)) {
+    return {
+      intent: 'RESCHEDULE_VISIT',
+      route: 'WHATSAPP -> CALENDAR SYNC',
+      sla: 'AUTO-UPDATED // ZERO HOLD',
+      reply:
+        'Got it — I have moved your upcoming appointment to Saturday at 10:30 AM with Dr. Patel and synced a confirmation summary to the patient ledger.',
+    };
+  }
+  if (/(hour|timing|open|close|fee|cost|price|charge|location|address|Sunday|sat)/.test(q)) {
+    return {
+      intent: 'FAQ_HOURS_AND_FEES',
+      route: 'INSTANT WEB KNOWLEDGE BASE',
+      sla: 'RESOLVED // 0.3s',
+      reply:
+        'OPD Hours: Mon–Sat, 9:30 AM – 1:30 PM & 4:30 PM – 8:00 PM. Consultation fees are shared clearly at check-in. Would you like me to reserve a morning or evening slot?',
+    };
+  }
+  if (/(slot|book|appointment|visit|tomorrow|evening|morning|dental|checkup|consultation)/.test(q)) {
+    return {
+      intent: 'APPOINTMENT_BOOKING',
+      route: 'WEB + WHATSAPP REMINDER',
+      sla: 'CONFIRMED // RECEPTION SYNCED',
+      reply:
+        'Evening checkup openings tomorrow are available at 5:30 PM and 6:15 PM. Tentatively holding 5:30 PM — your intake details and confirmation reminder are queued cleanly.',
+    };
+  }
+  return {
+    intent: 'GENERAL_TRIAGE',
+    route: 'AI TRIAGE -> RECEPTION',
+    sla: 'LOGGED // READY FOR STAFF',
+    reply:
+      'Thank you for sharing those details. I have logged your patient inquiry under Reception Queue so our coordinator can confirm your doctor availability cleanly.',
+  };
+}
+
+function initCapabilityAiSandbox() {
+  const capSection = document.querySelector('#capabilities');
+  if (!capSection) return;
+
+  const viewTabs = Array.from(capSection.querySelectorAll('[data-cap-view-tab]'));
+  const viewPanels = Array.from(capSection.querySelectorAll('[data-cap-panel]'));
+  const launchBtn = capSection.querySelector('[data-cap-demo-trigger]');
+  const aiRow = capSection.querySelector('[data-cap-mode="ai"]');
+
+  const logEl = capSection.querySelector('[data-ai-log]');
+  const intentEl = capSection.querySelector('[data-ai-intent]');
+  const routeEl = capSection.querySelector('[data-ai-route]');
+  const slaEl = capSection.querySelector('[data-ai-sla]');
+  const formEl = capSection.querySelector('[data-ai-demo-form]');
+  const inputEl = capSection.querySelector('[data-ai-input]');
+  const resetBtn = capSection.querySelector('[data-ai-reset]');
+  const presetBtns = Array.from(capSection.querySelectorAll('[data-ai-preset]'));
+
+  function switchCapView(targetView) {
+    viewTabs.forEach((tab) => {
+      const active = tab.dataset.capViewTab === targetView;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    viewPanels.forEach((panel) => {
+      const match = panel.dataset.capPanel === targetView;
+      panel.hidden = !match;
+    });
+  }
+
+  viewTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      sfx.playTick(600);
+      switchCapView(tab.dataset.capViewTab || 'spatial');
+    });
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const next = viewTabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + viewTabs.length) % viewTabs.length];
+      next.focus();
+      switchCapView(next.dataset.capViewTab || 'spatial');
+    });
+  });
+
+  if (launchBtn) {
+    launchBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.playChord();
+      aiRow?.click();
+      switchCapView('ai-demo');
+      if (window.innerWidth < 928) {
+        document.getElementById('cap-panel-ai')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      setTimeout(() => inputEl?.focus({ preventScroll: true }), 180);
+    });
+  }
+
+  if (!logEl || !formEl || !inputEl) return;
+
+  let replyTimer = null;
+
+  function appendMessage(role, text, isThinking = false) {
+    const bubble = document.createElement('div');
+    bubble.className = `ai-msg ${role === 'user' ? 'ai-msg-user' : 'ai-msg-bot'}`;
+    if (isThinking) bubble.dataset.aiThinking = 'true';
+
+    const tag = document.createElement('span');
+    tag.className = 'ai-msg-role mono-tag';
+    tag.textContent = role === 'user' ? 'PATIENT' : 'KAVIQ CLINIC AI';
+
+    const body = document.createElement('p');
+    body.textContent = text;
+
+    bubble.append(tag, body);
+    logEl.appendChild(bubble);
+    logEl.scrollTop = logEl.scrollHeight;
+    return bubble;
+  }
+
+  function runScenario(messageText) {
+    const clean = messageText.trim();
+    if (!clean) return;
+
+    clearTimeout(replyTimer);
+    logEl.querySelectorAll('[data-ai-thinking]').forEach((n) => n.remove());
+
+    sfx.playTick(680);
+    appendMessage('user', clean);
+
+    if (intentEl) intentEl.textContent = 'CLASSIFYING...';
+    if (slaEl) slaEl.textContent = 'PROCESSING';
+
+    const thinkingNode = appendMessage('bot', 'Classifying intent & checking clinic slot table...', true);
+
+    replyTimer = setTimeout(() => {
+      thinkingNode.remove();
+      const outcome = classifyClinicPrompt(clean);
+      if (intentEl) intentEl.textContent = outcome.intent;
+      if (routeEl) routeEl.textContent = outcome.route;
+      if (slaEl) slaEl.textContent = outcome.sla;
+      appendMessage('bot', outcome.reply);
+      sfx.playTick(820);
+    }, 280);
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const promptText = btn.getAttribute('data-ai-preset') || '';
+      runScenario(promptText);
+    });
+  });
+
+  formEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = inputEl.value.trim();
+    if (!val) return;
+    inputEl.value = '';
+    runScenario(val);
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.isComposing) {
+      e.preventDefault();
+    }
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    clearTimeout(replyTimer);
+    logEl.innerHTML = '';
+    appendMessage(
+      'bot',
+      'Hi! Try a quick scenario below or type a patient message (appointments, fees, rescheduling, or urgent pain triage).'
+    );
+    if (intentEl) intentEl.textContent = 'READY';
+    if (routeEl) routeEl.textContent = 'WEB + WHATSAPP';
+    if (slaEl) slaEl.textContent = 'STANDBY';
+    sfx.playTick(540);
   });
 }
 
@@ -1397,50 +1586,239 @@ function initContactSection() {
   }
 
   const form = document.querySelector('[data-contact-form]');
+  const fieldsWrap = document.querySelector('[data-contact-fields]');
+  const submitBtn = document.querySelector('[data-submit-btn]');
+  const submitLabel = document.querySelector('[data-submit-label]');
   const feedback = document.querySelector('[data-form-feedback]');
+  const receiptEl = document.querySelector('[data-contact-receipt]');
+  const receiptPill = document.querySelector('[data-receipt-pill]');
+  const receiptTime = document.querySelector('[data-receipt-time]');
+  const receiptTitle = document.querySelector('[data-receipt-title]');
+  const receiptCopy = document.querySelector('[data-receipt-copy]');
+  const receiptSummary = document.querySelector('[data-receipt-summary]');
+  const receiptMailto = document.querySelector('[data-receipt-mailto]');
+  const receiptCopyBtn = document.querySelector('[data-receipt-copy-btn]');
+  const receiptResetBtn = document.querySelector('[data-receipt-reset]');
+
   if (form && feedback) {
-    form.addEventListener('submit', (e) => {
+    const inputs = Array.from(form.querySelectorAll('input:not([type="hidden"]):not(.hp-field), textarea'));
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+
+    const errorAnnouncer = document.createElement('div');
+    errorAnnouncer.setAttribute('aria-live', 'polite');
+    errorAnnouncer.className = 'visually-hidden';
+    document.body.append(errorAnnouncer);
+    let announceTimer = null;
+
+    const linkFieldError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const syncFieldAria = (el, announce = false) => {
+      if (!el?.matches?.('input, textarea')) return;
+      const isInvalid = el.matches(':user-invalid') || !el.validity.valid;
+      const shouldShow = el.matches(':user-invalid') || (flagged.has(el) && isInvalid);
+      if (shouldShow) {
+        el.setAttribute('aria-invalid', 'true');
+        linkFieldError(el, true);
+        el.classList.add('is-field-error');
+        if (announce && !announced.has(el)) {
+          announced.add(el);
+          const errNode = document.getElementById(el.dataset.error || '');
+          if (errNode) {
+            clearTimeout(announceTimer);
+            errorAnnouncer.textContent = '';
+            announceTimer = setTimeout(() => {
+              errorAnnouncer.textContent = errNode.textContent || '';
+            }, 350);
+          }
+        }
+      } else {
+        el.setAttribute('aria-invalid', 'false');
+        linkFieldError(el, false);
+        el.classList.remove('is-field-error');
+        flagged.delete(el);
+        announced.delete(el);
+      }
+    };
+
+    inputs.forEach((field) => {
+      field.setAttribute('aria-invalid', 'false');
+      field.addEventListener('blur', () => {
+        if (field.value.trim() || flagged.has(field)) {
+          flagged.add(field);
+          syncFieldAria(field, true);
+        }
+      });
+      field.addEventListener('input', () => {
+        if (field.getAttribute('aria-invalid') === 'true') {
+          if (field.validity.valid) {
+            flagged.delete(field);
+            syncFieldAria(field, false);
+          }
+        }
+      });
+    });
+
+    let activeMailText = '';
+    let activeMailSubject = '';
+    let activeMailBody = '';
+
+    receiptCopyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(activeMailText);
+      } catch {
+        legacyCopyText(activeMailText);
+      }
+      receiptCopyBtn.textContent = 'Copied Brief & Email ✓';
+      sfx.playTick(760);
+      setTimeout(() => {
+        receiptCopyBtn.textContent = 'Copy Brief';
+      }, 2200);
+    });
+
+    receiptResetBtn?.addEventListener('click', () => {
+      if (receiptEl) receiptEl.hidden = true;
+      if (fieldsWrap) fieldsWrap.hidden = false;
+      form.reset();
+      inputs.forEach((el) => {
+        flagged.delete(el);
+        announced.delete(el);
+        el.setAttribute('aria-invalid', 'false');
+        el.classList.remove('is-field-error');
+        linkFieldError(el, false);
+      });
+      scopeChips.forEach((c) => c.classList.remove('is-active'));
+      feedback.textContent = '';
+      form.querySelector('#contact-name')?.focus();
+    });
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      feedback.textContent = '';
+
       if (!form.checkValidity()) {
-        form.reportValidity();
-        feedback.textContent = 'Please fill in your name, valid email, and brief.';
+        let firstInvalid = null;
+        inputs.forEach((el) => {
+          if (!el.validity.valid) {
+            flagged.add(el);
+            syncFieldAria(el, false);
+            if (!firstInvalid) firstInvalid = el;
+          }
+        });
+        feedback.textContent = 'Please complete the highlighted fields cleanly.';
+        firstInvalid?.focus();
         gsap.fromTo(form, { x: -6 }, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.35)' });
         return;
       }
 
-      const name = form.querySelector('#contact-name')?.value?.trim() || 'there';
+      const hpVal = form.querySelector('input[name="_honey"]')?.value?.trim() || '';
+      if (hpVal) return;
+
+      const name = form.querySelector('#contact-name')?.value?.trim() || 'Founder';
       const email = form.querySelector('#contact-email')?.value?.trim() || '';
       const brief = form.querySelector('#contact-brief')?.value?.trim() || '';
+      const activeScopes = scopeChips
+        .filter((c) => c.classList.contains('is-active'))
+        .map((c) => c.dataset.scopeChip);
 
-      const mailSubject = `Project Inquiry from ${name}`;
-      const mailBody = `From: ${name} (${email})\n\n${brief}`;
-      const mailtoHref = `mailto:parthivp1403@gmail.com?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
-      feedback.innerHTML = '';
-      const msg = document.createTextNode(`Thanks, ${name}! Brief ready — `);
-      const mailLink = document.createElement('a');
-      mailLink.href = mailtoHref;
-      mailLink.textContent = 'open in your email app';
-      mailLink.style.textDecoration = 'underline';
+      activeMailSubject = `Project Inquiry from ${name}`;
+      activeMailBody = `From: ${name} (${email})\nScope: ${activeScopes.join(', ') || 'General Inquiry'}\n\n${brief}`;
+      activeMailText = `To: parthivp1403@gmail.com\nSubject: ${activeMailSubject}\n\n${activeMailBody}`;
+      const mailtoHref = `mailto:parthivp1403@gmail.com?subject=${encodeURIComponent(activeMailSubject)}&body=${encodeURIComponent(activeMailBody)}`;
 
-      const sep = document.createTextNode(' or ');
-      const copyBriefBtn = document.createElement('button');
-      copyBriefBtn.type = 'button';
-      copyBriefBtn.textContent = 'copy brief + parthivp1403@gmail.com';
-      copyBriefBtn.style.cssText = 'color:inherit;font:inherit;text-decoration:underline;cursor:pointer;';
-      copyBriefBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(`To: parthivp1403@gmail.com\nSubject: ${mailSubject}\n\n${mailBody}`);
-        } catch {
-          // Clipboard fallback
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Dispatching Brief...';
+
+      let deliveredDirectly = false;
+      let statusNote = '';
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/parthivp1403@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            scope: activeScopes.join(' + ') || 'General Inquiry',
+            message: brief,
+            _subject: `Portfolio Inquiry — ${name}`,
+            _template: 'table',
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.success === true || data.success === 'true')) {
+          deliveredDirectly = true;
+        } else if (data?.message) {
+          statusNote = String(data.message);
         }
-        copyBriefBtn.textContent = 'Copied brief & email!';
-        sfx.playTick(760);
-      });
+      } catch {
+        statusNote = 'Direct endpoint unreachable on current network.';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = 'Send Build Brief';
+      }
 
-      feedback.append(msg, mailLink, sep, copyBriefBtn, document.createTextNode('.'));
+      if (fieldsWrap && receiptEl) {
+        fieldsWrap.hidden = true;
+        receiptEl.hidden = false;
 
-      form.reset();
-      scopeChips.forEach((c) => c.classList.remove('is-active'));
+        let timeStr = 'LIVE IST';
+        try {
+          timeStr =
+            new Intl.DateTimeFormat('en-IN', {
+              timeZone: 'Asia/Kolkata',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: true,
+            }).format(new Date()) + ' IST';
+        } catch {
+          // ignore
+        }
+
+        if (receiptTime) receiptTime.textContent = timeStr;
+        if (receiptMailto) receiptMailto.setAttribute('href', mailtoHref);
+        if (receiptSummary) {
+          receiptSummary.textContent = `FROM: ${name} (${email}) · SCOPE: ${activeScopes.join(' + ') || 'Custom Build'}`;
+        }
+
+        if (deliveredDirectly) {
+          sfx.playChord();
+          if (receiptPill) {
+            receiptPill.textContent = 'BRIEF DELIVERED ✓';
+            receiptPill.dataset.state = 'sent';
+          }
+          if (receiptTitle) receiptTitle.textContent = `Sent to Parthiv's inbox, ${name}.`;
+          if (receiptCopy) {
+            receiptCopy.textContent =
+              'Your project inquiry has been delivered directly to parthivp1403@gmail.com. Expect a reply soon.';
+          }
+        } else {
+          sfx.playTick(680);
+          if (receiptPill) {
+            receiptPill.textContent = 'DIRECT HANDOFF READY ✓';
+            receiptPill.dataset.state = 'handoff';
+          }
+          if (receiptTitle) receiptTitle.textContent = `Brief formatted cleanly for ${name}.`;
+          if (receiptCopy) {
+            receiptCopy.textContent = statusNote
+              ? `Note: Direct FormSubmit relay reported "${statusNote}". Tap Open Email App or Copy Brief below to send immediately without losing your details.`
+              : 'Direct relay could not reach formsubmit.co right now. Tap Open Email App or Copy Brief below to dispatch immediately.';
+          }
+        }
+
+        receiptEl.focus({ preventScroll: true });
+        gsap.fromTo(receiptEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out' });
+      }
     });
   }
 }

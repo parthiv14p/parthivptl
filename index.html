@@ -10,15 +10,23 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/images/parthiv-hero.png">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Parthiv Patel Studio">
   <meta property="og:url" content="https://parthivptl.vercel.app/">
   <meta property="og:title" content="Parthiv Patel — Creative Developer &amp; Digital Product Builder">
   <meta property="og:description" content="Software architecture, interactive 3D websites, AI automation workflows, and brand identity from concept to launch.">
   <meta property="og:image" content="https://parthivptl.vercel.app/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Parthiv Patel — Creative Developer &amp; Digital Product Builder portfolio showcase">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Parthivp17">
   <meta name="twitter:creator" content="@Parthivp17">
+  <meta name="twitter:domain" content="parthivptl.vercel.app">
   <meta name="twitter:title" content="Parthiv Patel — Creative Developer &amp; Digital Product Builder">
   <meta name="twitter:description" content="Software architecture, interactive 3D websites, AI automation workflows, and brand identity from concept to launch.">
   <meta name="twitter:image" content="https://parthivptl.vercel.app/og-cover.png">
+  <meta name="twitter:image:alt" content="Parthiv Patel — Creative Developer &amp; Digital Product Builder portfolio showcase">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -310,13 +318,16 @@
     </symbol>
   </svg>
 
-  <!-- Full-Viewport Kinetic Gold Liquid Fill & Curtain Preloader -->
+  <!-- Full-Viewport 1-of-1 Builder Diagnostic & Liquid Gold Preloader -->
   <div class="preloader" data-preloader>
     <div class="preloader-curtain-gold" data-preloader-gold aria-hidden="true"></div>
     <div class="preloader-curtain-dark" data-preloader-dark>
       <div class="preloader-corner-top">
-        <span class="mono-tag muted-light">PARTHIV.DEV // INDIA</span>
-        <span class="preloader-count mono-tag" data-preloader-count>000%</span>
+        <span class="mono-tag muted-light">FLIGHT CHECK // PARTHIV.DEV</span>
+        <div class="preloader-corner-metrics">
+          <span class="preloader-chai mono-tag" data-preloader-chai>CHAI: BREWING</span>
+          <span class="preloader-count mono-tag" data-preloader-count>000%</span>
+        </div>
       </div>
 
       <div class="preloader-liquid-type" aria-hidden="true">
@@ -331,8 +342,8 @@
       </div>
 
       <div class="preloader-corner-bottom">
-        <span class="preloader-status mono-tag" data-preloader-status>INITIALIZING STUDIO</span>
-        <button type="button" class="preloader-skip mono-tag" data-preloader-skip>SKIP &rarr;</button>
+        <span class="preloader-status mono-tag" data-preloader-status>CONVINCING PYTHON &amp; REACT TO GET ALONG...</span>
+        <button type="button" class="preloader-skip mono-tag" data-preloader-skip>IMPATIENT? SKIP &rarr;</button>
       </div>
 
       <div class="preloader-hairline-track" aria-hidden="true">
@@ -441,7 +452,7 @@
         <div class="hero-name-col">
           <button type="button" class="hero-role-flipper" data-role-flipper aria-label="Cycle core discipline focus">
             <span class="role-dot" aria-hidden="true"></span>
-            <span class="mono-tag" data-role-text>CREATIVE DEVELOPER &amp; DIGITAL PRODUCT BUILDER</span>
+            <span class="mono-tag" data-role-text>CREATIVE DEVELOPER · BUILDER</span>
           </button>
 
           <h1 id="hero-heading" class="hero-title hero-kinetic-title" aria-label="Parthiv Patel" data-hero-kinetic>
@@ -855,7 +866,10 @@
               <p class="cap-track-desc">
                 Integrating artificial intelligence into applications and creating intelligent workflows that simplify business operations.
               </p>
-              <p class="cap-track-stack mono-tag">AI Integration &middot; Prompt Engineering &middot; AI Agents &middot; Workflow Automation</p>
+              <div class="cap-track-foot">
+                <p class="cap-track-stack mono-tag">AI Integration &middot; Prompt Engineering &middot; AI Agents &middot; Workflow Automation</p>
+                <button type="button" class="cap-demo-launch mono-tag" data-cap-demo-trigger>LAUNCH KAVIQ CLINIC AI DEMO &rarr;</button>
+              </div>
             </article>
 
             <!-- D. BRANDING & VISUAL DESIGN -->
@@ -872,7 +886,12 @@
           </div>
 
           <aside class="cap-spatial-col">
-            <div class="cap-spatial-stage" data-cap-stage>
+            <div class="cap-stage-switcher" role="tablist" aria-label="Capability showcase view">
+              <button type="button" role="tab" id="cap-tab-spatial" aria-selected="true" aria-controls="cap-panel-spatial" class="cap-stage-tab mono-tag is-active" data-cap-view-tab="spatial">01 / 3D Discipline</button>
+              <button type="button" role="tab" id="cap-tab-ai" aria-selected="false" aria-controls="cap-panel-ai" tabindex="-1" class="cap-stage-tab mono-tag" data-cap-view-tab="ai-demo">02 / Clinic AI Demo</button>
+            </div>
+
+            <div id="cap-panel-spatial" role="tabpanel" aria-labelledby="cap-tab-spatial" class="cap-spatial-stage" data-cap-stage data-cap-panel="spatial">
               <div class="spatial-orbit-ring" aria-hidden="true"></div>
               <canvas class="cap-spatial-canvas" data-cap-spatial aria-hidden="true"></canvas>
               <div class="spatial-stage-caption">
@@ -880,6 +899,50 @@
                 <span class="mono-tag" data-cap-stage-badge>Layered Product Architecture</span>
                 <span class="spatial-drag-cue mono-tag">Interactive stage</span>
               </div>
+            </div>
+
+            <!-- Live Interactive KAVIQ Clinic AI Patient Assistant Sandbox -->
+            <div id="cap-panel-ai" role="tabpanel" aria-labelledby="cap-tab-ai" class="ai-sandbox-stage" data-ai-demo data-cap-panel="ai-demo" hidden>
+              <div class="ai-sandbox-top">
+                <div class="ai-live-id">
+                  <span class="ai-cyan-dot" aria-hidden="true"></span>
+                  <span class="mono-tag">KAVIQ CLINIC AI // SANDBOX</span>
+                </div>
+                <button type="button" class="ai-reset-btn mono-tag" data-ai-reset>RESET</button>
+              </div>
+
+              <div class="ai-meta-strip mono-tag">
+                <div><span>INTENT:</span> <strong data-ai-intent>READY</strong></div>
+                <div><span>CHANNEL:</span> <strong data-ai-route>WEB + WHATSAPP</strong></div>
+                <div><span>STATUS:</span> <strong data-ai-sla>STANDBY</strong></div>
+              </div>
+
+              <div class="ai-chat-log" role="log" aria-live="polite" aria-label="Interactive KAVIQ Clinic AI conversation" data-ai-log>
+                <div class="ai-msg ai-msg-bot">
+                  <span class="ai-msg-role mono-tag">KAVIQ CLINIC AI</span>
+                  <p>Hi! Try a quick scenario below or type a patient message (appointments, fees, rescheduling, or urgent pain triage).</p>
+                </div>
+              </div>
+
+              <div class="ai-presets-row" role="group" aria-label="Sample clinic patient requests">
+                <button type="button" class="ai-preset-btn" data-ai-preset="Need an evening dental checkup tomorrow after 5 PM.">Evening Slot</button>
+                <button type="button" class="ai-preset-btn" data-ai-preset="What are your clinic hours and consultation fees?">Hours &amp; Fees</button>
+                <button type="button" class="ai-preset-btn" data-ai-preset="Can I reschedule my 11 AM visit tomorrow to Saturday?">Reschedule</button>
+                <button type="button" class="ai-preset-btn" data-ai-preset="Severe sudden toothache right now, need urgent help.">Urgent Care</button>
+              </div>
+
+              <form class="ai-input-row" data-ai-demo-form>
+                <label for="ai-clinic-input" class="visually-hidden">Type a patient message for KAVIQ Clinic AI</label>
+                <input
+                  id="ai-clinic-input"
+                  type="text"
+                  name="message"
+                  placeholder="Ask about slots, timings, fees, or urgent triage..."
+                  autocomplete="off"
+                  data-ai-input
+                >
+                <button type="submit" class="ai-send-btn mono-tag">RUN &rarr;</button>
+              </form>
             </div>
           </aside>
         </div>
@@ -1397,32 +1460,86 @@
           </div>
 
           <div class="contact-right">
-            <form class="contact-form" data-contact-form novalidate>
+            <form class="contact-form" data-contact-form aria-labelledby="contact-heading" method="POST" novalidate>
               <div class="terminal-head">
                 <span class="mono-tag accent-gold">LAUNCH BRIEF TERMINAL // DIRECT</span>
                 <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
               </div>
 
-              <div class="form-field">
-                <label for="contact-name">01 // YOUR NAME &amp; ROLE</label>
-                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Founder / Recruiter / Lead" required>
+              <input type="text" name="_honey" tabindex="-1" aria-hidden="true" autocomplete="off" class="hp-field">
+
+              <div class="contact-form-fields" data-contact-fields>
+                <div class="form-field">
+                  <label for="contact-name">01 // YOUR NAME &amp; ROLE <span aria-hidden="true">*</span></label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="Founder / Recruiter / Lead"
+                    required
+                    aria-invalid="false"
+                    data-error="contact-name-error"
+                  >
+                  <span id="contact-name-error" class="field-error mono-tag">Please enter your name or role.</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="contact-email">02 // EMAIL ADDRESS <span aria-hidden="true">*</span></label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    inputmode="email"
+                    autocomplete="email"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="you@company.com"
+                    required
+                    aria-invalid="false"
+                    data-error="contact-email-error"
+                  >
+                  <span id="contact-email-error" class="field-error mono-tag">Please enter a valid email address.</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="contact-brief">03 // PROJECT VISION OR CHALLENGE <span aria-hidden="true">*</span></label>
+                  <textarea
+                    id="contact-brief"
+                    name="brief"
+                    rows="4"
+                    placeholder="Describe what you're building — registration platform, interactive website, AI workflow, or brand identity..."
+                    required
+                    aria-invalid="false"
+                    data-error="contact-brief-error"
+                  ></textarea>
+                  <span id="contact-brief-error" class="field-error mono-tag">Please describe your project vision or inquiry.</span>
+                </div>
+
+                <button type="submit" class="btn-primary submit-btn magnetic" data-magnetic data-submit-btn>
+                  <span data-submit-label>Send Build Brief</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </button>
               </div>
 
-              <div class="form-field">
-                <label for="contact-email">02 // EMAIL ADDRESS</label>
-                <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" required>
+              <!-- Executive Confirmation Receipt (shown after dispatch attempt) -->
+              <div class="contact-receipt" data-contact-receipt hidden tabindex="-1">
+                <div class="receipt-badge-row">
+                  <span class="receipt-status-pill mono-tag" data-receipt-pill>BRIEF DISPATCHED &check;</span>
+                  <span class="mono-tag muted-light" data-receipt-time>JUST NOW</span>
+                </div>
+                <h3 class="receipt-title" data-receipt-title>Inquiry received — ready for launch.</h3>
+                <p class="receipt-copy" data-receipt-copy></p>
+                <div class="receipt-meta mono-tag" data-receipt-summary></div>
+                <div class="receipt-actions-row">
+                  <a href="mailto:parthivp1403@gmail.com" class="receipt-btn-secondary mono-tag" data-receipt-mailto>Open Email App &nearr;</a>
+                  <button type="button" class="receipt-btn-secondary mono-tag" data-receipt-copy-btn>Copy Brief</button>
+                  <button type="button" class="receipt-btn-primary mono-tag" data-receipt-reset>Send Another Brief</button>
+                </div>
               </div>
 
-              <div class="form-field">
-                <label for="contact-brief">03 // PROJECT VISION OR CHALLENGE</label>
-                <textarea id="contact-brief" name="brief" rows="4" placeholder="Describe what you're building — registration platform, interactive website, AI workflow, or brand identity..." required></textarea>
-              </div>
-
-              <button type="submit" class="btn-primary submit-btn magnetic" data-magnetic>
-                <span>Prepare &amp; Launch Brief</span>
-                <span aria-hidden="true">&rarr;</span>
-              </button>
-              <p class="form-feedback" data-form-feedback aria-live="polite"></p>
+              <p class="form-feedback" data-form-feedback role="status" aria-live="polite"></p>
             </form>
           </div>
         </div>

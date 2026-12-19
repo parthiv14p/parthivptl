@@ -1,16 +1,18 @@
 import gsap from 'gsap';
 
 const PRELOADER_BEATS = [
-  { at: 0, text: 'INITIALIZING STUDIO' },
-  { at: 35, text: 'CALIBRATING INTERFACES' },
-  { at: 75, text: 'READY TO BUILD' },
+  { at: 0, text: 'CONVINCING PYTHON & REACT TO GET ALONG...', chai: 'CHAI: BREWING' },
+  { at: 24, text: 'CLOSING 14 STACKOVERFLOW TABS QUIETLY...', chai: 'CHAI: SIPPING' },
+  { at: 50, text: 'REMOVING SPARKLES SO THE SITE STAYS COOL...', chai: 'CHAI: LOW' },
+  { at: 76, text: 'REHEARSING "IT WORKS ON VERCEL TOO"...', chai: 'CHAI: CRITICAL' },
+  { at: 96, text: '100% CAFFEINE COMPLIANT. OPENING STUDIO.', chai: 'CHAI: REFILLED ✓' },
 ];
 
 /**
- * Full-Viewport Kinetic Gold Liquid Fill & Dual-Curtain Wipe Preloader:
+ * Full-Viewport 1-of-1 Builder Diagnostic & Molten Gold Liquid Preloader:
  * - Zero centered card or bounding box; pure full-bleed viewport edge choreography.
- * - Left-to-right molten Signal Gold & Ivory clip reveal synced with 000% -> 100%,
- *   followed by an obsidian-then-gold curtain sweep unveiling the live Hero.
+ * - Left-to-right Ivory & Signal Gold typography flood synced with witty dev-reality telemetry
+ *   and CHAI level gauge, then obsidian-and-gold double curtain sweep into Hero.
  */
 export function runCrazyPreloader(onRevealStart) {
   const root = document.querySelector('[data-preloader]');
@@ -19,10 +21,12 @@ export function runCrazyPreloader(onRevealStart) {
     return;
   }
 
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const darkCurtain = root.querySelector('[data-preloader-dark]');
   const goldCurtain = root.querySelector('[data-preloader-gold]');
   const fillType = root.querySelector('[data-preloader-fill]');
   const countEl = root.querySelector('[data-preloader-count]');
+  const chaiEl = root.querySelector('[data-preloader-chai]');
   const barEl = root.querySelector('[data-preloader-bar]');
   const statusEl = root.querySelector('[data-preloader-status]');
   const skipBtn = root.querySelector('[data-preloader-skip]');
@@ -30,10 +34,16 @@ export function runCrazyPreloader(onRevealStart) {
   let dismissed = false;
   const state = { pct: 0 };
 
+  if (prefersReduced) {
+    onRevealStart?.();
+    root.remove();
+    return;
+  }
+
   gsap.from('.preloader-liquid-type', {
-    y: 28,
+    y: 26,
     opacity: 0,
-    duration: 0.55,
+    duration: 0.52,
     ease: 'power3.out',
     clearProps: 'transform,opacity',
   });
@@ -43,12 +53,17 @@ export function runCrazyPreloader(onRevealStart) {
     if (countEl) countEl.textContent = `${String(clamped).padStart(3, '0')}%`;
     if (fillType) fillType.style.setProperty('--load-pct', `${clamped}%`);
     if (barEl) barEl.style.transform = `scaleX(${(clamped / 100).toFixed(3)})`;
-    if (statusEl) {
-      let msg = PRELOADER_BEATS[0].text;
-      for (const beat of PRELOADER_BEATS) {
-        if (clamped >= beat.at) msg = beat.text;
-      }
-      if (statusEl.textContent !== msg) statusEl.textContent = msg;
+
+    let activeBeat = PRELOADER_BEATS[0];
+    for (const beat of PRELOADER_BEATS) {
+      if (clamped >= beat.at) activeBeat = beat;
+    }
+    if (statusEl && statusEl.textContent !== activeBeat.text) {
+      statusEl.textContent = activeBeat.text;
+    }
+    if (chaiEl && chaiEl.textContent !== activeBeat.chai) {
+      chaiEl.textContent = activeBeat.chai;
+      chaiEl.dataset.chaiTone = clamped >= 76 && clamped < 96 ? 'critical' : clamped >= 96 ? 'ready' : 'normal';
     }
   }
 
@@ -59,10 +74,10 @@ export function runCrazyPreloader(onRevealStart) {
     if (immediate) {
       renderProgress(100);
       onRevealStart?.();
-      gsap.to(darkCurtain, { yPercent: -102, duration: 0.45, ease: 'expo.inOut' });
+      gsap.to(darkCurtain, { yPercent: -102, duration: 0.42, ease: 'expo.inOut' });
       gsap.to(goldCurtain, {
         yPercent: -102,
-        duration: 0.54,
+        duration: 0.5,
         delay: 0.05,
         ease: 'expo.inOut',
         onComplete: () => root.remove(),
@@ -84,7 +99,7 @@ export function runCrazyPreloader(onRevealStart) {
         ['.preloader-corner-top', '.preloader-corner-bottom'],
         {
           opacity: 0,
-          duration: 0.2,
+          duration: 0.18,
         },
         0
       )
@@ -92,19 +107,19 @@ export function runCrazyPreloader(onRevealStart) {
         darkCurtain,
         {
           yPercent: -102,
-          duration: 0.6,
+          duration: 0.58,
           ease: 'expo.inOut',
         },
         0.12
       )
       .add(() => {
         onRevealStart?.();
-      }, 0.26)
+      }, 0.25)
       .to(
         goldCurtain,
         {
           yPercent: -102,
-          duration: 0.64,
+          duration: 0.62,
           ease: 'expo.inOut',
         },
         0.19
@@ -123,7 +138,7 @@ export function runCrazyPreloader(onRevealStart) {
 
   const assetsReady = Promise.race([
     Promise.all([document.fonts?.ready || Promise.resolve(), heroReady]),
-    new Promise((resolve) => setTimeout(resolve, 1100)),
+    new Promise((resolve) => setTimeout(resolve, 1450)),
   ]);
 
   let tweenDone = false;
@@ -134,7 +149,7 @@ export function runCrazyPreloader(onRevealStart) {
 
   gsap.to(state, {
     pct: 100,
-    duration: 1.0,
+    duration: 1.35,
     ease: 'power2.inOut',
     onUpdate: () => renderProgress(state.pct),
     onComplete: () => {
