@@ -389,9 +389,6 @@ function initAboutDimensionDeck() {
   const captionEl = document.querySelector('[data-deck-caption]');
   const prevBtn = document.querySelector('[data-deck-prev]');
   const nextBtn = document.querySelector('[data-deck-next]');
-  const syncChips = Array.from(document.querySelectorAll('[data-sync-deck]'));
-  const beaconEl = document.querySelector('[data-dossier-beacon]');
-  const proofEl = document.querySelector('[data-about-proof]');
 
   if (!deckRoot || !stage || !cards.length) return;
 
@@ -401,35 +398,8 @@ function initAboutDimensionDeck() {
   let swipeStartY = null;
   let swipeConsumed = false;
   let pendingTilt = false;
-  let scrambleTimer = null;
 
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function scrambleBeacon(targetText) {
-    if (!beaconEl || !targetText) return;
-    if (prefersReduced()) {
-      beaconEl.textContent = targetText;
-      return;
-    }
-    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/&+';
-    clearInterval(scrambleTimer);
-    let tick = 0;
-    scrambleTimer = setInterval(() => {
-      beaconEl.textContent = targetText
-        .split('')
-        .map((ch, idx) => {
-          if (ch === ' ' || ch === ':' || ch === '&') return ch;
-          if (idx < tick / 1.5) return targetText[idx];
-          return glyphs[Math.floor(Math.random() * glyphs.length)];
-        })
-        .join('');
-      tick += 1;
-      if (tick > targetText.length * 1.5 + 2) {
-        clearInterval(scrambleTimer);
-        beaconEl.textContent = targetText;
-      }
-    }, 20);
-  }
 
   function applyStackLayout(direction = 1) {
     const activeCard = cards[activeIdx];
@@ -477,11 +447,6 @@ function initAboutDimensionDeck() {
       pill.setAttribute('aria-pressed', String(selected));
     });
 
-    syncChips.forEach((chip) => {
-      const match = Number(chip.dataset.syncDeck || -1) === activeIdx;
-      chip.classList.toggle('is-synced', match);
-    });
-
     if (labelEl && activeCard) {
       labelEl.textContent = activeCard.dataset.editionCode || '01 OF 04 // EDITION';
     }
@@ -501,25 +466,6 @@ function initAboutDimensionDeck() {
   }
 
   applyStackLayout(1);
-
-  syncChips.forEach((chip) => {
-    const triggerSync = (withTick = false) => {
-      const targetIdx = Number(chip.dataset.syncDeck || 0);
-      syncChips.forEach((c) => c.classList.remove('is-synced'));
-      chip.classList.add('is-synced');
-      if (proofEl && chip.dataset.proof) {
-        proofEl.textContent = chip.dataset.proof;
-      }
-      if (chip.dataset.syncLabel) {
-        scrambleBeacon(chip.dataset.syncLabel);
-      }
-      selectCard(targetIdx, withTick);
-    };
-
-    chip.addEventListener('pointerenter', () => triggerSync(false));
-    chip.addEventListener('focus', () => triggerSync(false));
-    chip.addEventListener('click', () => triggerSync(true));
-  });
 
   prevBtn?.addEventListener('click', () => selectCard(activeIdx - 1));
   nextBtn?.addEventListener('click', () => selectCard(activeIdx + 1));
@@ -606,7 +552,6 @@ function initAboutDimensionDeck() {
 function initAboutTabs() {
   const tabs = Array.from(document.querySelectorAll('[data-story-tab]'));
   const panels = Array.from(document.querySelectorAll('.story-panel'));
-  const blades = Array.from(document.querySelectorAll('[data-blade-item]'));
   if (!tabs.length) return;
 
   function activateTab(nextTab, withSound = true) {
@@ -614,11 +559,7 @@ function initAboutTabs() {
       const selected = tab === nextTab;
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
-      tab.classList.toggle('active', selected);
-    });
-
-    blades.forEach((blade) => {
-      blade.classList.toggle('is-open', blade.contains(nextTab));
+      tab.classList.toggle('is-active', selected);
     });
 
     if (withSound) sfx.playTick(620);
@@ -629,7 +570,7 @@ function initAboutTabs() {
       panel.hidden = !isMatch;
       panel.classList.toggle('is-active', isMatch);
       if (isMatch) {
-        gsap.fromTo(panel, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.34, ease: 'power2.out' });
+        gsap.fromTo(panel, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' });
       }
     });
   }
@@ -639,8 +580,8 @@ function initAboutTabs() {
 
     tab.addEventListener('keydown', (e) => {
       let nextIdx = idx;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
       else if (e.key === 'Home') nextIdx = 0;
       else if (e.key === 'End') nextIdx = tabs.length - 1;
       else return;
@@ -1685,6 +1626,8 @@ function initContactSection() {
   const receiptCopy = document.querySelector('[data-receipt-copy]');
   const receiptSummary = document.querySelector('[data-receipt-summary]');
   const receiptMailto = document.querySelector('[data-receipt-mailto]');
+  const receiptGmail = document.querySelector('[data-receipt-gmail]');
+  const receiptWhatsapp = document.querySelector('[data-receipt-whatsapp]');
   const receiptCopyBtn = document.querySelector('[data-receipt-copy-btn]');
   const receiptResetBtn = document.querySelector('[data-receipt-reset]');
 
@@ -1820,6 +1763,9 @@ function initContactSection() {
       activeMailBody = `From: ${name} (${email})\nScope: ${activeScopes.join(', ') || 'General Inquiry'}\n\n${brief}`;
       activeMailText = `To: parthivp1403@gmail.com\nSubject: ${activeMailSubject}\n\n${activeMailBody}`;
       const mailtoHref = `mailto:parthivp1403@gmail.com?subject=${encodeURIComponent(activeMailSubject)}&body=${encodeURIComponent(activeMailBody)}`;
+      const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=parthivp1403@gmail.com&su=${encodeURIComponent(activeMailSubject)}&body=${encodeURIComponent(activeMailBody)}`;
+      const whatsappText = `Hi Parthiv! Inquiry from ${name} (${email})\nScope: ${activeScopes.join(', ') || 'Custom Build'}\n\n${brief}`;
+      const whatsappHref = `https://wa.me/919104314103?text=${encodeURIComponent(whatsappText)}`;
 
       if (submitBtn) submitBtn.disabled = true;
       if (submitLabel) submitLabel.textContent = 'Dispatching Brief...';
@@ -1828,33 +1774,56 @@ function initContactSection() {
       let statusNote = '';
 
       try {
-        const res = await fetch('https://formsubmit.co/ajax/parthivp1403@gmail.com', {
+        const apiRes = await fetch('/api/contact', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             name,
             email,
             scope: activeScopes.join(' + ') || 'General Inquiry',
             message: brief,
-            _subject: `Portfolio Inquiry — ${name}`,
-            _template: 'table',
+            _honey: hpVal,
           }),
         });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && (data.success === true || data.success === 'true')) {
+        const apiData = await apiRes.json().catch(() => ({}));
+        if (apiRes.ok && apiData.ok === true) {
           deliveredDirectly = true;
-        } else if (data?.message) {
-          statusNote = String(data.message);
         }
       } catch {
-        statusNote = 'Direct endpoint unreachable on current network.';
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-        if (submitLabel) submitLabel.textContent = 'Send Build Brief';
+        // Local Vite preview has no /api route; continue cleanly to FormSubmit
       }
+
+      if (!deliveredDirectly) {
+        try {
+          const res = await fetch('https://formsubmit.co/ajax/parthivp1403@gmail.com', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              name,
+              email,
+              scope: activeScopes.join(' + ') || 'General Inquiry',
+              message: brief,
+              _subject: `Portfolio Inquiry — ${name}`,
+              _template: 'table',
+              _captcha: 'false',
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && (data.success === true || data.success === 'true')) {
+            deliveredDirectly = true;
+          } else if (data?.message) {
+            statusNote = String(data.message);
+          }
+        } catch {
+          statusNote = 'Direct relay unavailable on current network.';
+        }
+      }
+
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitLabel) submitLabel.textContent = 'Send Build Brief';
 
       if (fieldsWrap && receiptEl) {
         fieldsWrap.hidden = true;
@@ -1875,6 +1844,8 @@ function initContactSection() {
 
         if (receiptTime) receiptTime.textContent = timeStr;
         if (receiptMailto) receiptMailto.setAttribute('href', mailtoHref);
+        if (receiptGmail) receiptGmail.setAttribute('href', gmailHref);
+        if (receiptWhatsapp) receiptWhatsapp.setAttribute('href', whatsappHref);
         if (receiptSummary) {
           receiptSummary.textContent = `FROM: ${name} (${email}) · SCOPE: ${activeScopes.join(' + ') || 'Custom Build'}`;
         }
@@ -1888,19 +1859,20 @@ function initContactSection() {
           if (receiptTitle) receiptTitle.textContent = `Sent to Parthiv's inbox, ${name}.`;
           if (receiptCopy) {
             receiptCopy.textContent =
-              'Your project inquiry has been delivered directly to parthivp1403@gmail.com. Expect a reply soon.';
+              'Your project inquiry has been delivered directly to parthivp1403@gmail.com. You can also connect via Gmail or WhatsApp below.';
           }
         } else {
           sfx.playTick(680);
           if (receiptPill) {
-            receiptPill.textContent = 'DIRECT HANDOFF READY ✓';
+            receiptPill.textContent = '1-CLICK DIRECT DISPATCH ✓';
             receiptPill.dataset.state = 'handoff';
           }
           if (receiptTitle) receiptTitle.textContent = `Brief formatted cleanly for ${name}.`;
           if (receiptCopy) {
-            receiptCopy.textContent = statusNote
-              ? `Note: Direct FormSubmit relay reported "${statusNote}". Tap Open Email App or Copy Brief below to send immediately without losing your details.`
-              : 'Direct relay could not reach formsubmit.co right now. Tap Open Email App or Copy Brief below to dispatch immediately.';
+            const needsActivation = /activat/i.test(statusNote);
+            receiptCopy.textContent = needsActivation
+              ? 'Email relay needs domain activation first — tap "Send via Gmail Web" or "WhatsApp Direct" below to send this pre-filled brief in 1 second with zero friction.'
+              : 'Tap "Send via Gmail Web" or "WhatsApp Direct" below to send your pre-filled brief straight to Parthiv immediately.';
           }
         }
 
