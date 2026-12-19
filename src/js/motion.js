@@ -64,42 +64,52 @@ export function getLenis() {
 
 function playHeroEntrance() {
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  tl.from('.hero-name-col .k-char', {
-    y: 40,
-    rotate: 4,
-    duration: 0.85,
-    stagger: 0.028,
-    clearProps: 'transform',
+  tl.from('.hero-eclipse-ring', {
+    scale: 0.86,
+    opacity: 0,
+    duration: 0.95,
+    clearProps: 'transform,opacity',
   })
     .from(
-      '.hero-discipline-strip > *',
+      '.hero-title .k-char',
       {
-        y: 16,
-        duration: 0.5,
-        stagger: 0.05,
+        y: 36,
+        rotate: 3,
+        duration: 0.8,
+        stagger: 0.024,
         clearProps: 'transform',
       },
-      '-=0.45'
+      0.05
     )
     .from(
       '.hero-portrait-img',
       {
-        y: 40,
-        scale: 0.94,
+        y: 36,
+        scale: 0.95,
         duration: 0.95,
         clearProps: 'transform',
       },
-      0.06
+      0.08
     )
     .from(
-      '.hero-intro-col > *',
+      ['.hero-discipline-strip > *', '.hero-wing-left .hero-oneliner'],
       {
-        y: 26,
-        duration: 0.72,
-        stagger: 0.08,
+        y: 18,
+        duration: 0.58,
+        stagger: 0.05,
         clearProps: 'transform',
       },
-      0.12
+      0.16
+    )
+    .from(
+      '.hero-wing-right > *',
+      {
+        y: 18,
+        duration: 0.58,
+        stagger: 0.06,
+        clearProps: 'transform',
+      },
+      0.2
     );
 }
 
@@ -210,15 +220,17 @@ function initHeroScrollAndPointer() {
   const heroStage = document.querySelector('[data-hero-stage]');
   const parallaxImg = document.querySelector('[data-hero-parallax]');
   const portraitImgEl = document.querySelector('.hero-portrait-img');
+  const eclipseRing = document.querySelector('.hero-eclipse-ring');
+  const lockup = document.querySelector('.hero-lockup');
   const watermark = document.querySelector('[data-hero-watermark]');
-  const nameCol = document.querySelector('.hero-name-col');
-  const introCol = document.querySelector('.hero-intro-col');
+  const wingLeft = document.querySelector('.hero-wing-left');
+  const wingRight = document.querySelector('.hero-wing-right');
   const coordsEl = document.querySelector('[data-hero-coords]');
 
   if (!hero) return;
 
-  // Apply horizontal split parallax ONLY on wide multi-column desktop screens;
-  // mobile stacked text remains stationary while scrolling down for crisp readability.
+  // Apply directional parallax ONLY on wide multi-column desktop screens;
+  // mobile stacked copy remains anchored cleanly while scrolling down.
   const mm = gsap.matchMedia();
   mm.add('(min-width: 64rem)', () => {
     const heroScrollTl = gsap.timeline({
@@ -230,9 +242,11 @@ function initHeroScrollAndPointer() {
       },
     });
 
-    if (nameCol) heroScrollTl.to(nameCol, { x: -48, y: -32, ease: 'none' }, 0);
-    if (introCol) heroScrollTl.to(introCol, { x: 48, y: -42, ease: 'none' }, 0);
-    if (portraitImgEl) heroScrollTl.to(portraitImgEl, { scale: 1.07, y: 24, ease: 'none' }, 0);
+    if (wingLeft) heroScrollTl.to(wingLeft, { x: -34, y: -22, ease: 'none' }, 0);
+    if (wingRight) heroScrollTl.to(wingRight, { x: 34, y: -22, ease: 'none' }, 0);
+    if (eclipseRing) heroScrollTl.to(eclipseRing, { scale: 1.16, opacity: 0.55, ease: 'none' }, 0);
+    if (lockup) heroScrollTl.to(lockup, { y: -42, ease: 'none' }, 0);
+    if (portraitImgEl) heroScrollTl.to(portraitImgEl, { scale: 1.07, y: 20, ease: 'none' }, 0);
     if (watermark) heroScrollTl.to(watermark, { xPercent: -8, ease: 'none' }, 0);
   });
 

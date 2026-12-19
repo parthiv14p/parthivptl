@@ -71,7 +71,7 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #0b0b0c;
+      background: #fec504;
     }
   </style>
   <script>document.documentElement.classList.add('is-preloading');</script>
@@ -331,49 +331,103 @@
     </symbol>
   </svg>
 
-  <!-- Full-Viewport 1-of-1 Orbital Monolith Studio Preloader -->
+  <!-- Full-Viewport Pop-Art Bold Stripes & Chai Boost Preloader (#05) -->
   <div class="preloader" data-preloader role="dialog" aria-modal="true" aria-label="Studio loading screen">
-    <div class="preloader-gold-wash" data-preloader-gold aria-hidden="true"></div>
-    <div class="preloader-door preloader-door-top" data-preloader-top aria-hidden="true"></div>
-    <div class="preloader-door preloader-door-bottom" data-preloader-bottom aria-hidden="true"></div>
+    <div class="pp-exit-curtain" data-preloader-exit aria-hidden="true"></div>
+    <div class="pp-stripes" data-preloader-stripes aria-hidden="true">
+      <div class="pp-band pp-band-gold"></div>
+      <div class="pp-band pp-band-ivory"></div>
+      <div class="pp-band pp-band-obsidian"></div>
+      <div class="pp-band pp-band-ivory-right"></div>
+      <div class="pp-band pp-band-obsidian-right"></div>
+    </div>
 
-    <div class="preloader-stage" data-preloader-stage>
-      <div class="preloader-top-rail">
+    <div class="preloader-stage pp-stage" data-preloader-stage>
+      <div class="pp-top-rail">
         <div class="preloader-id-group">
-          <span class="preloader-pulse" aria-hidden="true"></span>
-          <span class="mono-tag muted-light">PARTHIV.DEV // STUDIO OPENING</span>
+          <span class="preloader-pulse pp-pulse-dark" aria-hidden="true"></span>
+          <span class="mono-tag pp-brand">PARTHIV.dev</span>
         </div>
-        <span class="preloader-chai mono-tag" data-preloader-chai>CHAI ENGINE: BREWING</span>
+        <div class="pp-top-right">
+          <span class="preloader-chai mono-tag pp-chai-status" data-preloader-chai>CHAI ENGINE: BREWING</span>
+          <button type="button" class="pp-skip mono-tag" data-preloader-skip>SKIP INTRO &rarr;</button>
+        </div>
       </div>
 
-      <div class="preloader-monolith-center">
-        <div class="preloader-orbit-frame" aria-hidden="true">
-          <svg class="preloader-orbit-svg" viewBox="0 0 200 200">
-            <circle class="orbit-track-ring" cx="100" cy="100" r="88"/>
-            <circle class="orbit-progress-ring" cx="100" cy="100" r="88" data-preloader-ring/>
-          </svg>
-          <div class="preloader-monogram">
-            <span class="pm-first">PARTHIV</span>
-            <span class="pm-last">Patel</span>
-            <span class="pm-count" data-preloader-count>00%</span>
+      <div class="pp-center-grid">
+        <div class="pp-title-col">
+          <div class="pp-word-stack" aria-label="Parthiv">
+            <span class="pp-word pp-word-ink">PARTHIV</span>
+            <span class="pp-word pp-word-ivory" aria-hidden="true">PARTHIV</span>
+          </div>
+          <p class="pp-subtitle">loading reality...</p>
+          <p class="pp-quip mono-tag" data-preloader-quip aria-live="polite">
+            WARMING THREE.JS SHADERS &amp; BREWING CHAI...
+          </p>
+        </div>
+
+        <div class="pp-collage-col">
+          <div class="pp-stickers" aria-hidden="true">
+            <span class="pp-sticker-pill" data-pp-sticker="1">NO BORING<br>TEMPLATES</span>
+            <span class="pp-sticker-stamp" data-pp-sticker="2">
+              <strong data-pp-tabs>14</strong>
+              <span>TABS<br>CLOSED</span>
+            </span>
+          </div>
+
+          <div class="pp-chai-metric-row">
+            <div class="pp-cup-anchor">
+              <div class="pp-cup-wrap" data-preloader-cup>
+                <svg class="pp-cup-svg" viewBox="0 0 180 180" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="ppCupGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#c98e00"/>
+                      <stop offset="35%" stop-color="#ffe787"/>
+                      <stop offset="68%" stop-color="#fec504"/>
+                      <stop offset="100%" stop-color="#b87e00"/>
+                    </linearGradient>
+                    <linearGradient id="ppCupBody" x1="15%" y1="0%" x2="90%" y2="95%">
+                      <stop offset="0%" stop-color="#fffdf8"/>
+                      <stop offset="58%" stop-color="#f2ecdf"/>
+                      <stop offset="100%" stop-color="#d8ccb5"/>
+                    </linearGradient>
+                    <radialGradient id="ppChaiFill" cx="46%" cy="42%" r="60%">
+                      <stop offset="0%" stop-color="#d8975c"/>
+                      <stop offset="65%" stop-color="#ab6935"/>
+                      <stop offset="100%" stop-color="#7c4219"/>
+                    </radialGradient>
+                  </defs>
+                  <ellipse cx="82" cy="160" rx="52" ry="9" fill="rgba(13,13,13,0.22)"/>
+                  <g class="pp-steam-group" data-pp-steam>
+                    <path class="pp-steam s1" d="M64 62 C55 46, 73 34, 65 18" fill="none" stroke="rgba(255,250,234,0.88)" stroke-width="3.2" stroke-linecap="round"/>
+                    <path class="pp-steam s2" d="M84 58 C94 40, 74 26, 86 10" fill="none" stroke="rgba(255,250,234,0.92)" stroke-width="3.6" stroke-linecap="round"/>
+                    <path class="pp-steam s3" d="M102 64 C94 48, 111 36, 102 20" fill="none" stroke="rgba(255,250,234,0.78)" stroke-width="2.8" stroke-linecap="round"/>
+                  </g>
+                  <path d="M128 84 C156 80, 158 124, 124 126" fill="none" stroke="url(#ppCupBody)" stroke-width="13" stroke-linecap="round"/>
+                  <path d="M128 84 C156 80, 158 124, 124 126" fill="none" stroke="rgba(13,13,13,0.16)" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M35 72 L131 72 L123 145 C121 154, 105 160, 83 160 C61 160, 45 154, 43 145 Z" fill="url(#ppCupBody)"/>
+                  <path d="M35.5 72 C35.5 79, 57 86, 83 86 C109 86, 130.5 79, 130.5 72 L129 88 C129 95, 108 102, 83 102 C58 102, 37 95, 37 88 Z" fill="url(#ppCupGold)"/>
+                  <ellipse cx="83" cy="72" rx="48" ry="14" fill="#fffef9" stroke="url(#ppCupGold)" stroke-width="3.5"/>
+                  <ellipse cx="83" cy="73.5" rx="42" ry="10.5" fill="url(#ppChaiFill)"/>
+                  <ellipse cx="68" cy="71.5" rx="14" ry="3.2" fill="rgba(255,244,218,0.34)"/>
+                </svg>
+              </div>
+              <button type="button" class="pp-boost mono-tag" data-preloader-boost>TAP CHAI +25%</button>
+            </div>
+
+            <span class="pp-count" data-preloader-count aria-label="Loading percentage">000%</span>
           </div>
         </div>
-
-        <p class="preloader-quip mono-tag" data-preloader-quip aria-live="polite">
-          WARMING THREE.JS SHADERS &amp; BREWING CHAI...
-        </p>
       </div>
 
-      <div class="preloader-bottom-rail">
-        <span class="mono-tag muted-light">PATAN, INDIA &rarr; GLOBAL</span>
-        <div class="preloader-controls">
-          <button type="button" class="preloader-boost mono-tag" data-preloader-boost>WARP &times;2 &#9889;</button>
-          <button type="button" class="preloader-skip mono-tag" data-preloader-skip>SKIP INTRO &rarr;</button>
+      <div class="pp-ruler-dock" aria-hidden="true">
+        <div class="pp-ruler-bar-shell">
+          <div class="pp-ruler-bar-fill" data-preloader-bar></div>
         </div>
-      </div>
-
-      <div class="preloader-hairline-track" aria-hidden="true">
-        <div class="preloader-hairline-fill" data-preloader-bar></div>
+        <div class="pp-ruler-ticks mono-tag">
+          <span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span>
+          <span>50%</span><span>60%</span><span>70%</span><span>80%</span><span>90%</span><span>100%</span>
+        </div>
       </div>
     </div>
   </div>
@@ -410,7 +464,7 @@
   </nav>
 
   <!-- Persistent Floating Architectural Navigation -->
-  <header class="site-header" data-header data-theme-tone="gold">
+  <header class="site-header" data-header data-theme-tone="dark">
     <div class="header-inner">
       <a href="#hero" class="brand-mark magnetic" data-magnetic aria-label="Parthiv Patel home">
         <span class="brand-dot" aria-hidden="true"></span>
@@ -457,10 +511,19 @@
 
   <main id="main-content" tabindex="-1">
     <!-- ================================================================
-         PAGE 01: HERO SECTION (Symmetric Typography, Centered Portrait)
+         PAGE 01: HERO SECTION (Obsidian Solar Eclipse Halo + Drafting Wings)
          ================================================================ -->
-    <section id="hero" class="hero-section" data-section-theme="gold" data-chapter="01 / HERO" aria-labelledby="hero-heading">
+    <section id="hero" class="hero-section" data-section-theme="dark" data-chapter="01 / HERO" aria-labelledby="hero-heading">
       <canvas class="hero-bg-canvas" data-hero-bg-canvas aria-hidden="true"></canvas>
+
+      <div class="hero-corner-marks" aria-hidden="true">
+        <span class="h-cross h-cross-tl"></span>
+        <span class="h-cross h-cross-tr"></span>
+        <span class="h-cross h-cross-bl"></span>
+        <span class="h-cross h-cross-br"></span>
+      </div>
+
+      <span class="hero-edge-rail mono-tag" aria-hidden="true">CREATIVE DEVELOPER &middot; PATAN, IN &rarr; GLOBAL</span>
 
       <div class="hero-bg-watermark" data-hero-watermark aria-hidden="true">
         <span class="watermark-solid">PRODUCT&nbsp;BUILDER</span>
@@ -475,100 +538,103 @@
         </span>
       </div>
 
-      <div class="hero-grid">
-        <div class="hero-name-col">
-          <button type="button" class="hero-role-flipper" data-role-flipper aria-label="Cycle core discipline focus">
-            <span class="role-dot" aria-hidden="true"></span>
-            <span class="mono-tag" data-role-text>CREATIVE DEVELOPER · BUILDER</span>
-          </button>
+      <div class="hero-stage-shell" data-hero-stage style="--light-x: 50%; --light-y: 38%; --shadow-x: 0px; --shadow-y: 16px;">
+        <div class="hero-eclipse-corona" aria-hidden="true"></div>
+        <div class="hero-eclipse-ring" aria-hidden="true">
+          <span class="ring-tick ring-tick-n"></span>
+          <span class="ring-tick ring-tick-e"></span>
+          <span class="ring-tick ring-tick-s"></span>
+          <span class="ring-tick ring-tick-w"></span>
+        </div>
 
+        <div class="hero-lockup">
           <h1 id="hero-heading" class="hero-title hero-kinetic-title" aria-label="Parthiv Patel" data-hero-kinetic>
             <span class="hero-name-line1">
               <span class="hero-name-first" data-split-chars>PARTHIV</span>
             </span>
             <span class="hero-name-line2">
-              <span class="hero-name-last" data-split-chars>Patel</span>
-              <span class="hero-name-rule" aria-hidden="true"></span>
+              <span class="hero-name-last" data-split-chars>PATEL</span>
             </span>
           </h1>
-
-          <div class="hero-discipline-strip hero-proof-strip" aria-label="Verified traction and roles">
-            <button type="button" class="hover-word-pill proof-pill" data-open-project="kaviq" data-magnetic data-cursor-text="OPEN">
-              <span class="proof-dot" aria-hidden="true"></span>
-              <span>Founder @ KAVIQ</span>
-            </button>
-            <button type="button" class="hover-word-pill proof-pill" data-open-project="udaan" data-magnetic data-cursor-text="OPEN">
-              <span class="proof-dot" aria-hidden="true"></span>
-              <span>UDAAN Event Engine</span>
-            </button>
-            <a href="#contact" class="hover-word-pill proof-pill" data-magnetic data-cursor-text="HIRE">
-              <span class="proof-dot proof-dot-live" aria-hidden="true"></span>
-              <span>Open for Builds &amp; Roles</span>
-            </a>
-          </div>
         </div>
 
-        <div class="hero-portrait-col">
-          <div class="portrait-stage" data-hero-stage style="--light-x: 50%; --light-y: 38%; --shadow-x: 0px; --shadow-y: 16px;">
-            <div class="hero-shader-halo" aria-hidden="true"></div>
-            <div class="hero-portrait-ground" aria-hidden="true"></div>
-            <div class="hero-image-wrap" data-hero-parallax data-cursor-text="PARTHIV">
-              <img
-                src="/images/parthiv-hero.png"
-                alt="Parthiv Patel wearing black Ray-Ban sunglasses and a matte black puffer jacket centered against a luminous signal gold backdrop"
-                width="1140"
-                height="1024"
-                fetchpriority="high"
-                loading="eager"
-                decoding="async"
-                class="hero-portrait-img"
-              >
-            </div>
-            <div class="hero-axis-badge mono-tag" data-hero-hud aria-hidden="true">
-              <span class="axis-dot"></span>
-              <span data-hero-coords>AXIS +0.00 // 120HZ</span>
-            </div>
-          </div>
+        <div class="hero-image-wrap" data-hero-parallax data-cursor-text="PARTHIV">
+          <img
+            src="/images/parthiv-hero.png"
+            alt="Parthiv Patel wearing black Ray-Ban sunglasses and a matte black puffer jacket centered before an illuminated acid gold solar eclipse halo"
+            width="1140"
+            height="1024"
+            fetchpriority="high"
+            loading="eager"
+            decoding="async"
+            class="hero-portrait-img"
+          >
         </div>
 
-        <div class="hero-intro-col">
-          <span class="intro-index mono-tag">CREATIVE DEVELOPER · DIGITAL PRODUCT BUILDER · AI ENTHUSIAST</span>
-          <p class="hero-oneliner">
-            I build <span class="hero-flip-term" data-flip="digital products"><span>digital products</span></span>, engineer <span class="hero-flip-term" data-flip="immersive websites"><span>immersive websites</span></span>, and create visual experiences that turn ideas into <span class="hero-flip-term" data-flip="reality."><span>reality.</span></span>
-          </p>
-          <div class="hero-cta-row">
-            <a href="#work" class="btn-primary magnetic" data-magnetic data-cursor-text="VIEW">
-              <span>Explore Projects</span>
-              <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
-            <div class="hero-secondary-actions">
-              <a href="#contact" class="btn-ghost" data-cursor-text="HIRE">
-                <span class="roll-link" data-roll-link><span>Start a Build</span></span>
+        <div class="hero-wings">
+          <div class="hero-wing-left">
+            <div class="hero-discipline-strip hero-proof-strip" aria-label="Verified traction and roles">
+              <button type="button" class="hero-role-flipper" data-role-flipper aria-label="Cycle core discipline focus">
+                <span class="role-dot" aria-hidden="true"></span>
+                <span class="mono-tag" data-role-text>Creative Developer</span>
+              </button>
+              <button type="button" class="hover-word-pill proof-pill" data-open-project="kaviq" data-magnetic data-cursor-text="OPEN">
+                <span class="proof-dot" aria-hidden="true"></span>
+                <span>Founder @ KAVIQ</span>
+              </button>
+              <button type="button" class="hover-word-pill proof-pill" data-open-project="udaan" data-magnetic data-cursor-text="OPEN">
+                <span class="proof-dot" aria-hidden="true"></span>
+                <span>UDAAN</span>
+              </button>
+              <a href="#contact" class="hover-word-pill proof-pill" data-magnetic data-cursor-text="HIRE">
+                <span class="proof-dot proof-dot-live" aria-hidden="true"></span>
+                <span>Open for Builds</span>
               </a>
-              <span class="hero-copy-wrap">
-                <button
-                  type="button"
-                  class="btn-hero-copy mono-tag"
-                  data-hero-copy="parthivp1403@gmail.com"
-                  data-cursor-text="COPY"
-                  title="Copy email: parthivp1403@gmail.com"
-                >
-                  <svg class="ui-icon hero-copy-icon hero-icon-mail" aria-hidden="true"><use href="#i-mail"/></svg>
-                  <svg class="ui-icon hero-copy-icon hero-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  <span class="hero-copy-default">Copy Email</span>
-                  <span class="hero-copy-done" aria-hidden="true">Copied &check;</span>
-                </button>
-                <span class="hero-copy-tip mono-tag" role="status" data-hero-copy-status></span>
+            </div>
+
+            <p class="hero-oneliner">
+              Engineering <span class="hero-flip-term" data-flip="live software"><span>digital products</span></span>, <span class="hero-flip-term" data-flip="3D websites"><span>immersive sites</span></span>, and AI workflows that turn ideas into <span class="hero-flip-term" data-flip="reality."><span>reality.</span></span>
+            </p>
+          </div>
+
+          <div class="hero-wing-right">
+            <div class="hero-cta-row">
+              <a href="#work" class="btn-primary hero-btn-gold magnetic" data-magnetic data-cursor-text="VIEW">
+                <span>Explore Projects</span>
+                <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+              <div class="hero-secondary-actions">
+                <a href="#contact" class="btn-ghost hero-btn-glass" data-cursor-text="HIRE">
+                  <span class="roll-link" data-roll-link><span>Start a Build</span></span>
+                </a>
+                <span class="hero-copy-wrap">
+                  <button
+                    type="button"
+                    class="btn-hero-copy mono-tag"
+                    data-hero-copy="parthivp1403@gmail.com"
+                    data-cursor-text="COPY"
+                    title="Copy email: parthivp1403@gmail.com"
+                  >
+                    <svg class="ui-icon hero-copy-icon hero-icon-mail" aria-hidden="true"><use href="#i-mail"/></svg>
+                    <svg class="ui-icon hero-copy-icon hero-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="hero-copy-default">Copy Email</span>
+                    <span class="hero-copy-done" aria-hidden="true">Copied &check;</span>
+                  </button>
+                  <span class="hero-copy-tip mono-tag" role="status" data-hero-copy-status></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="hero-scroll-hint">
+              <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="hero-resume-link mono-tag" data-cursor-text="PDF">RESUME (PDF) &nearr;</a>
+              <span class="hero-hint-sep" aria-hidden="true">&middot;</span>
+              <span class="hero-axis-badge mono-tag" data-hero-hud>
+                <span class="axis-dot" aria-hidden="true"></span>
+                <span data-hero-coords>AXIS +0.00 // 120HZ</span>
               </span>
             </div>
-          </div>
-          <div class="hero-scroll-hint">
-            <span class="scroll-pulse-bar" aria-hidden="true"></span>
-            <span class="mono-tag">CONCEPT TO WORKING SOLUTION</span>
-            <span class="hero-hint-sep" aria-hidden="true">&middot;</span>
-            <a href="/Parthiv-Patel-Resume.pdf" target="_blank" rel="noopener noreferrer" class="hero-resume-link mono-tag" data-cursor-text="PDF">RESUME (PDF) &nearr;</a>
           </div>
         </div>
       </div>
