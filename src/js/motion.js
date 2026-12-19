@@ -26,6 +26,7 @@ export function initMotionSystem() {
     wheelMultiplier: 1,
   });
 
+  lenisInstance.stop();
   lenisInstance.on('scroll', ScrollTrigger.update);
 
   gsap.ticker.add((time) => {
@@ -37,6 +38,8 @@ export function initMotionSystem() {
   initScrollProgressAndThemes();
 
   runCrazyPreloader(() => {
+    lenisInstance?.start();
+    ScrollTrigger.refresh();
     sfx.playChord();
     playHeroEntrance();
   });

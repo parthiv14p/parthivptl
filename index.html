@@ -60,8 +60,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap">
 
-  <!-- Prioritize LCP Portrait Cutout -->
+  <!-- Prioritize LCP Portrait Cutout & Instant Preloader Curtain (Zero FOUC) -->
   <link rel="preload" as="image" href="/images/parthiv-hero.png" fetchpriority="high">
+  <style>
+    html.is-preloading,
+    html.is-preloading body {
+      overflow: hidden;
+    }
+    [data-preloader] {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0b0b0c;
+    }
+  </style>
+  <script>document.documentElement.classList.add('is-preloading');</script>
   <link rel="stylesheet" href="/src/styles/tokens.css">
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
@@ -318,32 +331,78 @@
     </symbol>
   </svg>
 
-  <!-- Full-Viewport 1-of-1 Builder Diagnostic & Liquid Gold Preloader -->
-  <div class="preloader" data-preloader>
-    <div class="preloader-curtain-gold" data-preloader-gold aria-hidden="true"></div>
-    <div class="preloader-curtain-dark" data-preloader-dark>
-      <div class="preloader-corner-top">
-        <span class="mono-tag muted-light">FLIGHT CHECK // PARTHIV.DEV</span>
+  <!-- Full-Viewport 1-of-1 PARTHIV.OS Reality Compiler Preloader & 5-Blade Shutter -->
+  <div class="preloader" data-preloader role="dialog" aria-modal="true" aria-label="Studio loading screen">
+    <div class="preloader-gold-flash" data-preloader-gold aria-hidden="true"></div>
+    <div class="preloader-shutters" aria-hidden="true">
+      <div class="preloader-shutter" data-preloader-shutter></div>
+      <div class="preloader-shutter" data-preloader-shutter></div>
+      <div class="preloader-shutter" data-preloader-shutter></div>
+      <div class="preloader-shutter" data-preloader-shutter></div>
+      <div class="preloader-shutter" data-preloader-shutter></div>
+    </div>
+
+    <div class="preloader-stage" data-preloader-stage>
+      <div class="preloader-top-rail">
+        <div class="preloader-id-group">
+          <span class="preloader-pulse" aria-hidden="true"></span>
+          <span class="mono-tag muted-light">PARTHIV.OS // REALITY COMPILER v2.6</span>
+        </div>
         <div class="preloader-corner-metrics">
-          <span class="preloader-chai mono-tag" data-preloader-chai>CHAI: BREWING</span>
-          <span class="preloader-count mono-tag" data-preloader-count>000%</span>
+          <span class="preloader-chai mono-tag" data-preloader-chai>CHAI TANK: BREWING</span>
+          <span class="preloader-count" data-preloader-count>000%</span>
         </div>
       </div>
 
-      <div class="preloader-liquid-type" aria-hidden="true">
-        <div class="preloader-type-outline">
-          <span class="pw-first" data-preloader-first>PARTHIV</span>
-          <span class="pw-last" data-preloader-last>Patel</span>
+      <div class="preloader-center-stage">
+        <div class="preloader-headline-stack" aria-hidden="true">
+          <div class="preloader-headline-outline">
+            <span>IDEA</span>
+            <span class="ph-arrow">&rarr;</span>
+            <span class="ph-reality">REALITY.</span>
+          </div>
+          <div class="preloader-headline-fill" data-preloader-fill style="--load-pct: 0%;">
+            <span>IDEA</span>
+            <span class="ph-arrow">&rarr;</span>
+            <span class="ph-reality">REALITY.</span>
+          </div>
         </div>
-        <div class="preloader-type-fill" data-preloader-fill style="--load-pct: 0%;">
-          <span class="pw-first">PARTHIV</span>
-          <span class="pw-last">Patel</span>
-        </div>
+
+        <ol class="preloader-boot-log" aria-label="Studio startup checks" data-preloader-log>
+          <li class="boot-row is-active" data-boot-at="0">
+            <span class="boot-idx mono-tag">01</span>
+            <span class="boot-msg">Waking React, Three.js &amp; GSAP without waking the neighbours</span>
+            <span class="boot-badge mono-tag" data-boot-badge>BOOT</span>
+          </li>
+          <li class="boot-row" data-boot-at="22">
+            <span class="boot-idx mono-tag">02</span>
+            <span class="boot-msg">Convincing Python &amp; Flask to shake hands with the UI</span>
+            <span class="boot-badge mono-tag" data-boot-badge>WAIT</span>
+          </li>
+          <li class="boot-row" data-boot-at="46">
+            <span class="boot-idx mono-tag">03</span>
+            <span class="boot-msg">Closing 14 StackOverflow tabs before any founder notices</span>
+            <span class="boot-badge mono-tag" data-boot-badge>WAIT</span>
+          </li>
+          <li class="boot-row" data-boot-at="70">
+            <span class="boot-idx mono-tag">04</span>
+            <span class="boot-msg">Banishing dusty resume templates &amp; fake purple sparkles</span>
+            <span class="boot-badge mono-tag" data-boot-badge>WAIT</span>
+          </li>
+          <li class="boot-row" data-boot-at="92">
+            <span class="boot-idx mono-tag">05</span>
+            <span class="boot-msg">UDAAN &middot; KAVIQ &middot; DCODE online &mdash; studio chai refilled</span>
+            <span class="boot-badge mono-tag" data-boot-badge>WAIT</span>
+          </li>
+        </ol>
       </div>
 
-      <div class="preloader-corner-bottom">
-        <span class="preloader-status mono-tag" data-preloader-status>CONVINCING PYTHON &amp; REACT TO GET ALONG...</span>
-        <button type="button" class="preloader-skip mono-tag" data-preloader-skip>IMPATIENT? SKIP &rarr;</button>
+      <div class="preloader-bottom-rail">
+        <span class="preloader-status mono-tag" data-preloader-status>COMPILING STUDIO SYSTEMS...</span>
+        <div class="preloader-controls">
+          <button type="button" class="preloader-boost mono-tag" data-preloader-boost>SIP CHAI (+20%)</button>
+          <button type="button" class="preloader-skip mono-tag" data-preloader-skip>IMPATIENT? SKIP &rarr;</button>
+        </div>
       </div>
 
       <div class="preloader-hairline-track" aria-hidden="true">
