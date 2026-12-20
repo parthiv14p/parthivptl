@@ -346,14 +346,18 @@ function initCardSheenAndMicro() {
     .querySelectorAll('.phil-lens-card, .work-live-stage, .skills-bento-card, .approach-blueprint-stage, .kinetic-stage, .contact-form')
     .forEach((surface) => {
       surface.classList.add('has-interactive-sheen');
+      let rect = surface.getBoundingClientRect();
       let pending = false;
       let sx = 50;
       let sy = 50;
 
+      surface.addEventListener('pointerenter', () => {
+        rect = surface.getBoundingClientRect();
+      }, { passive: true });
+
       surface.addEventListener(
         'pointermove',
         (e) => {
-          const rect = surface.getBoundingClientRect();
           sx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
           sy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
           if (pending) return;
@@ -844,6 +848,41 @@ function initAboutDimensionDeck() {
 
   applyStackLayout(1, false);
 
+  // When About scrolls into viewport, visibly fan the 4 portrait cards outward then snap into stack
+  window.addEventListener('parthiv:about-deck-fan', () => {
+    if (prefersReduced()) return;
+    cards.forEach((card, i) => {
+      const offset = (i - activeIdx + total) % total;
+      const tx = offset * 9;
+      const ty = offset * 4.5;
+      const rot = offset % 2 === 1 ? offset * 1.5 : -offset * 0.95;
+      const sc = Math.max(0.86, 1 - offset * 0.034);
+      const fanX = (i - 1.5) * 34;
+      const fanRot = (i - 1.5) * 6;
+      gsap.fromTo(
+        card,
+        {
+          x: fanX,
+          y: 22,
+          rotate: fanRot,
+          scale: Math.max(0.82, sc - 0.04),
+          transformPerspective: 1200,
+        },
+        {
+          x: offset === 0 ? 0 : tx,
+          y: offset === 0 ? 0 : ty,
+          rotate: offset === 0 ? 0 : rot,
+          scale: offset === 0 ? 1 : sc,
+          transformPerspective: 1200,
+          duration: 0.85,
+          delay: i * 0.055,
+          ease: 'expo.out',
+          overwrite: 'auto',
+        }
+      );
+    });
+  });
+
   prevBtn?.addEventListener('click', () => selectCard(activeIdx - 1));
   nextBtn?.addEventListener('click', () => selectCard(activeIdx + 1));
 
@@ -896,7 +935,18 @@ function initAboutDimensionDeck() {
     selectCard(activeIdx + 1);
   });
 
+  // Pre-decode all 4 About deck images smoothly so first 3D flip renders at zero stutter
+  cards.forEach((c) => {
+    const img = c.querySelector('img');
+    img?.decode?.().catch(() => {});
+  });
+
   if (window.matchMedia('(pointer: fine)').matches) {
+    let stageRect = stage.getBoundingClientRect();
+    stage.addEventListener('pointerenter', () => {
+      stageRect = stage.getBoundingClientRect();
+    }, { passive: true });
+
     stage.addEventListener(
       'pointermove',
       (e) => {
@@ -905,9 +955,8 @@ function initAboutDimensionDeck() {
         const { clientX, clientY } = e;
         requestAnimationFrame(() => {
           pendingTilt = false;
-          const rect = stage.getBoundingClientRect();
-          const px = ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
-          const py = ((clientY - rect.top) / Math.max(1, rect.height)) * 100;
+          const px = ((clientX - stageRect.left) / Math.max(1, stageRect.width)) * 100;
+          const py = ((clientY - stageRect.top) / Math.max(1, stageRect.height)) * 100;
           stage.style.setProperty('--mx', `${px.toFixed(1)}%`);
           stage.style.setProperty('--my', `${py.toFixed(1)}%`);
           if (!prefersReduced()) {
@@ -1773,6 +1822,8 @@ function initKineticLab() {
   let movePending = false;
   let isActive = false;
 
+  let cachedCenters = [];
+
   function setWord(word) {
     const clean = (word || 'PARTHIV').toUpperCase().slice(0, 12);
     wordEl.setAttribute('aria-label', `Interactive word ${clean}`);
@@ -1784,11 +1835,13 @@ function initKineticLab() {
       wordEl.appendChild(span);
     }
     letters = Array.from(wordEl.querySelectorAll('span'));
+    cachedCenters = [];
     triggerBurst();
   }
 
   function triggerBurst() {
     sfx.playChord();
+    cachedCenters = [];
     letters.forEach((l) => {
       l.style.transform = '';
     });
@@ -1852,14 +1905,22 @@ function initKineticLab() {
     }
   });
 
+  const cacheLabCenters = () => {
+    cachedCenters = letters.map((letter) => {
+      const r = letter.getBoundingClientRect();
+      return { cx: r.left + r.width * 0.5, cy: r.top + r.height * 0.5 };
+    });
+  };
+  window.addEventListener('resize', () => { cachedCenters = []; }, { passive: true });
+  window.addEventListener('scroll', () => { cachedCenters = []; }, { passive: true });
+  stage.addEventListener('pointerenter', cacheLabCenters, { passive: true });
+
   function applyPointerFrame() {
     movePending = false;
     if (!isActive || !letters.length) return;
 
-    const centers = letters.map((letter) => {
-      const r = letter.getBoundingClientRect();
-      return { cx: r.left + r.width * 0.5, cy: r.top + r.height * 0.5 };
-    });
+    if (cachedCenters.length !== letters.length) cacheLabCenters();
+    const centers = cachedCenters;
 
     let peakForce = 0;
     const radius = 220;
@@ -2357,6 +2418,12 @@ function initFooterCrazyDeck() {
     { passive: true }
   );
 
+  let cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const bodyRo = new ResizeObserver(() => {
+    cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  });
+  bodyRo.observe(document.body);
+
   let energy = 0.2;
   let lastPointerX = 0;
   let lastPointerY = 0;
@@ -2369,12 +2436,13 @@ function initFooterCrazyDeck() {
   window.addEventListener(
     'pointermove',
     (e) => {
+      if (!isFooterVisible) return;
       const dist = Math.hypot(e.clientX - lastPointerX, e.clientY - lastPointerY);
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
       const speed = Math.min(2400, Math.round(dist * 18));
       energy = Math.min(1.0, energy + dist * 0.012);
-      if (velEl && isFooterVisible) velEl.textContent = String(speed);
+      if (velEl) velEl.textContent = String(speed);
     },
     { passive: true }
   );
@@ -2382,10 +2450,10 @@ function initFooterCrazyDeck() {
   window.addEventListener(
     'scroll',
     () => {
+      if (!isFooterVisible) return;
       energy = Math.min(1.0, energy + 0.15);
       if (depthEl) {
-        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const pct = Math.min(100, Math.round((window.scrollY / max) * 100));
+        const pct = Math.min(100, Math.round((window.scrollY / cachedMaxScroll) * 100));
         depthEl.textContent = `${pct}%`;
       }
     },

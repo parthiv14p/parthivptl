@@ -172,15 +172,24 @@ function initHeroKineticType() {
   const chars = Array.from(heroTitle.querySelectorAll('.k-char'));
   if (!chars.length) return;
 
+  let centers = [];
   let ptrX = 0;
   let ptrY = 0;
   let pending = false;
   let isOver = false;
   let resetTimer = null;
 
+  function cacheCenters() {
+    centers = chars.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { cx: r.left + r.width * 0.5, cy: r.top + r.height * 0.5 };
+    });
+  }
+
   function clearHeroGlyphs() {
     isOver = false;
     pending = false;
+    heroTitle.classList.remove('is-waving');
     chars.forEach((c) => {
       c.style.transform = '';
       c.classList.remove('is-lit');
@@ -190,11 +199,7 @@ function initHeroKineticType() {
   function updateHeroGlyphs() {
     pending = false;
     if (!isOver) return;
-
-    const centers = chars.map((el) => {
-      const r = el.getBoundingClientRect();
-      return { cx: r.left + r.width * 0.5, cy: r.top + r.height * 0.5 };
-    });
+    if (!centers.length) cacheCenters();
 
     const radius = 210;
     for (let i = 0; i < chars.length; i++) {
@@ -217,6 +222,8 @@ function initHeroKineticType() {
 
   function scheduleGlyphWave(x, y) {
     clearTimeout(resetTimer);
+    if (!isOver) cacheCenters();
+    heroTitle.classList.add('is-waving');
     ptrX = x;
     ptrY = y;
     isOver = true;
@@ -224,6 +231,13 @@ function initHeroKineticType() {
     pending = true;
     requestAnimationFrame(updateHeroGlyphs);
   }
+
+  window.addEventListener('resize', () => {
+    centers = [];
+  }, { passive: true });
+  window.addEventListener('scroll', () => {
+    centers = [];
+  }, { passive: true });
 
   heroTitle.addEventListener('click', () => {
     sfx.playChord();
@@ -233,6 +247,8 @@ function initHeroKineticType() {
       { y: 0, scaleY: 1, skewX: 0, duration: 0.65, stagger: 0.03, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' }
     );
   });
+
+  heroTitle.addEventListener('pointerenter', cacheCenters, { passive: true });
 
   heroTitle.addEventListener(
     'pointerdown',

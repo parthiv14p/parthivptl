@@ -60,22 +60,29 @@ export function initSpatialCapabilitiesCanvas() {
     card.addEventListener('focus', () => setMode(m));
   });
 
+  let wrapRect = wrap.getBoundingClientRect();
+
   function sizeCanvas() {
-    const rect = wrap.getBoundingClientRect();
+    wrapRect = wrap.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    width = Math.max(240, rect.width);
-    height = Math.max(240, rect.height);
+    width = Math.max(240, wrapRect.width);
+    height = Math.max(240, wrapRect.height);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   sizeCanvas();
-  window.addEventListener('resize', sizeCanvas, { passive: true });
+  const ro = new ResizeObserver(sizeCanvas);
+  ro.observe(wrap);
 
   wrap.addEventListener('pointerdown', (e) => {
     isDragging = true;
     lastX = e.clientX;
+  });
+
+  wrap.addEventListener('pointerenter', () => {
+    wrapRect = wrap.getBoundingClientRect();
   });
 
   window.addEventListener(
@@ -86,10 +93,9 @@ export function initSpatialCapabilitiesCanvas() {
         lastX = e.clientX;
         return;
       }
-      if (!isVisible) return;
-      const rect = wrap.getBoundingClientRect();
-      targetPX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2));
-      targetPY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2));
+      if (!isVisible || document.hidden) return;
+      targetPX = Math.max(-1, Math.min(1, ((e.clientX - wrapRect.left) / Math.max(1, wrapRect.width) - 0.5) * 2));
+      targetPY = Math.max(-1, Math.min(1, ((e.clientY - wrapRect.top) / Math.max(1, wrapRect.height) - 0.5) * 2));
     },
     { passive: true }
   );
@@ -101,16 +107,26 @@ export function initSpatialCapabilitiesCanvas() {
   const io = new IntersectionObserver(
     (entries) => {
       isVisible = entries[0].isIntersecting;
-      if (isVisible && !rafId) {
+      if (isVisible && !rafId && !document.hidden) {
+        wrapRect = wrap.getBoundingClientRect();
         rafId = requestAnimationFrame(render);
       } else if (!isVisible && rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
     },
-    { threshold: 0.05 }
+    { rootMargin: '140px', threshold: 0.02 }
   );
   io.observe(wrap);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isVisible && !rafId) {
+      rafId = requestAnimationFrame(render);
+    } else if (document.hidden && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  });
 
   function roundRectPath(x, y, w, h, r) {
     ctx.beginPath();
@@ -394,7 +410,7 @@ export function initSpatialCapabilitiesCanvas() {
 
   function render() {
     rafId = null;
-    if (!isVisible) return;
+    if (!isVisible || document.hidden) return;
 
     t += 0.02;
     dragVel += (0.004 - dragVel) * 0.04;

@@ -1,7 +1,7 @@
 /**
  * Lightweight Interactive Architectural Grid behind the Hero portrait.
- * Ambient rim warmth is handled cleanly in static CSS so the canvas only draws
- * batched grid vectors & crosshairs at locked 60/120fps and auto-pauses off-screen.
+ * Uses preallocated Float32Array buffers (zero per-frame GC churn), caches rect geometry,
+ * pauses cleanly when off-screen/hidden, and runs full 120fps on pointer sweep.
  */
 export function initHeroBg() {
   const hero = document.querySelector('#hero');
@@ -11,42 +11,63 @@ export function initHeroBg() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  let heroRect = hero.getBoundingClientRect();
   let width = 0;
   let height = 0;
   let dpr = 1;
+  let cols = 0;
+  let rows = 0;
+  let spacing = 76;
+  let ptX = new Float32Array(0);
+  let ptY = new Float32Array(0);
+  let ptI = new Float32Array(0);
+
   let pointerX = -9999;
   let pointerY = -9999;
   let smoothPx = -9999;
   let smoothPy = -9999;
   let isPointerInside = false;
   let isVisible = true;
+  let isContentSkipped = false;
   let rafId = null;
   let time = 0;
+  let idleFrameSkip = false;
 
   function resize() {
-    const rect = hero.getBoundingClientRect();
+    heroRect = hero.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    width = Math.max(320, rect.width);
-    height = Math.max(480, rect.height);
+    width = Math.max(320, heroRect.width);
+    height = Math.max(480, heroRect.height);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    spacing = width < 768 ? 64 : 76;
+    cols = Math.ceil(width / spacing) + 1;
+    rows = Math.ceil(height / spacing) + 1;
+    const total = (rows + 1) * (cols + 1);
+    if (ptX.length < total) {
+      ptX = new Float32Array(total);
+      ptY = new Float32Array(total);
+      ptI = new Float32Array(total);
+    }
   }
 
   resize();
-  window.addEventListener('resize', resize, { passive: true });
+  const ro = new ResizeObserver(resize);
+  ro.observe(hero);
 
   hero.addEventListener(
     'pointermove',
     (e) => {
-      const rect = hero.getBoundingClientRect();
-      pointerX = e.clientX - rect.left;
-      pointerY = e.clientY - rect.top;
+      pointerX = e.clientX - heroRect.left;
+      pointerY = e.clientY - heroRect.top;
       if (!isPointerInside) {
         smoothPx = pointerX;
         smoothPy = pointerY;
         isPointerInside = true;
       }
+      ensureLoop();
     },
     { passive: true }
   );
@@ -59,46 +80,65 @@ export function initHeroBg() {
     (entries) => {
       isVisible = entries[0].isIntersecting;
       if (isVisible) ensureLoop();
+      else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     },
-    { threshold: 0.02 }
+    { rootMargin: '150px', threshold: 0.01 }
   );
   io.observe(hero);
 
+  hero.addEventListener('contentvisibilityautostatechange', (e) => {
+    isContentSkipped = Boolean(e.skipped);
+    if (!isContentSkipped) ensureLoop();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) ensureLoop();
+  });
+
   function ensureLoop() {
-    if (!rafId && isVisible) {
+    if (!rafId && isVisible && !isContentSkipped && !document.hidden) {
       rafId = requestAnimationFrame(draw);
     }
   }
 
   function draw() {
     rafId = null;
-    if (!isVisible) return;
+    if (!isVisible || isContentSkipped || document.hidden) return;
 
-    time += 0.014;
+    // Gentle idle throttling (~half refresh rate) when pointer isn't inside Hero
+    if (!isPointerInside) {
+      idleFrameSkip = !idleFrameSkip;
+      if (idleFrameSkip) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
+    }
+
+    time += isPointerInside ? 0.014 : 0.022;
     if (isPointerInside) {
-      smoothPx += (pointerX - smoothPx) * 0.14;
-      smoothPy += (pointerY - smoothPy) * 0.14;
+      smoothPx += (pointerX - smoothPx) * 0.18;
+      smoothPy += (pointerY - smoothPy) * 0.18;
     } else {
       const targetX = width * 0.5 + Math.cos(time * 0.65) * 90;
       const targetY = height * 0.48 + Math.sin(time * 0.5) * 45;
-      smoothPx = smoothPx < 0 ? targetX : smoothPx + (targetX - smoothPx) * 0.05;
-      smoothPy = smoothPy < 0 ? targetY : smoothPy + (targetY - smoothPy) * 0.05;
+      smoothPx = smoothPx < 0 ? targetX : smoothPx + (targetX - smoothPx) * 0.06;
+      smoothPy = smoothPy < 0 ? targetY : smoothPy + (targetY - smoothPy) * 0.06;
     }
 
     ctx.clearRect(0, 0, width, height);
 
-    const spacing = width < 768 ? 64 : 76;
-    const cols = Math.ceil(width / spacing) + 1;
-    const rows = Math.ceil(height / spacing) + 1;
+    const stride = cols + 1;
     const influenceRadius = 200;
 
-    const pts = [];
     for (let r = 0; r <= rows; r++) {
-      const rowPts = [];
+      const baseY = r * spacing;
+      const rowOff = r * stride;
       for (let c = 0; c <= cols; c++) {
         let gx = c * spacing;
-        let gy = r * spacing;
-
+        let gy = baseY;
         const dx = gx - smoothPx;
         const dy = gy - smoothPy;
         const dist = Math.hypot(dx, dy);
@@ -109,9 +149,11 @@ export function initHeroBg() {
           gx += (dx / dist) * push;
           gy += (dy / dist) * push;
         }
-        rowPts.push({ x: gx, y: gy, intensity });
+        const idx = rowOff + c;
+        ptX[idx] = gx;
+        ptY[idx] = gy;
+        ptI[idx] = intensity;
       }
-      pts.push(rowPts);
     }
 
     // Single batched grid path
@@ -119,15 +161,19 @@ export function initHeroBg() {
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let r = 0; r <= rows; r++) {
+      const rowOff = r * stride;
       for (let c = 0; c < cols; c++) {
-        ctx.moveTo(pts[r][c].x, pts[r][c].y);
-        ctx.lineTo(pts[r][c + 1].x, pts[r][c + 1].y);
+        const idx = rowOff + c;
+        ctx.moveTo(ptX[idx], ptY[idx]);
+        ctx.lineTo(ptX[idx + 1], ptY[idx + 1]);
       }
     }
     for (let c = 0; c <= cols; c++) {
       for (let r = 0; r < rows; r++) {
-        ctx.moveTo(pts[r][c].x, pts[r][c].y);
-        ctx.lineTo(pts[r + 1][c].x, pts[r + 1][c].y);
+        const idx = r * stride + c;
+        const nextIdx = idx + stride;
+        ctx.moveTo(ptX[idx], ptY[idx]);
+        ctx.lineTo(ptX[nextIdx], ptY[nextIdx]);
       }
     }
     ctx.stroke();
@@ -136,14 +182,18 @@ export function initHeroBg() {
     ctx.strokeStyle = 'rgba(13, 13, 13, 0.28)';
     ctx.beginPath();
     for (let r = 0; r <= rows; r++) {
+      const rowOff = r * stride;
       for (let c = 0; c <= cols; c++) {
-        const pt = pts[r][c];
-        if (pt.intensity > 0.08 || (r + c) % 4 === 0) {
-          const arm = 2.5 + pt.intensity * 3.5;
-          ctx.moveTo(pt.x - arm, pt.y);
-          ctx.lineTo(pt.x + arm, pt.y);
-          ctx.moveTo(pt.x, pt.y - arm);
-          ctx.lineTo(pt.x, pt.y + arm);
+        const idx = rowOff + c;
+        const inten = ptI[idx];
+        if (inten > 0.08 || (r + c) % 4 === 0) {
+          const px = ptX[idx];
+          const py = ptY[idx];
+          const arm = 2.5 + inten * 3.5;
+          ctx.moveTo(px - arm, py);
+          ctx.lineTo(px + arm, py);
+          ctx.moveTo(px, py - arm);
+          ctx.lineTo(px, py + arm);
         }
       }
     }

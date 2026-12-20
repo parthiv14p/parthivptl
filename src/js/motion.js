@@ -21,9 +21,9 @@ export function initMotionSystem() {
   }
 
   lenisInstance = new Lenis({
-    lerp: 0.1,
+    lerp: 0.14,
     smoothWheel: true,
-    wheelMultiplier: 1,
+    wheelMultiplier: 1.05,
   });
 
   lenisInstance.stop();
@@ -226,7 +226,7 @@ function initHeroScrollAndPointer() {
         trigger: hero,
         start: 'top top',
         end: 'bottom top',
-        scrub: 0.5,
+        scrub: true,
       },
     });
 
@@ -236,39 +236,56 @@ function initHeroScrollAndPointer() {
     if (watermark) heroScrollTl.to(watermark, { xPercent: -8, ease: 'none' }, 0);
   });
 
+  const haloEl = heroStage?.querySelector('.hero-shader-halo');
+  const groundEl = heroStage?.querySelector('.hero-portrait-ground');
+  const haloX = haloEl ? gsap.quickTo(haloEl, 'x', { duration: 0.35, ease: 'power3.out' }) : null;
+  const haloY = haloEl ? gsap.quickTo(haloEl, 'y', { duration: 0.35, ease: 'power3.out' }) : null;
+  const groundX = groundEl ? gsap.quickTo(groundEl, 'x', { duration: 0.3, ease: 'power2.out' }) : null;
+
+  let lastCoordText = '';
   function updateStageLighting(nx, ny, sourceTag = '120HZ') {
-    if (heroStage) {
-      const lightX = Math.max(12, Math.min(88, 50 + nx * 62));
-      const lightY = Math.max(10, Math.min(72, 38 + ny * 46));
-      const shadowX = -nx * 32;
-      const shadowY = 16 - ny * 14;
-      heroStage.style.setProperty('--light-x', `${lightX.toFixed(1)}%`);
-      heroStage.style.setProperty('--light-y', `${lightY.toFixed(1)}%`);
-      heroStage.style.setProperty('--shadow-x', `${shadowX.toFixed(1)}px`);
-      heroStage.style.setProperty('--shadow-y', `${shadowY.toFixed(1)}px`);
-    }
+    haloX?.(nx * 56);
+    haloY?.(ny * 36);
+    groundX?.(-nx * 18);
     if (coordsEl) {
       const sign = nx >= 0 ? '+' : '';
-      coordsEl.textContent = `AXIS ${sign}${nx.toFixed(2)} // ${sourceTag}`;
+      const nextCoord = `AXIS ${sign}${nx.toFixed(2)} // ${sourceTag}`;
+      if (nextCoord !== lastCoordText) {
+        lastCoordText = nextCoord;
+        coordsEl.textContent = nextCoord;
+      }
     }
   }
 
   if (parallaxImg && window.matchMedia('(pointer: fine)').matches) {
-    const imgX = gsap.quickTo(parallaxImg, 'x', { duration: 0.5, ease: 'power3.out' });
-    const imgY = gsap.quickTo(parallaxImg, 'y', { duration: 0.5, ease: 'power3.out' });
-    const markX = watermark ? gsap.quickTo(watermark, 'x', { duration: 0.7, ease: 'power3.out' }) : null;
-    const markY = watermark ? gsap.quickTo(watermark, 'y', { duration: 0.7, ease: 'power3.out' }) : null;
-
-    hero.addEventListener('pointermove', (e) => {
-      const rect = hero.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      imgX(nx * 24);
-      imgY(ny * 12);
-      markX?.(-nx * 36);
-      markY?.(-ny * 18);
-      updateStageLighting(nx, ny, '120HZ');
+    let heroRect = hero.getBoundingClientRect();
+    const heroRo = new ResizeObserver(() => {
+      heroRect = hero.getBoundingClientRect();
     });
+    heroRo.observe(hero);
+
+    const imgX = gsap.quickTo(parallaxImg, 'x', { duration: 0.38, ease: 'power3.out' });
+    const imgY = gsap.quickTo(parallaxImg, 'y', { duration: 0.38, ease: 'power3.out' });
+    const markX = watermark ? gsap.quickTo(watermark, 'x', { duration: 0.55, ease: 'power3.out' }) : null;
+    const markY = watermark ? gsap.quickTo(watermark, 'y', { duration: 0.55, ease: 'power3.out' }) : null;
+
+    hero.addEventListener('pointerenter', () => {
+      heroRect = hero.getBoundingClientRect();
+    }, { passive: true });
+
+    hero.addEventListener(
+      'pointermove',
+      (e) => {
+        const nx = (e.clientX - heroRect.left) / Math.max(1, heroRect.width) - 0.5;
+        const ny = (e.clientY - heroRect.top) / Math.max(1, heroRect.height) - 0.5;
+        imgX(nx * 24);
+        imgY(ny * 12);
+        markX?.(-nx * 36);
+        markY?.(-ny * 18);
+        updateStageLighting(nx, ny, '120HZ');
+      },
+      { passive: true }
+    );
 
     hero.addEventListener('pointerleave', () => {
       imgX(0);
@@ -306,49 +323,57 @@ function initHeroScrollAndPointer() {
 
 function initStoryScrub() {
   const storySection = document.querySelector('#story');
+  const storySpotlight = storySection?.querySelector('.story-spotlight');
   const words = document.querySelectorAll('[data-scrub-words] .s-word');
 
-  if (storySection && window.matchMedia('(pointer: fine)').matches) {
+  if (storySection && storySpotlight && window.matchMedia('(pointer: fine)').matches) {
     let rect = storySection.getBoundingClientRect();
     const ro = new ResizeObserver(() => {
       rect = storySection.getBoundingClientRect();
     });
     ro.observe(storySection);
 
-    let spotPending = false;
-    let lastX = 50;
-    let lastY = 45;
+    gsap.set(storySpotlight, { xPercent: -50, yPercent: -50, x: rect.width * 0.5, y: rect.height * 0.45 });
+    const spotX = gsap.quickTo(storySpotlight, 'x', { duration: 0.3, ease: 'power3.out' });
+    const spotY = gsap.quickTo(storySpotlight, 'y', { duration: 0.3, ease: 'power3.out' });
+
     storySection.addEventListener(
-      'pointermove',
-      (e) => {
-        lastX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-        lastY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-        if (spotPending) return;
-        spotPending = true;
-        requestAnimationFrame(() => {
-          spotPending = false;
-          storySection.style.setProperty('--spot-x', `${lastX.toFixed(1)}%`);
-          storySection.style.setProperty('--spot-y', `${lastY.toFixed(1)}%`);
-        });
+      'pointerenter',
+      () => {
+        rect = storySection.getBoundingClientRect();
+        storySpotlight.classList.add('is-active');
       },
       { passive: true }
     );
+
+    storySection.addEventListener(
+      'pointermove',
+      (e) => {
+        spotX(e.clientX - rect.left);
+        spotY(e.clientY - rect.top);
+      },
+      { passive: true }
+    );
+
+    storySection.addEventListener('pointerleave', () => {
+      storySpotlight.classList.remove('is-active');
+    });
   }
 
   if (words.length) {
     gsap.fromTo(
       words,
-      { opacity: 0.16, y: 14 },
+      { opacity: 0.2, y: 12 },
       {
         opacity: 1,
         y: 0,
-        stagger: 0.075,
+        stagger: 0.06,
         ease: 'none',
         scrollTrigger: {
           trigger: '#story',
-          start: 'top 78%',
-          end: 'center 42%',
-          scrub: 0.5,
+          start: 'top 80%',
+          end: 'center 46%',
+          scrub: true,
         },
       }
     );
@@ -358,208 +383,265 @@ function initStoryScrub() {
   if (pillars.length) {
     gsap.from(pillars, {
       y: 22,
-      opacity: 0.15,
+      opacity: 0.22,
       duration: 0.65,
       stagger: 0.1,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.philosophy-pillars-strip',
-        start: 'top 86%',
-        once: true,
+        start: 'top 88%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
 }
 
 function initVelocityEffects() {
-  // Infinite marquees run on compositor-only CSS @keyframes; velocity skew targets stay light.
+  // Bidirectional compositor-driven marquees: top track glides right-to-left (<-),
+  // bottom outline track glides left-to-right (->), never paused on hover and boosted on scroll.
   const band = document.querySelector('[data-marquee-band]');
-  if (band) {
-    band.addEventListener('pointerenter', () => band.classList.add('is-slow'));
-    band.addEventListener('pointerleave', () => band.classList.remove('is-slow'));
-  }
+  if (!band) return;
+
+  const tracks = Array.from(band.querySelectorAll('.marquee-track'));
+  let isHovering = false;
+  let boostResetTimer = null;
+
+  const setPlaybackRate = (rate) => {
+    const safeRate = Math.max(0.35, Math.min(2.6, rate));
+    tracks.forEach((track) => {
+      track.getAnimations?.().forEach((anim) => {
+        try {
+          anim.playbackRate = safeRate;
+        } catch {
+          // ignore unsupported rate mutation
+        }
+      });
+    });
+  };
+
+  band.addEventListener('pointerenter', () => {
+    isHovering = true;
+    setPlaybackRate(0.5);
+  });
+
+  band.addEventListener('pointerleave', () => {
+    isHovering = false;
+    setPlaybackRate(1);
+  });
+
+  ScrollTrigger.create({
+    trigger: band,
+    start: 'top bottom',
+    end: 'bottom top',
+    onUpdate: (self) => {
+      if (isHovering) return;
+      const v = Math.min(1800, Math.abs(self.getVelocity()));
+      const nextRate = 1 + (v / 1800) * 1.35;
+      if (nextRate > 1.08) {
+        setPlaybackRate(nextRate);
+        clearTimeout(boostResetTimer);
+        boostResetTimer = setTimeout(() => {
+          if (!isHovering) setPlaybackRate(1);
+        }, 160);
+      }
+    },
+  });
 }
 
 function initAboutMotion() {
   const aboutSection = document.querySelector('#about');
   const revealStage = document.querySelector('[data-about-reveal]');
+  const visualCol = aboutSection?.querySelector('.about-visual-col');
   if (!aboutSection || !revealStage) return;
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const deckCards = Array.from(aboutSection.querySelectorAll('.deck-card'));
+  const headerRow = aboutSection.querySelector('.section-header-paper');
   const dossierTag = aboutSection.querySelector('.about-dossier-header .mono-tag');
   const headingChars = Array.from(aboutSection.querySelectorAll('.about-editorial-heading .k-char'));
   const scrubWords = Array.from(aboutSection.querySelectorAll('.about-scrub-word'));
-  const identityFoot = aboutSection.querySelector('.about-identity-foot');
   const deckCaption = aboutSection.querySelector('.deck-caption');
+  const identityFoot = aboutSection.querySelector('.about-identity-foot');
   const cleanQuote = aboutSection.querySelector('.about-clean-quote');
   const lensTabs = Array.from(aboutSection.querySelectorAll('.about-lens-tab'));
   const lensPanels = aboutSection.querySelector('.about-lens-panels');
   const datums = Array.from(aboutSection.querySelectorAll('.origin-datum'));
 
-  // Left 4-Photo Deck entry cascade from Page 02 -> Page 03
-  gsap.from(revealStage, {
-    scale: prefersReduced ? 1 : 0.92,
-    y: prefersReduced ? 0 : 48,
-    duration: prefersReduced ? 0.2 : 0.95,
-    ease: 'power3.out',
-    clearProps: 'transform',
-    scrollTrigger: {
-      trigger: '#about',
-      start: 'top 80%',
-      once: true,
-    },
-  });
-
-  if (!prefersReduced && deckCards.length) {
-    gsap.from(deckCards, {
-      x: (i) => (i % 2 === 0 ? -24 : 24),
-      rotate: (i) => (i - 1.5) * 3,
-      duration: 0.8,
-      stagger: 0.07,
-      ease: 'expo.out',
-      clearProps: 'transform',
+  // 1. Section Header & Left 4-Photo Deck continuous scroll-linked glide
+  if (headerRow) {
+    gsap.from(headerRow, {
+      y: 18,
+      opacity: 0.35,
+      duration: 0.55,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
       scrollTrigger: {
-        trigger: revealStage,
-        start: 'top 82%',
-        once: true,
+        trigger: aboutSection,
+        start: 'top 90%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
 
-  // Left-side deck caption + identity text choreography
+  gsap.fromTo(
+    revealStage,
+    { scale: 0.91, y: 48, rotate: -1.6 },
+    {
+      scale: 1,
+      y: 0,
+      rotate: 0,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: aboutSection,
+        start: 'top 92%',
+        end: 'top 38%',
+        scrub: true,
+      },
+    }
+  );
+
+  // Subtle counter-parallax between left photo column and right dossier copy (desktop multi-col)
+  if (visualCol) {
+    ScrollTrigger.create({
+      trigger: revealStage,
+      start: 'top 84%',
+      once: true,
+      onEnter: () => {
+        window.dispatchEvent(new CustomEvent('parthiv:about-deck-fan'));
+      },
+    });
+  }
+
+  // 2. Deck caption & identity footer slide in without trapping at opacity 0
   if (deckCaption || identityFoot) {
     gsap.from([deckCaption, identityFoot].filter(Boolean), {
-      y: prefersReduced ? 0 : 18,
-      opacity: 0,
-      duration: prefersReduced ? 0.2 : 0.65,
-      stagger: 0.1,
+      y: 18,
+      opacity: 0.35,
+      duration: 0.6,
+      stagger: 0.08,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.deck-controls-bar',
-        start: 'top 90%',
-        once: true,
+        start: 'top 94%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
 
-  // About Header Tag + Kinetic 3D Character Cascade
+  // 3. About Header Tag + Kinetic Character Cascade
   if (dossierTag) {
     gsap.from(dossierTag, {
-      x: prefersReduced ? 0 : -18,
-      opacity: 0,
-      duration: prefersReduced ? 0.2 : 0.55,
+      x: -22,
+      opacity: 0.35,
+      duration: 0.55,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.about-dossier-col',
-        start: 'top 86%',
-        once: true,
+        start: 'top 88%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
 
   if (headingChars.length) {
     gsap.from(headingChars, {
-      y: prefersReduced ? 0 : 38,
-      rotationX: prefersReduced ? 0 : -45,
-      rotate: prefersReduced ? 0 : 4,
-      opacity: 0.14,
-      duration: prefersReduced ? 0.25 : 0.78,
-      stagger: 0.02,
+      y: 30,
+      scaleY: 0.86,
+      rotate: 3,
+      opacity: 0.24,
+      duration: 0.68,
+      stagger: 0.018,
       ease: 'expo.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.about-dossier-col',
-        start: 'top 85%',
-        once: true,
+        start: 'top 88%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
 
-  // Word-by-Word Prose Reveal + Accent Gold Key Word Lift (completes cleanly inside section view)
+  // 4. Word-by-Word Scroll-Scrubbed Illumination across prose (always finishes cleanly at opacity: 1)
   if (scrubWords.length) {
     gsap.fromTo(
       scrubWords,
-      { opacity: 0.16, y: prefersReduced ? 0 : 12 },
+      { opacity: 0.24, y: 8 },
       {
         opacity: 1,
         y: 0,
-        duration: prefersReduced ? 0.2 : 0.52,
-        stagger: prefersReduced ? 0 : 0.014,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
+        stagger: 0.02,
+        ease: 'none',
         scrollTrigger: {
           trigger: '.about-clean-prose',
-          start: 'top 92%',
-          toggleActions: 'play none none reset',
+          start: 'top 90%',
+          end: 'top 44%',
+          scrub: true,
         },
       }
     );
   }
 
-  // Quote, Lens Tabs & Metrics cascade choreography
+  // 5. Quote, Lens Tabs & Metrics cascade choreography
   if (cleanQuote) {
     gsap.from(cleanQuote, {
-      x: prefersReduced ? 0 : -24,
-      opacity: 0.14,
-      duration: prefersReduced ? 0.2 : 0.72,
+      x: -22,
+      opacity: 0.3,
+      duration: 0.65,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: cleanQuote,
-        start: 'top 96%',
-        toggleActions: 'play none none reset',
+        start: 'top 94%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
 
   if (lensTabs.length) {
     gsap.from(lensTabs, {
-      y: prefersReduced ? 0 : 16,
-      opacity: 0.18,
-      duration: 0.52,
+      y: 16,
+      opacity: 0.35,
+      duration: 0.5,
       stagger: 0.07,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.about-lens-switcher',
-        start: 'top 95%',
-        once: true,
+        start: 'top 94%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
 
   if (lensPanels) {
     gsap.from(lensPanels, {
-      y: prefersReduced ? 0 : 12,
-      opacity: 0.2,
+      y: 14,
+      opacity: 0.35,
       duration: 0.52,
-      delay: 0.1,
+      delay: 0.08,
       ease: 'power2.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.about-lens-switcher',
-        start: 'top 95%',
-        once: true,
+        start: 'top 94%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
 
   if (datums.length) {
     gsap.from(datums, {
-      y: prefersReduced ? 0 : 20,
-      opacity: 0.18,
+      y: 18,
+      opacity: 0.35,
       duration: 0.54,
       stagger: 0.08,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.about-origin-strip',
-        start: 'top 96%',
-        once: true,
+        start: 'top 95%',
+        toggleActions: 'play none none reverse',
       },
     });
   }
@@ -571,15 +653,15 @@ function initPaperAmbienceMotion() {
     if (!parent) return;
     gsap.fromTo(
       mark,
-      { xPercent: idx % 2 === 0 ? -8 : 8 },
+      { xPercent: idx % 2 === 0 ? -9 : 9 },
       {
-        xPercent: idx % 2 === 0 ? 8 : -8,
+        xPercent: idx % 2 === 0 ? 9 : -9,
         ease: 'none',
         scrollTrigger: {
           trigger: parent,
           start: 'top bottom',
           end: 'bottom top',
-          scrub: 0.6,
+          scrub: true,
         },
       }
     );
@@ -588,30 +670,40 @@ function initPaperAmbienceMotion() {
   if (!window.matchMedia('(pointer: fine)').matches) return;
 
   document.querySelectorAll('[data-paper-canvas]').forEach((sec) => {
+    const paperSpot = sec.querySelector('.paper-spotlight');
+    if (!paperSpot) return;
+
     let rect = sec.getBoundingClientRect();
     const ro = new ResizeObserver(() => {
       rect = sec.getBoundingClientRect();
     });
     ro.observe(sec);
 
-    let pending = false;
-    let px = 50;
-    let py = 35;
+    gsap.set(paperSpot, { xPercent: -50, yPercent: -50, x: rect.width * 0.5, y: rect.height * 0.35 });
+    const spotX = gsap.quickTo(paperSpot, 'x', { duration: 0.3, ease: 'power3.out' });
+    const spotY = gsap.quickTo(paperSpot, 'y', { duration: 0.3, ease: 'power3.out' });
+
     sec.addEventListener(
-      'pointermove',
-      (e) => {
-        px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-        py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-        if (pending) return;
-        pending = true;
-        requestAnimationFrame(() => {
-          pending = false;
-          sec.style.setProperty('--paper-x', `${px.toFixed(1)}%`);
-          sec.style.setProperty('--paper-y', `${py.toFixed(1)}%`);
-        });
+      'pointerenter',
+      () => {
+        rect = sec.getBoundingClientRect();
+        paperSpot.classList.add('is-active');
       },
       { passive: true }
     );
+
+    sec.addEventListener(
+      'pointermove',
+      (e) => {
+        spotX(e.clientX - rect.left);
+        spotY(e.clientY - rect.top);
+      },
+      { passive: true }
+    );
+
+    sec.addEventListener('pointerleave', () => {
+      paperSpot.classList.remove('is-active');
+    });
   });
 
   const quoteCard = document.querySelector('[data-quote-spotlight]');
@@ -621,6 +713,10 @@ function initPaperAmbienceMotion() {
       qRect = quoteCard.getBoundingClientRect();
     });
     qRo.observe(quoteCard);
+
+    quoteCard.addEventListener('pointerenter', () => {
+      qRect = quoteCard.getBoundingClientRect();
+    }, { passive: true });
 
     let qPending = false;
     let qx = 50;

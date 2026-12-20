@@ -1,24 +1,24 @@
 @property --spot-x {
   syntax: "<percentage>";
-  inherits: true;
+  inherits: false;
   initial-value: 50%;
 }
 
 @property --spot-y {
   syntax: "<percentage>";
-  inherits: true;
+  inherits: false;
   initial-value: 50%;
 }
 
 @property --mx {
   syntax: "<percentage>";
-  inherits: true;
+  inherits: false;
   initial-value: 50%;
 }
 
 @property --my {
   syntax: "<percentage>";
-  inherits: true;
+  inherits: false;
   initial-value: 50%;
 }
 
@@ -679,8 +679,7 @@
       gap: 0.75rem;
       padding: 0.65rem 0.45rem;
       border-radius: var(--radius-pill);
-      background: rgb(13 13 13 / 0.74);
-      backdrop-filter: blur(8px);
+      background: rgb(13 13 13 / 0.88);
       border: 1px solid rgb(255 255 255 / 0.22);
     }
 
@@ -942,32 +941,30 @@
     gap: 1rem;
     padding: 0.6rem 1.1rem;
     border-radius: var(--radius-pill);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     transition:
-      background-color 0.35s ease,
-      color 0.35s ease,
-      border-color 0.35s ease,
-      box-shadow 0.35s ease;
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
   }
 
   .site-header[data-theme-tone="gold"] .header-inner {
-    background: rgb(254 197 4 / 0.82);
+    background: rgb(254 197 4 / 0.94);
     color: var(--color-ink);
     border: 1px solid rgb(13 13 13 / 0.16);
   }
 
   .site-header[data-theme-tone="dark"] .header-inner {
-    background: rgb(11 11 12 / 0.84);
+    background: rgb(11 11 12 / 0.92);
     color: var(--color-ivory);
     border: 1px solid rgb(255 255 255 / 0.14);
   }
 
   .site-header[data-theme-tone="paper"] .header-inner {
-    background: rgb(254 254 254 / 0.9);
+    background: rgb(254 254 254 / 0.95);
     color: var(--color-ink);
     border: 1px solid rgb(13 13 13 / 0.14);
-    box-shadow: 0 8px 30px rgb(13 13 13 / 0.06);
+    box-shadow: 0 8px 26px rgb(13 13 13 / 0.06);
   }
 
   .brand-mark {
@@ -1490,6 +1487,10 @@
     text-shadow: 0.04em 0.07em 0 var(--color-ink);
   }
 
+  .hero-kinetic-title.is-waving .k-char {
+    transition: color 0.16s ease, text-shadow 0.16s ease;
+  }
+
   @media (hover: hover) {
     .hero-kinetic-title .k-char:hover {
       color: var(--color-paper);
@@ -1583,24 +1584,23 @@
 
   .hero-shader-halo {
     position: absolute;
-    inset-inline: 4%;
-    inset-block: 4% 0;
+    inset-inline: 2%;
+    inset-block: 2% 0;
     pointer-events: none;
     z-index: 0;
+    will-change: transform;
     background:
       radial-gradient(
-        circle 290px at var(--light-x, 50%) var(--light-y, 38%),
-        rgb(255 253 230 / 0.65),
-        rgb(254 222 106 / 0.34) 44%,
+        circle 310px at 50% 42%,
+        rgb(255 253 230 / 0.58),
+        rgb(254 222 106 / 0.3) 46%,
         transparent 74%
       ),
       radial-gradient(
-        ellipse 62% 58% at var(--light-x, 50%) 56%,
-        rgb(255 255 255 / 0.28),
-        transparent 70%
+        ellipse 64% 60% at 50% 56%,
+        rgb(255 255 255 / 0.24),
+        transparent 72%
       );
-    filter: blur(18px);
-    transition: opacity 0.3s ease;
   }
 
   .hero-portrait-ground {
@@ -1610,11 +1610,9 @@
     height: 1.5rem;
     border-radius: 50%;
     background: radial-gradient(ellipse at center, rgb(13 13 13 / 0.28), transparent 72%);
-    transform: translate3d(calc(var(--shadow-x, 0px) * 0.55), 0, 0);
-    filter: blur(8px);
     pointer-events: none;
     z-index: 0;
-    transition: transform 0.18s ease-out;
+    will-change: transform;
   }
 
   .hero-axis-badge {
@@ -1627,11 +1625,10 @@
     gap: 0.45rem;
     padding: 0.34rem 0.72rem;
     border-radius: var(--radius-pill);
-    background: rgb(11 11 12 / 0.82);
+    background: rgb(11 11 12 / 0.9);
     color: var(--color-gold-studio);
     font-size: 0.65rem;
     letter-spacing: 0.08em;
-    backdrop-filter: blur(8px);
     pointer-events: none;
   }
 
@@ -1671,8 +1668,7 @@
     height: 100%;
     object-fit: contain;
     object-position: center bottom;
-    filter: drop-shadow(var(--shadow-x, 0px) var(--shadow-y, 16px) 26px rgb(13 13 13 / 0.32));
-    transition: filter 0.18s ease-out;
+    filter: drop-shadow(0 14px 22px rgb(13 13 13 / 0.28));
   }
 
   /* #H2 X-Ray Negative Scan Lens Overlay */
@@ -2132,21 +2128,32 @@
   .story-section {
     background: var(--surface-story);
     color: var(--text-on-dark);
-    padding-block: clamp(5rem, 11vw, 9.5rem) clamp(3.5rem, 7vw, 6rem);
+    padding-block: clamp(4.5rem, 9vw, 8rem) clamp(2.5rem, 5vw, 4rem);
     position: relative;
     overflow: clip;
   }
 
   .story-spotlight {
     position: absolute;
-    inset: 0;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 44rem;
+    height: 44rem;
+    border-radius: 50%;
     pointer-events: none;
     z-index: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.35s ease;
     background: radial-gradient(
-      circle 360px at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgb(254 197 4 / 0.12),
-      transparent 72%
+      circle closest-side,
+      rgb(254 197 4 / 0.14),
+      transparent 82%
     );
+  }
+
+  .story-spotlight.is-active {
+    opacity: 1;
   }
 
   .story-container {
@@ -2345,47 +2352,29 @@
   }
 
   .marquee-band {
-    margin-block-start: clamp(3rem, 6vw, 5rem);
+    margin-block-start: clamp(2.75rem, 5vw, 4.25rem);
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     border-block: 1px solid rgb(255 255 255 / 0.1);
-    padding-block: 1.75rem;
-  }
-
-  @keyframes marquee-scroll {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(-50%, 0, 0);
-    }
-  }
-
-  @keyframes marquee-scroll-rev {
-    from {
-      transform: translate3d(-50%, 0, 0);
-    }
-    to {
-      transform: translate3d(0, 0, 0);
-    }
+    padding-block: 1.65rem;
+    overflow: clip;
+    contain: layout paint;
   }
 
   .marquee-track {
     display: flex;
     width: max-content;
+    will-change: transform;
+    backface-visibility: hidden;
   }
 
   .marquee-track-solid {
-    animation: marquee-scroll 24s linear infinite;
+    animation: marquee-scroll 15s linear infinite;
   }
 
   .marquee-track-outline {
-    animation: marquee-scroll-rev 28s linear infinite;
-  }
-
-  .marquee-band.is-slow .marquee-track {
-    animation-play-state: paused;
+    animation: marquee-scroll-rev 18s linear infinite;
   }
 
   .marquee-group {
@@ -2430,7 +2419,7 @@
       radial-gradient(rgb(13 13 13 / 0.075) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 26px 26px;
     color: var(--text-on-paper);
-    padding-block: clamp(5rem, 10vw, 8.5rem);
+    padding-block: clamp(3.25rem, 6vw, 5.25rem) clamp(4.5rem, 8vw, 7rem);
     position: relative;
     overflow: clip;
   }
@@ -2441,14 +2430,25 @@
 
   .paper-spotlight {
     position: absolute;
-    inset: 0;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 48rem;
+    height: 48rem;
+    border-radius: 50%;
     pointer-events: none;
     z-index: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 0.35s ease;
     background: radial-gradient(
-      circle 440px at var(--paper-x, 50%) var(--paper-y, 40%),
-      rgb(254 197 4 / 0.18),
-      transparent 70%
+      circle closest-side,
+      rgb(254 197 4 / 0.2),
+      transparent 82%
     );
+  }
+
+  .paper-spotlight.is-active {
+    opacity: 1;
   }
 
   .paper-watermark {
@@ -2481,6 +2481,7 @@
   .section-header-paper {
     border-block-end-color: rgb(13 13 13 / 0.14);
     color: #3f3f46;
+    margin-block-end: clamp(1.5rem, 2.8vw, 2.25rem);
   }
 
   .about-exhibition-grid {
@@ -2607,11 +2608,10 @@
     z-index: 4;
     padding: 0.28rem 0.68rem;
     border-radius: var(--radius-pill);
-    background: rgb(11 11 12 / 0.82);
+    background: rgb(11 11 12 / 0.9);
     color: var(--color-ivory);
     border: 1px solid rgb(255 255 255 / 0.18);
     font-size: 0.64rem;
-    backdrop-filter: blur(8px);
   }
 
   .deck-pill-gold {
@@ -4000,8 +4000,7 @@
     padding: 1.5rem;
     border-radius: var(--radius-md);
     border: 1px solid rgb(13 13 13 / 0.16);
-    background: rgb(255 255 255 / 0.78);
-    backdrop-filter: blur(8px);
+    background: rgb(255 255 255 / 0.92);
     display: flex;
     flex-direction: column;
     gap: 0.95rem;
@@ -5362,8 +5361,7 @@
   .stack-inspector-dock {
     padding: 0.95rem 1.25rem;
     border-radius: 1rem;
-    background: rgb(255 255 255 / 0.88);
-    backdrop-filter: blur(10px);
+    background: rgb(255 255 255 / 0.94);
     color: var(--color-ink);
     border: 1.5px solid color-mix(in oklab, var(--active-skill-color, #fec504) 44%, rgb(13 13 13 / 0.12));
     max-width: 35rem;
@@ -5435,8 +5433,7 @@
     position: relative;
     border-radius: 1.1rem;
     padding: clamp(1.35rem, 2.4vw, 1.8rem);
-    background: rgb(255 255 255 / 0.82);
-    backdrop-filter: blur(8px);
+    background: rgb(255 255 255 / 0.92);
     border: 1px solid rgb(13 13 13 / 0.09);
     display: flex;
     flex-direction: column;
@@ -5547,7 +5544,6 @@
 
   .about-scrub-word {
     display: inline-block;
-    will-change: transform, opacity;
   }
 
   :is(.btn-primary, .btn-ghost, .submit-btn, .stage-open-btn, .scope-chip, .filter-btn, .deck-step-pill, .about-lens-tab, .social-pill, .skill-chip):active {
@@ -7514,7 +7510,11 @@
       scroll-behavior: auto;
     }
 
-    .marquee-track,
+    .marquee-track-solid,
+    .marquee-track-outline {
+      animation-duration: 44s;
+    }
+
     .footer-stamp-ring,
     .spatial-orbit-ring,
     .xray-scan-laser,
@@ -7527,5 +7527,24 @@
     html.is-blueprint main :is(p, .mono-tag, .btn-primary, .btn-ghost, .hero-role-flipper, .stage-open-btn, .copy-email-btn, .social-pill, .skill-chip, .approach-tab, .bp-step-btn) {
       animation: none;
     }
+  }
+}
+
+/* Unlayered marquee keyframes guarantee compositor lookup across all browsers */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-scroll-rev {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
   }
 }
