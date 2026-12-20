@@ -437,15 +437,13 @@
     <div class="scroll-progress-bar" data-scroll-progress></div>
   </div>
 
-  <!-- Frosted Studio Lens + Kinetic Trail + Precision Core Pointer Cursor (fine pointer only) -->
-  <div class="custom-cursor-trail" data-cursor-trail data-tone="gold" aria-hidden="true">
-    <span></span><span></span><span></span><span></span>
-  </div>
-  <div class="custom-cursor-core" data-cursor-core data-tone="gold" aria-hidden="true"></div>
+  <!-- #C3 Editorial Difference Invert Lens + #C6 Swiss Diamond Needle & Action Flag (fine pointer only) -->
+  <div class="cursor-invert-orb" data-cursor-orb aria-hidden="true"></div>
   <div class="custom-cursor" data-cursor data-tone="gold" aria-hidden="true">
-    <span class="custom-cursor-ring"></span>
-    <span class="custom-cursor-reticle" aria-hidden="true"></span>
-    <span class="custom-cursor-label" data-cursor-label></span>
+    <svg class="cursor-diamond-svg" viewBox="0 0 24 24" aria-hidden="true">
+      <polygon points="3,3 21,11 12,14 9,22" class="cursor-diamond-poly"/>
+    </svg>
+    <span class="custom-cursor-flag" data-cursor-label></span>
   </div>
 
   <!-- Live X-Ray Scanner Laser Beam + Assistive Status -->
@@ -570,17 +568,37 @@
           <div class="portrait-stage" data-hero-stage style="--light-x: 50%; --light-y: 38%; --shadow-x: 0px; --shadow-y: 16px;">
             <div class="hero-shader-halo" aria-hidden="true"></div>
             <div class="hero-portrait-ground" aria-hidden="true"></div>
-            <div class="hero-image-wrap" data-hero-parallax data-cursor-text="PARTHIV">
-              <img
-                src="/images/parthiv-hero.png"
-                alt="Parthiv Patel wearing black Ray-Ban sunglasses and a matte black puffer jacket centered against a luminous signal gold backdrop"
-                width="1140"
-                height="1024"
-                fetchpriority="high"
-                loading="eager"
-                decoding="async"
-                class="hero-portrait-img"
-              >
+            <div class="hero-image-wrap" data-hero-parallax>
+              <div class="hero-portrait-frame" data-hero-portrait-frame data-cursor-lens="xray">
+                <img
+                  src="/images/parthiv-hero.png"
+                  alt="Parthiv Patel wearing black Ray-Ban sunglasses and a matte black puffer jacket centered against a luminous signal gold backdrop"
+                  width="1140"
+                  height="1024"
+                  fetchpriority="high"
+                  loading="eager"
+                  decoding="async"
+                  class="hero-portrait-img"
+                >
+
+                <!-- #H2 Hero Hover X-Ray Negative Scan Lens Portal -->
+                <div class="hero-xray-clip" data-hero-xray-clip aria-hidden="true">
+                  <div class="hero-xray-navy"></div>
+                  <img
+                    src="/images/parthiv-hero.png"
+                    alt=""
+                    width="1140"
+                    height="1024"
+                    decoding="async"
+                    class="hero-xray-img"
+                    aria-hidden="true"
+                  >
+                  <div class="hero-xray-grid" aria-hidden="true"></div>
+                </div>
+                <div class="hero-xray-ring" data-hero-xray-ring aria-hidden="true">
+                  <span class="hero-xray-laser-bar"></span>
+                </div>
+              </div>
             </div>
             <div class="hero-axis-badge mono-tag" data-hero-hud aria-hidden="true">
               <span class="axis-dot"></span>

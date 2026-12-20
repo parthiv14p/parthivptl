@@ -7,6 +7,7 @@ let supportsDisplayTransition;
 
 export function initInteractions() {
   initCustomCursor();
+  initHeroXrayLens();
   initCardSheenAndMicro();
   initMagneticElements();
   initRoleFlipper();
@@ -28,117 +29,98 @@ export function initInteractions() {
 
 function initCustomCursor() {
   const cursor = document.querySelector('[data-cursor]');
-  const core = document.querySelector('[data-cursor-core]');
+  const orb = document.querySelector('[data-cursor-orb]');
   const label = document.querySelector('[data-cursor-label]');
-  const trailWrap = document.querySelector('[data-cursor-trail]');
-  const trailNodes = trailWrap ? Array.from(trailWrap.querySelectorAll('span')) : [];
-  if (!cursor || !label) return;
+  if (!cursor || !orb || !label) return;
   if (!window.matchMedia('(pointer: fine)').matches) return;
 
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  gsap.set(cursor, { xPercent: -50, yPercent: -50, x: -100, y: -100 });
-  if (core) gsap.set(core, { xPercent: -50, yPercent: -50, x: -100, y: -100 });
+  gsap.set(orb, { xPercent: -50, yPercent: -50, x: -120, y: -120 });
+  gsap.set(cursor, { x: -120, y: -120 });
 
-  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.22, ease: 'power3.out' });
-  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.22, ease: 'power3.out' });
-  const coreX = core ? gsap.quickTo(core, 'x', { duration: 0.06, ease: 'power2.out' }) : null;
-  const coreY = core ? gsap.quickTo(core, 'y', { duration: 0.06, ease: 'power2.out' }) : null;
+  const xOrb = gsap.quickTo(orb, 'x', { duration: 0.15, ease: 'power3.out' });
+  const yOrb = gsap.quickTo(orb, 'y', { duration: 0.15, ease: 'power3.out' });
+  const rotOrb = gsap.quickTo(orb, 'rotation', { duration: 0.12, ease: 'power2.out' });
+  const sxOrb = gsap.quickTo(orb, 'scaleX', { duration: 0.14, ease: 'power2.out' });
+  const syOrb = gsap.quickTo(orb, 'scaleY', { duration: 0.14, ease: 'power2.out' });
+  const xCursor = gsap.quickTo(cursor, 'x', { duration: 0.045, ease: 'power2.out' });
+  const yCursor = gsap.quickTo(cursor, 'y', { duration: 0.045, ease: 'power2.out' });
 
-  const trailState = trailNodes.map(() => ({ x: -100, y: -100 }));
-  let targetX = -100;
-  let targetY = -100;
-  let trailRaf = null;
-  let prevX = -100;
-  let prevY = -100;
-  let resetScaleTimer = null;
-
-  function stepTrail() {
-    trailRaf = null;
-    if (!trailNodes.length || prefersReduced()) return;
-
-    let leadX = targetX;
-    let leadY = targetY;
-    let maxDelta = 0;
-
-    for (let i = 0; i < trailNodes.length; i++) {
-      const node = trailState[i];
-      const ease = 0.28 - i * 0.036;
-      node.x += (leadX - node.x) * ease;
-      node.y += (leadY - node.y) * ease;
-      maxDelta = Math.max(maxDelta, Math.abs(leadX - node.x), Math.abs(leadY - node.y));
-
-      const scale = Math.max(0.26, 0.88 - i * 0.16);
-      trailNodes[i].style.transform = `translate3d(${node.x.toFixed(1)}px, ${node.y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(2)})`;
-      leadX = node.x;
-      leadY = node.y;
-    }
-
-    if (maxDelta > 0.25) {
-      trailRaf = requestAnimationFrame(stepTrail);
-    }
-  }
+  let prevX = null;
+  let prevY = null;
+  let hasMovedOnce = false;
+  let stretchResetTimer = null;
 
   function updateCursorTone(target) {
     const themeHost = target?.closest?.('[data-section-theme], footer');
     const tone = themeHost?.getAttribute('data-section-theme') || 'dark';
     cursor.dataset.tone = tone;
-    if (core) core.dataset.tone = tone;
-    if (trailWrap) trailWrap.dataset.tone = tone;
+  }
+
+  function hideCursor() {
+    cursor.classList.remove('is-visible');
+    orb.classList.remove('is-visible');
   }
 
   window.addEventListener(
     'pointermove',
     (e) => {
       if (e.pointerType === 'touch' || window.innerWidth < 832) {
-        cursor.classList.remove('is-visible');
-        core?.classList.remove('is-visible');
-        trailWrap?.classList.remove('is-visible');
+        hideCursor();
+        document.documentElement.classList.remove('has-custom-cursor');
         return;
       }
 
-      if (!cursor.classList.contains('is-visible')) {
-        trailState.forEach((pt) => {
-          pt.x = e.clientX;
-          pt.y = e.clientY;
-        });
+      if (e.target?.closest?.('input, textarea, select')) {
+        hideCursor();
+        return;
+      }
+
+      document.documentElement.classList.add('has-custom-cursor');
+
+      if (!hasMovedOnce) {
+        hasMovedOnce = true;
+        gsap.set(orb, { xPercent: -50, yPercent: -50, x: e.clientX, y: e.clientY, rotation: 0, scaleX: 1, scaleY: 1 });
+        gsap.set(cursor, { x: e.clientX, y: e.clientY });
+        prevX = e.clientX;
+        prevY = e.clientY;
       }
 
       cursor.classList.add('is-visible');
-      core?.classList.add('is-visible');
-      if (!prefersReduced()) trailWrap?.classList.add('is-visible');
+      orb.classList.add('is-visible');
 
-      targetX = e.clientX;
-      targetY = e.clientY;
-      xTo(e.clientX);
-      yTo(e.clientY);
-      coreX?.(e.clientX);
-      coreY?.(e.clientY);
+      xCursor(e.clientX);
+      yCursor(e.clientY);
+      xOrb(e.clientX);
+      yOrb(e.clientY);
       updateCursorTone(e.target);
 
-      if (!trailRaf && trailNodes.length && !prefersReduced()) {
-        trailRaf = requestAnimationFrame(stepTrail);
-      }
-
+      // Dynamic velocity stretch on #C3 Difference Invert Orb (GSAP-composed, zero translate clobber)
       if (
         !prefersReduced() &&
-        !cursor.classList.contains('is-active')
+        !cursor.classList.contains('is-active') &&
+        !cursor.classList.contains('is-xray-hover')
       ) {
-        const dx = e.clientX - prevX;
-        const dy = e.clientY - prevY;
-        const speed = Math.min(28, Math.hypot(dx, dy));
-        if (speed > 2) {
+        const dx = e.clientX - (prevX ?? e.clientX);
+        const dy = e.clientY - (prevY ?? e.clientY);
+        const speed = Math.min(34, Math.hypot(dx, dy));
+        if (speed > 2.5) {
+          const sx = 1 + speed * 0.014;
+          const sy = Math.max(0.74, 1 - speed * 0.008);
           const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-          const sx = 1 + speed * 0.015;
-          const sy = 1 - speed * 0.008;
-          cursor.style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${sx.toFixed(2)}, ${sy.toFixed(2)})`;
-          clearTimeout(resetScaleTimer);
-          resetScaleTimer = setTimeout(() => {
-            cursor.style.transform = '';
-          }, 90);
+          rotOrb(angle);
+          sxOrb(sx);
+          syOrb(sy);
+          clearTimeout(stretchResetTimer);
+          stretchResetTimer = setTimeout(() => {
+            sxOrb(1);
+            syOrb(1);
+          }, 95);
         }
       } else {
-        cursor.style.transform = '';
+        sxOrb(1);
+        syOrb(1);
       }
 
       prevX = e.clientX;
@@ -151,11 +133,11 @@ function initCustomCursor() {
     if (e.pointerType === 'touch' || window.innerWidth < 832 || prefersReduced()) return;
     updateCursorTone(e.target);
     cursor.classList.add('is-pressed');
-    core?.classList.add('is-pressed');
+    orb.classList.add('is-pressed');
     setTimeout(() => {
       cursor.classList.remove('is-pressed');
-      core?.classList.remove('is-pressed');
-    }, 180);
+      orb.classList.remove('is-pressed');
+    }, 170);
 
     const ripple = document.createElement('span');
     ripple.className = 'cursor-click-ripple';
@@ -163,40 +145,197 @@ function initCustomCursor() {
     ripple.style.left = `${e.clientX}px`;
     ripple.style.top = `${e.clientY}px`;
     document.body.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 540);
+    setTimeout(() => ripple.remove(), 520);
   });
 
-  document.addEventListener('pointerleave', () => {
-    cursor.classList.remove('is-visible');
-    core?.classList.remove('is-visible');
-    trailWrap?.classList.remove('is-visible');
+  document.addEventListener('pointerleave', hideCursor);
+
+  document.querySelectorAll('[data-cursor-lens="xray"]').forEach((el) => {
+    el.addEventListener('pointerenter', () => {
+      cursor.classList.remove('is-active', 'is-link', 'is-text');
+      orb.classList.remove('is-text', 'is-active');
+      cursor.classList.add('is-xray-hover');
+      orb.classList.add('is-hidden-for-xray');
+      label.textContent = 'LIVE X-RAY';
+    });
+    el.addEventListener('pointerleave', () => {
+      cursor.classList.remove('is-xray-hover');
+      orb.classList.remove('is-hidden-for-xray');
+      label.textContent = '';
+    });
   });
 
   document.querySelectorAll('[data-cursor-text]').forEach((el) => {
     el.addEventListener('pointerenter', () => {
       label.textContent = el.getAttribute('data-cursor-text') || '';
       cursor.classList.add('is-active');
-      cursor.style.transform = '';
+      orb.classList.add('is-active');
     });
     el.addEventListener('pointerleave', () => {
       cursor.classList.remove('is-active');
+      orb.classList.remove('is-active');
       label.textContent = '';
     });
   });
 
   document.querySelectorAll('a, button').forEach((el) => {
     if (el.hasAttribute('data-cursor-text')) return;
-    el.addEventListener('pointerenter', () => cursor.classList.add('is-link'));
-    el.addEventListener('pointerleave', () => cursor.classList.remove('is-link'));
+    el.addEventListener('pointerenter', () => {
+      cursor.classList.add('is-link');
+      orb.classList.add('is-link');
+      if (!el.closest('nav') && el.tagName === 'A') {
+        const isExternal = el.getAttribute('target') === '_blank';
+        label.textContent = isExternal ? 'OPEN ↗' : 'GO →';
+      }
+    });
+    el.addEventListener('pointerleave', () => {
+      cursor.classList.remove('is-link');
+      orb.classList.remove('is-link');
+      if (!cursor.classList.contains('is-active') && !cursor.classList.contains('is-xray-hover')) {
+        label.textContent = '';
+      }
+    });
   });
 
-  document.querySelectorAll('h1, h2, .story-quote, .about-editorial-heading').forEach((el) => {
+  document.querySelectorAll('h1, h2, .manifesto-text, .about-editorial-heading, .footer-center-type, .marquee-band').forEach((el) => {
     el.addEventListener('pointerenter', () => {
-      if (!cursor.classList.contains('is-active')) {
+      if (!cursor.classList.contains('is-active') && !cursor.classList.contains('is-xray-hover')) {
+        orb.classList.add('is-text');
         cursor.classList.add('is-text');
       }
     });
-    el.addEventListener('pointerleave', () => cursor.classList.remove('is-text'));
+    el.addEventListener('pointerleave', () => {
+      orb.classList.remove('is-text');
+      cursor.classList.remove('is-text');
+    });
+  });
+}
+
+function initHeroXrayLens() {
+  const frame = document.querySelector('[data-hero-portrait-frame]');
+  const clip = document.querySelector('[data-hero-xray-clip]');
+  const ring = document.querySelector('[data-hero-xray-ring]');
+  if (!frame || !clip || !ring) return;
+
+  const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let curX = 0.5;
+  let curY = 0.36;
+  let smoothX = 0.5;
+  let smoothY = 0.36;
+  let targetR = 0;
+  let curR = 0;
+  let targetOp = 0;
+  let curOp = 0;
+  let rafId = null;
+  let pulseTimer = null;
+
+  function applyVars(rect) {
+    const px = smoothX * rect.width;
+    const py = smoothY * rect.height;
+    clip.style.setProperty('--xray-x', `${px.toFixed(1)}px`);
+    clip.style.setProperty('--xray-y', `${py.toFixed(1)}px`);
+    clip.style.setProperty('--xray-r', `${curR.toFixed(1)}px`);
+
+    ring.style.setProperty('--xray-x', `${px.toFixed(1)}px`);
+    ring.style.setProperty('--xray-y', `${py.toFixed(1)}px`);
+    ring.style.setProperty('--xray-r', `${curR.toFixed(1)}px`);
+    ring.style.setProperty('--xray-op', curOp.toFixed(3));
+  }
+
+  function step() {
+    rafId = null;
+    const rect = frame.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const ease = prefersReduced() ? 0.38 : 0.2;
+    smoothX += (curX - smoothX) * ease;
+    smoothY += (curY - smoothY) * ease;
+    curR += (targetR - curR) * (prefersReduced() ? 0.35 : 0.18);
+    curOp += (targetOp - curOp) * (prefersReduced() ? 0.35 : 0.2);
+
+    applyVars(rect);
+
+    const moving =
+      Math.abs(curX - smoothX) > 0.002 ||
+      Math.abs(curY - smoothY) > 0.002 ||
+      Math.abs(targetR - curR) > 0.4 ||
+      Math.abs(targetOp - curOp) > 0.015;
+
+    if (moving || curOp > 0.01) {
+      rafId = requestAnimationFrame(step);
+    }
+  }
+
+  function startLoop() {
+    if (!rafId) rafId = requestAnimationFrame(step);
+  }
+
+  function updateCoords(e) {
+    const rect = frame.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    curX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    curY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+  }
+
+  frame.addEventListener(
+    'pointerenter',
+    (e) => {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(pulseTimer);
+      updateCoords(e);
+      smoothX = curX;
+      smoothY = curY;
+      targetR = Math.min(92, Math.max(66, frame.clientWidth * 0.155));
+      targetOp = 1;
+      startLoop();
+    },
+    { passive: true }
+  );
+
+  frame.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(pulseTimer);
+      updateCoords(e);
+      targetR = Math.min(92, Math.max(66, frame.clientWidth * 0.155));
+      targetOp = 1;
+      startLoop();
+    },
+    { passive: true }
+  );
+
+  frame.addEventListener('pointerleave', () => {
+    clearTimeout(pulseTimer);
+    targetR = 0;
+    targetOp = 0;
+    startLoop();
+  });
+
+  // Clicking on desktop or tapping on mobile runs an X-Ray circular scan burst safely inscribed inside the portrait frame
+  frame.addEventListener('click', (e) => {
+    clearTimeout(pulseTimer);
+    const rect = frame.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const burstR = Math.min(148, Math.min(rect.width, rect.height) * 0.44);
+    const minXRatio = (burstR + 4) / rect.width;
+    const minYRatio = (burstR + 4) / rect.height;
+    const rawX = (e.clientX - rect.left) / rect.width;
+    const rawY = (e.clientY - rect.top) / rect.height;
+    curX = Math.max(minXRatio, Math.min(1 - minXRatio, rawX));
+    curY = Math.max(minYRatio, Math.min(1 - minYRatio, rawY));
+    smoothX = curX;
+    smoothY = curY;
+    sfx.playXRay(true);
+    targetR = burstR;
+    targetOp = 1;
+    startLoop();
+    pulseTimer = setTimeout(() => {
+      targetR = e.pointerType === 'mouse' && frame.matches(':hover') ? Math.min(92, Math.max(66, frame.clientWidth * 0.155)) : 0;
+      targetOp = e.pointerType === 'mouse' && frame.matches(':hover') ? 1 : 0;
+      startLoop();
+    }, 950);
   });
 }
 

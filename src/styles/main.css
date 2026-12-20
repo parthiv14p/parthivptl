@@ -726,10 +726,9 @@
     }
   }
 
-  /* Custom Pointer Cursor + Adaptive Polarity + Kinetic Trail + Color Lens */
+  /* #C3 Editorial Difference Invert Lens + #C6 Swiss Diamond Needle & Action Flag */
   .custom-cursor,
-  .custom-cursor-core,
-  .custom-cursor-trail {
+  .cursor-invert-orb {
     display: none;
   }
 
@@ -744,213 +743,182 @@
     }
   }
 
-  @keyframes cursor-reticle-spin {
-    to {
-      transform: rotate(360deg);
+  @media (pointer: fine) and (min-width: 52rem) {
+    html.has-custom-cursor,
+    html.has-custom-cursor body,
+    html.has-custom-cursor a,
+    html.has-custom-cursor button,
+    html.has-custom-cursor [role="button"],
+    html.has-custom-cursor [data-hero-portrait-frame] {
+      cursor: none !important;
     }
-  }
 
-  @media (pointer: fine) {
-    .custom-cursor-trail {
+    html.has-custom-cursor :is(input, textarea, select) {
+      cursor: text !important;
+    }
+
+    /* #C3 Floating Optical Difference Invert Lens */
+    .cursor-invert-orb {
       position: fixed;
-      inset: 0;
+      inset-block-start: 0;
+      inset-inline-start: 0;
       z-index: calc(var(--z-cursor) - 1);
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 50%;
+      background: #ffffff;
+      mix-blend-mode: difference;
       pointer-events: none;
       display: block;
       opacity: 0;
-      transition: opacity 0.24s ease;
+      transition:
+        opacity 0.22s ease,
+        width 0.34s var(--ease-expo-out),
+        height 0.34s var(--ease-expo-out);
     }
 
-    .custom-cursor-trail.is-visible {
-      opacity: 1;
+    .cursor-invert-orb.is-visible {
+      opacity: 0.95;
     }
 
-    .custom-cursor-trail > span {
-      position: fixed;
-      inset-block-start: 0;
-      inset-inline-start: 0;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgb(254 197 4 / 0.36);
-      box-shadow: 0 0 10px rgb(254 197 4 / 0.28);
-      will-change: transform;
+    .cursor-invert-orb.is-text {
+      width: 5.5rem;
+      height: 5.5rem;
     }
 
-    .custom-cursor-trail[data-tone="gold"] > span {
-      background: rgb(13 13 13 / 0.22);
-      box-shadow: none;
+    .cursor-invert-orb.is-link {
+      width: 1.55rem;
+      height: 1.55rem;
+      opacity: 0.55;
     }
 
-    .custom-cursor-trail[data-tone="paper"] > span {
-      background: rgb(217 163 0 / 0.36);
-      box-shadow: 0 0 8px rgb(254 197 4 / 0.26);
-    }
-
-    .custom-cursor-trail > span:nth-child(2) { opacity: 0.65; }
-    .custom-cursor-trail > span:nth-child(3) { opacity: 0.42; }
-    .custom-cursor-trail > span:nth-child(4) { opacity: 0.22; }
-
-    .custom-cursor-core {
-      position: fixed;
-      inset-block-start: 0;
-      inset-inline-start: 0;
-      z-index: calc(var(--z-cursor) + 2);
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--color-gold-studio);
-      box-shadow: 0 0 10px rgb(254 197 4 / 0.8);
-      pointer-events: none;
-      display: block;
+    .cursor-invert-orb.is-active,
+    .cursor-invert-orb.is-hidden-for-xray {
+      width: 1.1rem;
+      height: 1.1rem;
       opacity: 0;
-      transition: opacity 0.2s ease, transform 0.16s ease, background-color 0.2s ease;
     }
 
-    .custom-cursor-core[data-tone="gold"],
-    .custom-cursor-core[data-tone="paper"] {
-      background: var(--color-ink);
-      box-shadow: 0 0 0 2px rgb(254 197 4 / 0.6);
+    .cursor-invert-orb.is-pressed {
+      width: 1.5rem;
+      height: 1.5rem;
     }
 
-    .custom-cursor-core.is-visible {
-      opacity: 1;
-    }
-
-    .custom-cursor-core.is-pressed {
-      transform: scale(1.75);
-    }
-
+    /* Click Shockwave Ring */
     .cursor-click-ripple {
       position: fixed;
       z-index: var(--z-cursor);
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      border: 1.5px solid var(--color-gold-studio);
+      border: 1.8px solid var(--color-gold-studio);
       pointer-events: none;
       animation: cursor-click-burst 0.52s var(--ease-expo-out) forwards;
     }
 
-    .cursor-click-ripple[data-tone="gold"] {
+    .cursor-click-ripple[data-tone="gold"],
+    .cursor-click-ripple[data-tone="paper"] {
       border-color: var(--color-ink);
     }
 
+    /* #C6 Sharp Vector Obsidian Diamond Pointer + Floating Action Flag */
     .custom-cursor {
       position: fixed;
       inset-block-start: 0;
       inset-inline-start: 0;
-      z-index: var(--z-cursor);
+      z-index: calc(var(--z-cursor) + 2);
       pointer-events: none;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: flex-start;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
 
     .custom-cursor.is-visible {
       opacity: 1;
     }
 
-    .custom-cursor-ring {
-      width: 2rem;
-      height: 2rem;
-      border-radius: var(--radius-pill);
-      border: 1.5px solid rgb(254 197 4 / 0.72);
-      background: radial-gradient(circle at 32% 32%, rgb(254 197 4 / 0.16), rgb(12 12 14 / 0.24) 70%);
-      box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
-      transition:
-        width 0.26s var(--ease-expo-out),
-        height 0.26s var(--ease-expo-out),
-        background 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s var(--ease-expo-out);
+    .cursor-diamond-svg {
+      width: 24px;
+      height: 24px;
+      transform: translate(-3px, -3px);
+      overflow: visible;
+      filter: drop-shadow(2px 2px 0 #fec504);
+      transition: transform 0.18s var(--ease-expo-out), filter 0.18s ease;
     }
 
-    .custom-cursor[data-tone="gold"] .custom-cursor-ring {
-      border-color: rgb(13 13 13 / 0.62);
-      background: radial-gradient(circle at 32% 32%, rgb(255 255 255 / 0.25), rgb(13 13 13 / 0.08) 70%);
+    .cursor-diamond-poly {
+      fill: #0d0d0d;
+      stroke: #fec504;
+      stroke-width: 1.45;
+      stroke-linejoin: round;
+      transition: fill 0.18s ease, stroke 0.18s ease;
     }
 
-    .custom-cursor[data-tone="paper"] .custom-cursor-ring {
-      border-color: rgb(13 13 13 / 0.54);
-      background: radial-gradient(circle at 32% 32%, rgb(254 197 4 / 0.22), rgb(13 13 13 / 0.08) 70%);
+    .custom-cursor[data-tone="gold"] .cursor-diamond-svg {
+      filter: drop-shadow(2px 2px 0 #faf7ef);
     }
 
-    .custom-cursor-reticle {
-      position: absolute;
-      inset: -4px;
-      border-radius: 50%;
-      border: 1px dashed rgb(13 13 13 / 0.65);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease;
+    .custom-cursor[data-tone="gold"] .cursor-diamond-poly {
+      fill: #0d0d0d;
+      stroke: #faf7ef;
     }
 
-    .custom-cursor.is-pressed .custom-cursor-ring {
-      transform: scale(0.76);
-      border-color: var(--color-gold-studio);
+    .custom-cursor.is-xray-hover .cursor-diamond-svg {
+      filter: drop-shadow(0 0 8px rgb(56 189 248 / 0.8));
     }
 
-    .custom-cursor[data-tone="gold"].is-pressed .custom-cursor-ring {
-      border-color: var(--color-ink);
+    .custom-cursor.is-xray-hover .cursor-diamond-poly {
+      fill: #071426;
+      stroke: #38bdf8;
     }
 
-    .custom-cursor-label {
-      position: absolute;
+    .custom-cursor.is-pressed .cursor-diamond-svg {
+      transform: translate(-3px, -3px) scale(0.84);
+    }
+
+    .custom-cursor.is-link .cursor-diamond-svg,
+    .custom-cursor.is-active .cursor-diamond-svg {
+      transform: translate(-3px, -3px) scale(1.08);
+    }
+
+    .custom-cursor-flag {
+      display: inline-block;
+      margin-inline-start: -2px;
+      margin-block-start: 16px;
+      padding: 0.24rem 0.56rem;
+      border-radius: 6px;
+      background: #0d0d0d;
+      color: var(--color-gold-studio);
+      border: 1.5px solid var(--color-gold-studio);
+      box-shadow: 3px 3px 0 var(--color-gold-studio);
       font-family: var(--font-mono);
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
-      color: var(--color-paper);
-      text-shadow: 0 1px 6px rgb(0 0 0 / 0.65);
-      opacity: 0;
-      transform: scale(0.8);
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      letter-spacing: 0.08em;
       white-space: nowrap;
+      opacity: 0;
+      transform: translateY(4px) scale(0.88);
+      transition: opacity 0.18s ease, transform 0.22s var(--ease-expo-out);
     }
 
-    .custom-cursor.is-text .custom-cursor-ring {
-      width: 3.1rem;
-      height: 3.1rem;
-      border-color: var(--color-gold-studio);
-      background: rgb(254 197 4 / 0.12);
+    .custom-cursor[data-tone="gold"] .custom-cursor-flag {
+      box-shadow: 3px 3px 0 #faf7ef;
     }
 
-    .custom-cursor[data-tone="gold"].is-text .custom-cursor-ring {
-      border-color: rgb(13 13 13 / 0.68);
-      background: rgb(255 255 255 / 0.2);
-    }
-
-    .custom-cursor.is-active .custom-cursor-ring {
-      width: 4.85rem;
-      height: 4.85rem;
-      background: linear-gradient(135deg, rgb(14 14 16 / 0.72), rgb(6 6 8 / 0.45));
-      backdrop-filter: blur(8px) saturate(150%);
-      -webkit-backdrop-filter: blur(8px) saturate(150%);
-      border: 1px solid rgb(254 197 4 / 0.62);
-      box-shadow:
-        inset 0 1.5px 2px rgb(255 255 255 / 0.42),
-        inset 0 -6px 14px rgb(0 0 0 / 0.32),
-        0 12px 28px rgb(0 0 0 / 0.26);
-    }
-
-    .custom-cursor.is-active .custom-cursor-label {
+    .custom-cursor.is-active .custom-cursor-flag,
+    .custom-cursor.is-link .custom-cursor-flag:not(:empty) {
       opacity: 1;
-      transform: scale(1);
+      transform: translateY(0) scale(1);
     }
 
-    .custom-cursor.is-link .custom-cursor-ring {
-      width: 2.75rem;
-      height: 2.75rem;
-      background: radial-gradient(circle at 32% 32%, rgb(254 197 4 / 0.34), rgb(12 12 14 / 0.52) 68%);
-      border-color: var(--color-gold-studio);
-    }
-
-    .custom-cursor[data-tone="gold"].is-link .custom-cursor-ring {
-      background: rgb(13 13 13 / 0.14);
-      border-color: var(--color-ink);
+    .custom-cursor.is-xray-hover .custom-cursor-flag {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      background: #071426;
+      color: #38bdf8;
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgb(56 189 248 / 0.45);
     }
   }
 
@@ -1689,20 +1657,108 @@
     align-items: flex-end;
   }
 
+  .hero-portrait-frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 1140 / 1024;
+    width: min(112%, calc(min(83svh, 52rem) * 1140 / 1024));
+    max-height: min(83svh, 52rem);
+  }
+
   .hero-portrait-img {
-    width: auto;
-    max-width: 112%;
-    height: min(83svh, 52rem);
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     object-position: center bottom;
     filter: drop-shadow(var(--shadow-x, 0px) var(--shadow-y, 16px) 26px rgb(13 13 13 / 0.32));
     transition: filter 0.18s ease-out;
   }
 
+  /* #H2 X-Ray Negative Scan Lens Overlay */
+  .hero-xray-clip {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    clip-path: circle(var(--xray-r, 0px) at var(--xray-x, 50%) var(--xray-y, 40%));
+  }
+
+  .hero-xray-navy {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle 180px at var(--xray-x, 50%) var(--xray-y, 40%),
+      #0a2240 0%,
+      #071426 78%
+    );
+  }
+
+  .hero-xray-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    filter:
+      grayscale(1)
+      invert(0.96)
+      contrast(1.48)
+      sepia(1)
+      hue-rotate(155deg)
+      saturate(2)
+      drop-shadow(0 0 12px rgb(56 189 248 / 0.55));
+  }
+
+  .hero-xray-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(56 189 248 / 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(56 189 248 / 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+    pointer-events: none;
+  }
+
+  .hero-xray-ring {
+    position: absolute;
+    left: var(--xray-x, 50%);
+    top: var(--xray-y, 40%);
+    width: calc(var(--xray-r, 0px) * 2);
+    height: calc(var(--xray-r, 0px) * 2);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid #38bdf8;
+    box-shadow:
+      0 0 28px rgb(56 189 248 / 0.65),
+      inset 0 0 20px rgb(56 189 248 / 0.28);
+    opacity: var(--xray-op, 0);
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 4;
+  }
+
+  .hero-xray-laser-bar {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #e0f2fe, #38bdf8, transparent);
+    box-shadow: 0 0 14px #38bdf8;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-xray-sweep 1.8s ease-in-out infinite;
+    }
+  }
+
+  @keyframes hero-xray-sweep {
+    0%, 100% { transform: translateY(-28px); opacity: 0.72; }
+    50% { transform: translateY(28px); opacity: 1; }
+  }
+
   @media (max-width: 51.99rem) {
-    .hero-portrait-img {
-      height: auto;
-      max-width: 92%;
+    .hero-portrait-frame {
+      width: min(92%, clamp(16rem, 41svh, 23.3rem));
       max-height: clamp(14.5rem, 37svh, 21rem);
     }
   }
@@ -7403,6 +7459,10 @@
   /* Radiological Negative X-Ray Filter on Portraits & Spatial Canvas */
   html.is-blueprint main :is(.hero-portrait-img, .deck-card-img) {
     filter: grayscale(1) invert(0.95) contrast(1.48) brightness(1.06);
+  }
+
+  html.is-blueprint main :is(.hero-xray-clip, .hero-xray-ring) {
+    display: none;
   }
 
   html.is-blueprint main .cap-spatial-canvas {
