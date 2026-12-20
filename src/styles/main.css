@@ -941,37 +941,6 @@
       transform: scale(1);
     }
 
-    /* Unobstructed Hero Portrait Colorizing Viewfinder Lens */
-    .custom-cursor.is-color-lens .custom-cursor-ring {
-      width: 8.25rem;
-      height: 8.25rem;
-      background: transparent;
-      border: 2px solid rgb(13 13 13 / 0.78);
-      box-shadow:
-        0 0 0 1.5px rgb(255 255 255 / 0.55),
-        inset 0 0 18px rgb(254 197 4 / 0.24);
-    }
-
-    .custom-cursor.is-color-lens .custom-cursor-reticle {
-      opacity: 1;
-      border-color: rgb(13 13 13 / 0.42);
-      @media (prefers-reduced-motion: no-preference) {
-        animation: cursor-reticle-spin 9s linear infinite;
-      }
-    }
-
-    .custom-cursor.is-color-lens .custom-cursor-label {
-      opacity: 1;
-      transform: translateY(4.9rem) scale(1);
-      padding: 0.22rem 0.6rem;
-      border-radius: var(--radius-pill);
-      background: var(--color-ink);
-      color: var(--color-gold-studio);
-      font-size: 0.58rem;
-      text-shadow: none;
-      box-shadow: 0 6px 16px rgb(0 0 0 / 0.26);
-    }
-
     .custom-cursor.is-link .custom-cursor-ring {
       width: 2.75rem;
       height: 2.75rem;
@@ -1720,37 +1689,20 @@
     align-items: flex-end;
   }
 
-  .hero-portrait-frame {
-    position: relative;
-    display: block;
-    aspect-ratio: 1140 / 1024;
-    width: min(112%, calc(min(83svh, 52rem) * 1140 / 1024));
-    max-height: min(83svh, 52rem);
-    cursor: crosshair;
-  }
-
   .hero-portrait-img {
-    display: block;
-    width: 100%;
-    height: 100%;
+    width: auto;
+    max-width: 112%;
+    height: min(83svh, 52rem);
     object-fit: contain;
     object-position: center bottom;
     filter: drop-shadow(var(--shadow-x, 0px) var(--shadow-y, 16px) 26px rgb(13 13 13 / 0.32));
     transition: filter 0.18s ease-out;
   }
 
-  .hero-color-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 2;
-  }
-
   @media (max-width: 51.99rem) {
-    .hero-portrait-frame {
-      width: min(92%, clamp(16rem, 41svh, 23.3rem));
+    .hero-portrait-img {
+      height: auto;
+      max-width: 92%;
       max-height: clamp(14.5rem, 37svh, 21rem);
     }
   }
@@ -2508,6 +2460,7 @@
     aspect-ratio: 3 / 4;
     padding-inline-end: 1.4rem;
     padding-block-end: 0.75rem;
+    perspective: 1400px;
     touch-action: pan-y;
     cursor: pointer;
     user-select: none;
@@ -2532,7 +2485,8 @@
     background: #141418;
     border: 1px solid rgb(13 13 13 / 0.16);
     box-shadow: 0 24px 56px rgb(13 13 13 / 0.16);
-    transform-origin: center 75%;
+    transform-origin: center center;
+    backface-visibility: hidden;
     pointer-events: none;
   }
 
@@ -2757,6 +2711,17 @@
     font-weight: 700;
     color: var(--color-ink);
     border-bottom: 1.5px solid var(--color-gold-studio);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .about-scrub-word.is-key {
+    transition: transform 0.22s var(--ease-expo-out), color 0.22s ease;
+    display: inline-block;
+  }
+
+  .about-scrub-word.is-key:hover {
+    color: var(--color-gold-deep);
+    transform: translateY(-2px);
   }
 
   .about-sub-line {
@@ -7438,10 +7403,6 @@
   /* Radiological Negative X-Ray Filter on Portraits & Spatial Canvas */
   html.is-blueprint main :is(.hero-portrait-img, .deck-card-img) {
     filter: grayscale(1) invert(0.95) contrast(1.48) brightness(1.06);
-  }
-
-  html.is-blueprint main .hero-color-canvas {
-    opacity: 0;
   }
 
   html.is-blueprint main .cap-spatial-canvas {

@@ -122,8 +122,7 @@ function initCustomCursor() {
 
       if (
         !prefersReduced() &&
-        !cursor.classList.contains('is-active') &&
-        !cursor.classList.contains('is-color-lens')
+        !cursor.classList.contains('is-active')
       ) {
         const dx = e.clientX - prevX;
         const dy = e.clientY - prevY;
@@ -173,19 +172,6 @@ function initCustomCursor() {
     trailWrap?.classList.remove('is-visible');
   });
 
-  document.querySelectorAll('[data-cursor-lens="color"]').forEach((el) => {
-    el.addEventListener('pointerenter', () => {
-      cursor.classList.remove('is-active', 'is-link', 'is-text');
-      cursor.classList.add('is-color-lens');
-      label.textContent = 'COLORIZE';
-      cursor.style.transform = '';
-    });
-    el.addEventListener('pointerleave', () => {
-      cursor.classList.remove('is-color-lens');
-      label.textContent = '';
-    });
-  });
-
   document.querySelectorAll('[data-cursor-text]').forEach((el) => {
     el.addEventListener('pointerenter', () => {
       label.textContent = el.getAttribute('data-cursor-text') || '';
@@ -206,7 +192,7 @@ function initCustomCursor() {
 
   document.querySelectorAll('h1, h2, .story-quote, .about-editorial-heading').forEach((el) => {
     el.addEventListener('pointerenter', () => {
-      if (!cursor.classList.contains('is-active') && !cursor.classList.contains('is-color-lens')) {
+      if (!cursor.classList.contains('is-active')) {
         cursor.classList.add('is-text');
       }
     });
@@ -564,6 +550,8 @@ function initAboutDimensionDeck() {
   const pills = Array.from(document.querySelectorAll('[data-deck-pick]'));
   const labelEl = document.querySelector('[data-edition-label]');
   const captionEl = document.querySelector('[data-deck-caption]');
+  const identityEl = document.querySelector('.about-identity-foot');
+  const glareEl = stage.querySelector('.deck-glare');
   const prevBtn = document.querySelector('[data-deck-prev]');
   const nextBtn = document.querySelector('[data-deck-next]');
 
@@ -571,6 +559,7 @@ function initAboutDimensionDeck() {
 
   const total = cards.length;
   let activeIdx = 0;
+  let prevIdx = null;
   let swipeStartX = null;
   let swipeStartY = null;
   let swipeConsumed = false;
@@ -578,45 +567,107 @@ function initAboutDimensionDeck() {
 
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function applyStackLayout(direction = 1) {
+  function applyStackLayout(direction = 1, animateFlip = false) {
     const activeCard = cards[activeIdx];
     const reduced = prefersReduced();
 
     cards.forEach((card, i) => {
       const offset = (i - activeIdx + total) % total;
       const isActive = offset === 0;
+      const isOutgoing = animateFlip && prevIdx !== null && i === prevIdx && prevIdx !== activeIdx;
       card.classList.toggle('is-active', isActive);
       card.setAttribute('aria-hidden', String(!isActive));
-      card.style.zIndex = String(total - offset);
+
+      // Keep active card strictly on top; flat stacking context ensures zero Z-fighting
+      card.style.zIndex = String(isActive ? total + 4 : isOutgoing ? total + 2 : total - offset);
+
+      const tx = offset * 9;
+      const ty = offset * 4.5;
+      const rot = offset % 2 === 1 ? offset * 1.5 : -offset * 0.95;
+      const sc = Math.max(0.86, 1 - offset * 0.034);
+
+      gsap.killTweensOf(card);
 
       if (isActive) {
-        if (reduced) {
-          gsap.set(card, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 });
+        if (reduced || !animateFlip) {
+          gsap.set(card, { x: 0, y: 0, scale: 1, rotate: 0, rotationY: 0, rotationZ: 0, opacity: 1, transformPerspective: 1200 });
         } else {
           gsap.fromTo(
             card,
-            { x: direction >= 0 ? 44 : -44, y: 8, scale: 0.96, rotate: direction >= 0 ? 3.5 : -3.5, opacity: 0.72 },
-            { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.52, ease: 'expo.out', overwrite: true }
+            {
+              x: direction >= 0 ? 48 : -48,
+              y: -12,
+              scale: 0.88,
+              rotationY: direction >= 0 ? 96 : -96,
+              rotationZ: direction >= 0 ? 4.5 : -4.5,
+              opacity: 1,
+              transformPerspective: 1200,
+            },
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              rotationY: 0,
+              rotationZ: 0,
+              rotate: 0,
+              opacity: 1,
+              transformPerspective: 1200,
+              duration: 0.62,
+              ease: 'expo.out',
+            }
           );
         }
+      } else if (isOutgoing && !reduced) {
+        gsap.timeline()
+          .to(card, {
+            x: direction >= 0 ? -52 : 52,
+            y: -8,
+            scale: 0.9,
+            rotationY: direction >= 0 ? -84 : 84,
+            rotationZ: direction >= 0 ? -3.5 : 3.5,
+            opacity: 1,
+            transformPerspective: 1200,
+            duration: 0.24,
+            ease: 'power2.in',
+            onComplete: () => {
+              card.style.zIndex = String(total - offset);
+            },
+          })
+          .to(card, {
+            x: tx,
+            y: ty,
+            scale: sc,
+            rotationY: 0,
+            rotationZ: 0,
+            rotate: rot,
+            opacity: 1,
+            transformPerspective: 1200,
+            duration: 0.34,
+            ease: 'power3.out',
+          });
       } else {
-        const tx = offset * 9;
-        const ty = offset * 4.5;
-        const rot = offset % 2 === 1 ? offset * 1.5 : -offset * 0.95;
-        const sc = Math.max(0.86, 1 - offset * 0.034);
-        const op = Math.max(0.32, 1 - offset * 0.16);
         gsap.to(card, {
           x: tx,
           y: ty,
           scale: sc,
+          rotationY: 0,
+          rotationZ: 0,
           rotate: rot,
-          opacity: op,
-          duration: reduced ? 0.01 : 0.42,
+          opacity: 1,
+          transformPerspective: 1200,
+          duration: reduced ? 0.01 : 0.38,
           ease: 'power3.out',
-          overwrite: true,
         });
       }
     });
+
+    if (animateFlip && glareEl && !reduced) {
+      gsap.fromTo(
+        glareEl,
+        { opacity: 0.85, scale: 0.94 },
+        { opacity: 0, scale: 1.03, duration: 0.55, ease: 'power2.out', overwrite: true }
+      );
+    }
 
     pills.forEach((pill, i) => {
       const selected = i === activeIdx;
@@ -626,9 +677,18 @@ function initAboutDimensionDeck() {
 
     if (labelEl && activeCard) {
       labelEl.textContent = activeCard.dataset.editionCode || '01 OF 04 // EDITION';
+      if (animateFlip && !reduced) {
+        gsap.fromTo(labelEl, { y: 8, opacity: 0.25 }, { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out', overwrite: true });
+      }
     }
     if (captionEl && activeCard) {
       captionEl.textContent = activeCard.dataset.editionNote || '';
+      if (animateFlip && !reduced) {
+        gsap.fromTo(captionEl, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44, ease: 'power3.out', overwrite: true });
+      }
+    }
+    if (identityEl && animateFlip && !reduced) {
+      gsap.fromTo(identityEl, { y: 6, opacity: 0.55 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power2.out', overwrite: true });
     }
   }
 
@@ -637,12 +697,13 @@ function initAboutDimensionDeck() {
     if (normalized === activeIdx) return;
     const forwardDiff = (normalized - activeIdx + total) % total;
     const direction = forwardDiff <= Math.floor(total / 2) ? 1 : -1;
+    prevIdx = activeIdx;
     activeIdx = normalized;
     if (playSound) sfx.playTick(540 + activeIdx * 45);
-    applyStackLayout(direction);
+    applyStackLayout(direction, true);
   }
 
-  applyStackLayout(1);
+  applyStackLayout(1, false);
 
   prevBtn?.addEventListener('click', () => selectCard(activeIdx - 1));
   nextBtn?.addEventListener('click', () => selectCard(activeIdx + 1));

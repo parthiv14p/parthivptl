@@ -335,24 +335,41 @@ function initStoryScrub() {
     );
   }
 
-  if (!words.length) return;
+  if (words.length) {
+    gsap.fromTo(
+      words,
+      { opacity: 0.16, y: 14 },
+      {
+        opacity: 1,
+        y: 0,
+        stagger: 0.075,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#story',
+          start: 'top 78%',
+          end: 'center 42%',
+          scrub: 0.5,
+        },
+      }
+    );
+  }
 
-  gsap.fromTo(
-    words,
-    { opacity: 0.16, y: 12 },
-    {
-      opacity: 1,
-      y: 0,
-      stagger: 0.08,
-      ease: 'none',
+  const pillars = document.querySelectorAll('#story .phil-pillar');
+  if (pillars.length) {
+    gsap.from(pillars, {
+      y: 22,
+      opacity: 0.15,
+      duration: 0.65,
+      stagger: 0.1,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
       scrollTrigger: {
-        trigger: '#story',
-        start: 'top 76%',
-        end: 'center 42%',
-        scrub: 0.5,
+        trigger: '.philosophy-pillars-strip',
+        start: 'top 86%',
+        once: true,
       },
-    }
-  );
+    });
+  }
 }
 
 function initVelocityEffects() {
@@ -371,8 +388,11 @@ function initAboutMotion() {
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const deckCards = Array.from(aboutSection.querySelectorAll('.deck-card'));
+  const dossierTag = aboutSection.querySelector('.about-dossier-header .mono-tag');
   const headingChars = Array.from(aboutSection.querySelectorAll('.about-editorial-heading .k-char'));
   const scrubWords = Array.from(aboutSection.querySelectorAll('.about-scrub-word'));
+  const identityFoot = aboutSection.querySelector('.about-identity-foot');
+  const deckCaption = aboutSection.querySelector('.deck-caption');
   const cleanQuote = aboutSection.querySelector('.about-clean-quote');
   const lensTabs = Array.from(aboutSection.querySelectorAll('.about-lens-tab'));
   const lensPanels = aboutSection.querySelector('.about-lens-panels');
@@ -408,40 +428,73 @@ function initAboutMotion() {
     });
   }
 
-  // Right Heading kinetic character cascade when entering About from Page 02
-  if (headingChars.length) {
-    gsap.from(headingChars, {
-      y: prefersReduced ? 0 : 34,
-      rotate: prefersReduced ? 0 : 4,
-      opacity: 0.2,
-      duration: prefersReduced ? 0.25 : 0.72,
-      stagger: 0.018,
+  // Left-side deck caption + identity text choreography
+  if (deckCaption || identityFoot) {
+    gsap.from([deckCaption, identityFoot].filter(Boolean), {
+      y: prefersReduced ? 0 : 18,
+      opacity: 0,
+      duration: prefersReduced ? 0.2 : 0.65,
+      stagger: 0.1,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
-        trigger: '.about-dossier-col',
-        start: 'top 84%',
+        trigger: '.deck-controls-bar',
+        start: 'top 90%',
         once: true,
       },
     });
   }
 
-  // Continuous Scroll-Driven Word-by-Word Prose Reveal from Page 02 -> Page 03
+  // About Header Tag + Kinetic 3D Character Cascade
+  if (dossierTag) {
+    gsap.from(dossierTag, {
+      x: prefersReduced ? 0 : -18,
+      opacity: 0,
+      duration: prefersReduced ? 0.2 : 0.55,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: '.about-dossier-col',
+        start: 'top 86%',
+        once: true,
+      },
+    });
+  }
+
+  if (headingChars.length) {
+    gsap.from(headingChars, {
+      y: prefersReduced ? 0 : 38,
+      rotationX: prefersReduced ? 0 : -45,
+      rotate: prefersReduced ? 0 : 4,
+      opacity: 0.14,
+      duration: prefersReduced ? 0.25 : 0.78,
+      stagger: 0.02,
+      ease: 'expo.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: '.about-dossier-col',
+        start: 'top 85%',
+        once: true,
+      },
+    });
+  }
+
+  // Word-by-Word Prose Reveal + Accent Gold Key Word Lift (completes cleanly inside section view)
   if (scrubWords.length) {
     gsap.fromTo(
       scrubWords,
-      { opacity: 0.2, y: prefersReduced ? 0 : 9 },
+      { opacity: 0.16, y: prefersReduced ? 0 : 12 },
       {
         opacity: 1,
         y: 0,
-        stagger: 0.035,
-        ease: 'none',
-        clearProps: 'transform',
+        duration: prefersReduced ? 0.2 : 0.52,
+        stagger: prefersReduced ? 0 : 0.014,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: '.about-clean-prose',
-          start: 'top 86%',
-          end: 'bottom 52%',
-          scrub: prefersReduced ? false : 0.45,
+          start: 'top 92%',
+          toggleActions: 'play none none reset',
         },
       }
     );
@@ -450,30 +503,30 @@ function initAboutMotion() {
   // Quote, Lens Tabs & Metrics cascade choreography
   if (cleanQuote) {
     gsap.from(cleanQuote, {
-      x: prefersReduced ? 0 : -22,
-      opacity: 0.2,
-      duration: 0.7,
+      x: prefersReduced ? 0 : -24,
+      opacity: 0.14,
+      duration: prefersReduced ? 0.2 : 0.72,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: cleanQuote,
-        start: 'top 88%',
-        once: true,
+        start: 'top 96%',
+        toggleActions: 'play none none reset',
       },
     });
   }
 
   if (lensTabs.length) {
     gsap.from(lensTabs, {
-      y: prefersReduced ? 0 : 18,
-      opacity: 0.2,
-      duration: 0.55,
-      stagger: 0.08,
+      y: prefersReduced ? 0 : 16,
+      opacity: 0.18,
+      duration: 0.52,
+      stagger: 0.07,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.about-lens-switcher',
-        start: 'top 88%',
+        start: 'top 95%',
         once: true,
       },
     });
@@ -481,15 +534,15 @@ function initAboutMotion() {
 
   if (lensPanels) {
     gsap.from(lensPanels, {
-      y: prefersReduced ? 0 : 14,
-      opacity: 0.25,
-      duration: 0.55,
-      delay: 0.12,
+      y: prefersReduced ? 0 : 12,
+      opacity: 0.2,
+      duration: 0.52,
+      delay: 0.1,
       ease: 'power2.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.about-lens-switcher',
-        start: 'top 88%',
+        start: 'top 95%',
         once: true,
       },
     });
@@ -497,15 +550,15 @@ function initAboutMotion() {
 
   if (datums.length) {
     gsap.from(datums, {
-      y: prefersReduced ? 0 : 22,
-      opacity: 0.2,
-      duration: 0.55,
-      stagger: 0.09,
+      y: prefersReduced ? 0 : 20,
+      opacity: 0.18,
+      duration: 0.54,
+      stagger: 0.08,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.about-origin-strip',
-        start: 'top 90%',
+        start: 'top 96%',
         once: true,
       },
     });
