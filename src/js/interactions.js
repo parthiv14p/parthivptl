@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { PROJECTS } from './projects-data.js';
 import { sfx } from './sfx.js';
 import { getLenis } from './motion.js';
-import { initLabArena } from './lab-arena.js';
+import { initMintCardMaker } from './mint-card.js';
 
 let supportsDisplayTransition;
 
@@ -23,7 +23,7 @@ export function initInteractions() {
   initWorkFiltersAndPreview();
   initProjectDialog();
   initApproachInteractiveConduit();
-  initLabArena();
+  initMintCardMaker();
   initContactSection();
   initFooterCrazyDeck();
 }

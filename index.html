@@ -432,7 +432,7 @@
       <li><a href="#work" class="rail-dot" data-rail-target="work" aria-label="Jump to Projects"><span class="rail-tooltip">05 Projects</span></a></li>
       <li><a href="#skills" class="rail-dot" data-rail-target="skills" aria-label="Jump to Skills"><span class="rail-tooltip">06 Skills</span></a></li>
       <li><a href="#approach" class="rail-dot" data-rail-target="approach" aria-label="Jump to Approach"><span class="rail-tooltip">07 Approach</span></a></li>
-      <li><a href="#lab" class="rail-dot" data-rail-target="lab" aria-label="Jump to Motion Lab"><span class="rail-tooltip">08 Lab</span></a></li>
+      <li><a href="#lab" class="rail-dot" data-rail-target="lab" aria-label="Jump to Mint Card Maker"><span class="rail-tooltip">08 Mint Card</span></a></li>
       <li><a href="#contact" class="rail-dot" data-rail-target="contact" aria-label="Jump to Contact"><span class="rail-tooltip">09 Contact</span></a></li>
     </ul>
   </nav>
@@ -1445,112 +1445,138 @@
     </section>
 
     <!-- ================================================================
-         PAGE 08: INTERACTIVE STUDIO LAB (Particle Morph · Gravity · Beat Synth)
+         PAGE 08: MINT YOUR COLLECTIBLE CARD (Viral 3D Story Card Maker)
          ================================================================ -->
-    <section id="lab" class="lab-section" data-section-theme="dark" data-chapter="08 / STUDIO LAB" aria-labelledby="lab-heading">
+    <section id="lab" class="lab-section" data-section-theme="dark" data-chapter="08 / MINT CARD" aria-labelledby="lab-heading">
       <div class="container">
         <div class="section-header-row">
-          <span class="mono-tag accent-gold">08 // INTERACTIVE STUDIO LAB</span>
-          <span class="mono-tag muted-light" data-lab-telemetry>MODE: PARTICLE MORPH // 360 NODES</span>
+          <span class="mono-tag accent-gold">08 // COLLECTIBLE EDITION MAKER</span>
+          <span class="mono-tag muted-light" data-mint-telemetry>EDITION: OBSIDIAN GOLD // 1080×1350 READY</span>
         </div>
 
         <div class="lab-top-row" data-lab-topbar>
-          <h2 id="lab-heading" class="section-heading" data-hover-chars aria-label="Switch modes and stress-test the engine.">
-            <span data-split-chars>PLAY INSIDE THE </span><em class="serif-italic accent-gold" data-split-chars>engine.</em>
+          <h2 id="lab-heading" class="section-heading" data-hover-chars aria-label="Mint your custom collectible card.">
+            <span data-split-chars>MINT YOUR </span><em class="serif-italic accent-gold" data-split-chars>card.</em>
           </h2>
-          <p class="lab-sub mono-tag">3 LIVE ACTIVITIES · PARTICLE MORPH · ORBIT PHYSICS · WEB AUDIO SYNTH</p>
+          <p class="lab-sub mono-tag">HOLOGRAPHIC 3D CARD · UPLOAD PHOTO OR INITIALS · EXPORT IG STORY PNG</p>
         </div>
 
-        <div class="kinetic-stage lab-arena" data-kinetic-stage data-lab-activity="morph">
+        <div class="kinetic-stage mint-stage" data-kinetic-stage data-mint-root>
           <div class="stage-crosshair stage-ch-tl" aria-hidden="true"></div>
           <div class="stage-crosshair stage-ch-tr" aria-hidden="true"></div>
           <div class="stage-crosshair stage-ch-bl" aria-hidden="true"></div>
           <div class="stage-crosshair stage-ch-br" aria-hidden="true"></div>
 
-          <!-- Top Activity Switcher (Accessible Tablist) -->
-          <div class="lab-activity-bar">
-            <div class="lab-tablist" role="tablist" aria-label="Choose interactive playground activity">
-              <button type="button" role="tab" id="lab-tab-morph" class="lab-tab is-active" data-lab-tab="morph" aria-selected="true" tabindex="0">
-                <span class="lab-tab-num">01</span>
-                <span class="lab-tab-full">Particle Morph</span>
-                <span class="lab-tab-short">Morph</span>
-              </button>
-              <button type="button" role="tab" id="lab-tab-orbit" class="lab-tab" data-lab-tab="orbit" aria-selected="false" tabindex="-1">
-                <span class="lab-tab-num">02</span>
-                <span class="lab-tab-full">Gravity Orbits</span>
-                <span class="lab-tab-short">Orbits</span>
-              </button>
-              <button type="button" role="tab" id="lab-tab-synth" class="lab-tab" data-lab-tab="synth" aria-selected="false" tabindex="-1">
-                <span class="lab-tab-num">03</span>
-                <span class="lab-tab-full">Beat Synth</span>
-                <span class="lab-tab-short">Synth</span>
-              </button>
-            </div>
-            <span class="lab-fps-pill mono-tag" data-lab-mode-status>INTERACTIVE CANVAS</span>
-          </div>
-
-          <!-- Contextual Toolbar per Activity -->
-          <div class="lab-subbar">
-            <!-- Panel 01 Controls: Particle Morph -->
-            <div class="lab-panel-controls" role="tabpanel" aria-labelledby="lab-tab-morph" data-lab-panel="morph">
-              <div class="kinetic-controls" role="group" aria-label="Particle force field mode">
-                <button type="button" class="mode-btn is-active" data-physics-mode="wave" aria-pressed="true">Wave Field</button>
-                <button type="button" class="mode-btn" data-physics-mode="repel" aria-pressed="false">Magnet Repel</button>
-                <button type="button" class="mode-btn" data-physics-mode="vortex" aria-pressed="false">Swirl Vortex</button>
-              </div>
-
-              <div class="kinetic-words-switch" role="group" aria-label="Choose typographic particle target">
-                <button type="button" class="word-chip is-active" data-word-choice="PARTHIV" aria-pressed="true">PARTHIV</button>
-                <button type="button" class="word-chip" data-word-choice="UDAAN" aria-pressed="false">UDAAN</button>
-                <button type="button" class="word-chip" data-word-choice="KAVIQ" aria-pressed="false">KAVIQ</button>
-                <button type="button" class="word-chip" data-word-choice="DCODE" aria-pressed="false">DCODE</button>
+          <div class="mint-grid">
+            <div class="mint-controls-col">
+              <div class="mint-field">
+                <label for="mint-name-input" class="mint-label mono-tag">01 // YOUR NAME OR @HANDLE</label>
                 <input
+                  id="mint-name-input"
                   type="text"
-                  class="lab-custom-input mono-tag"
-                  data-lab-custom-word
-                  maxlength="12"
-                  placeholder="TYPE WORD..."
-                  aria-label="Enter custom word to morph particles"
+                  class="mint-input"
+                  maxlength="22"
+                  value="YOUR NAME"
+                  placeholder="Enter your name..."
+                  data-mint-name
                 >
               </div>
+
+              <div class="mint-field">
+                <label for="mint-role-input" class="mint-label mono-tag">02 // TITLE OR SUPERPOWER</label>
+                <input
+                  id="mint-role-input"
+                  type="text"
+                  class="mint-input"
+                  maxlength="30"
+                  value="FUTURE UNICORN FOUNDER"
+                  placeholder="e.g. Product Builder, CEO, Designer..."
+                  data-mint-role
+                >
+                <div class="mint-presets" role="group" aria-label="Quick role presets">
+                  <button type="button" class="word-chip is-active" data-mint-preset="FUTURE UNICORN FOUNDER">Founder</button>
+                  <button type="button" class="word-chip" data-mint-preset="MIDNIGHT 10X BUILDER">10x Dev</button>
+                  <button type="button" class="word-chip" data-mint-preset="120HZ PIXEL ARCHITECT">Designer</button>
+                  <button type="button" class="word-chip" data-mint-preset="APPLIED AI STRATEGIST">AI Lead</button>
+                </div>
+              </div>
+
+              <div class="mint-field">
+                <div class="mint-upload-head">
+                  <label for="mint-photo-input" class="mint-label mono-tag">03 // SELFIE OR BRAND MARK (STAYS LOCAL ON DEVICE)</label>
+                  <button type="button" class="mint-clear-btn mono-tag" data-mint-clear hidden>&times; Clear Photo</button>
+                </div>
+                <input
+                  id="mint-photo-input"
+                  type="file"
+                  accept="image/*"
+                  class="mint-file-input mono-tag"
+                  data-mint-photo
+                >
+              </div>
+
+              <div class="mint-field">
+                <span class="mint-label mono-tag">04 // PICK HOLOGRAPHIC EDITION</span>
+                <div class="mint-editions" role="group" aria-label="Choose card foil theme">
+                  <button type="button" class="mode-btn is-active" data-mint-theme="gold" aria-pressed="true">Obsidian Gold</button>
+                  <button type="button" class="mode-btn" data-mint-theme="cyan" aria-pressed="false">Cyber Cyan</button>
+                  <button type="button" class="mode-btn" data-mint-theme="cream" aria-pressed="false">Studio Paper</button>
+                </div>
+              </div>
+
+              <div class="mint-actions">
+                <button type="button" class="btn-primary mint-download-btn" data-mint-download>
+                  <span>Download Story PNG (1080&times;1350)</span>
+                  <span aria-hidden="true">&darr;</span>
+                </button>
+                <button type="button" class="word-chip mint-share-btn" data-mint-share>
+                  Share / Copy Invite
+                </button>
+              </div>
+
+              <p class="mint-status mono-tag" data-mint-status aria-live="polite">
+                CUSTOMIZE &amp; TILT CARD IN 3D &middot; EXPORT PNG STAMPED WITH PARTHIVPTL.VERCEL.APP
+              </p>
             </div>
 
-            <!-- Panel 02 Controls: Gravity Orbits -->
-            <div class="lab-panel-controls" role="tabpanel" aria-labelledby="lab-tab-orbit" data-lab-panel="orbit" hidden>
-              <div class="kinetic-controls" role="group" aria-label="Orbital formation presets">
-                <button type="button" class="mode-btn is-active" data-orbit-preset="binary" aria-pressed="true">Binary Stars</button>
-                <button type="button" class="mode-btn" data-orbit-preset="trinity" aria-pressed="false">Triple Core</button>
-                <button type="button" class="mode-btn" data-orbit-add>+ Add Well</button>
-                <button type="button" class="word-chip" data-orbit-clear>Clear Wells</button>
-              </div>
-              <span class="mono-tag lab-subbar-note" data-orbit-counter>ACTIVE WELLS: 02 // CLICK CANVAS TO SPAWN</span>
-            </div>
+            <div class="mint-preview-col">
+              <div class="mint-card" data-mint-card data-card-theme="gold" tabindex="0" aria-label="Interactive 3D collectible card preview">
+                <div class="mint-card-top mono-tag">
+                  <span data-mint-ovr>99 OVR &middot; MYTHIC</span>
+                  <span>ED. 2026</span>
+                </div>
 
-            <!-- Panel 03 Controls: Beat Synth -->
-            <div class="lab-panel-controls" role="tabpanel" aria-labelledby="lab-tab-synth" data-lab-panel="synth" hidden>
-              <div class="kinetic-controls" role="group" aria-label="Beat synthesizer transport and patterns">
-                <button type="button" class="mode-btn is-active" data-synth-toggle aria-pressed="true">Pause Pulse</button>
-                <button type="button" class="word-chip is-active" data-synth-preset="pulse" aria-pressed="true">Launch Pulse</button>
-                <button type="button" class="word-chip" data-synth-preset="ambient" aria-pressed="false">Focus Drift</button>
-                <button type="button" class="word-chip" data-synth-preset="clear" aria-pressed="false">Clear Grid</button>
+                <div class="mint-card-identity">
+                  <div class="mint-avatar" data-mint-avatar>YN</div>
+                  <h3 class="mint-card-name" data-mint-card-name>YOUR NAME</h3>
+                  <p class="mint-card-role mono-tag" data-mint-card-role>FUTURE UNICORN FOUNDER</p>
+                </div>
+
+                <div class="mint-stats" aria-label="Generated builder stats">
+                  <div class="mint-stat-row">
+                    <span class="mono-tag">VISION</span>
+                    <div class="mint-stat-bar"><span data-mint-stat="0" style="width:94%"></span></div>
+                    <span class="mono-tag" data-mint-stat-val="0">94</span>
+                  </div>
+                  <div class="mint-stat-row">
+                    <span class="mono-tag">CRAFT</span>
+                    <div class="mint-stat-bar"><span data-mint-stat="1" style="width:97%"></span></div>
+                    <span class="mono-tag" data-mint-stat-val="1">97</span>
+                  </div>
+                  <div class="mint-stat-row">
+                    <span class="mono-tag">SPEED</span>
+                    <div class="mint-stat-bar"><span data-mint-stat="2" style="width:92%"></span></div>
+                    <span class="mono-tag" data-mint-stat-val="2">92</span>
+                  </div>
+                </div>
+
+                <div class="mint-card-foot mono-tag">
+                  <span>MINTED @ PARTHIVPTL.VERCEL.APP</span>
+                  <span class="accent-gold">KAVIQ ARCHIVE</span>
+                </div>
               </div>
-              <button type="button" class="word-chip" data-synth-bpm aria-label="Cycle synth tempo">TEMPO: 118 BPM</button>
             </div>
           </div>
-
-          <!-- Shared High-DPI Arena Stage -->
-          <div class="lab-canvas-shell" data-lab-canvas-shell>
-            <canvas class="lab-canvas" data-lab-canvas aria-label="Interactive physics and audio visualizer canvas"></canvas>
-
-            <!-- Tactile Matrix Overlay when Activity 03 (Beat Synth) is active -->
-            <div class="lab-seq-overlay" data-seq-panel hidden aria-label="8 by 4 interactive step sequencer">
-              <div class="lab-seq-grid" data-seq-grid></div>
-            </div>
-          </div>
-
-          <p class="kinetic-hint mono-tag" data-lab-hint aria-live="polite">
-            GLIDE OR DRAG ACROSS THE PARTICLE FIELD &middot; CLICK OR TAP FOR RADIAL SHOCKWAVE
-          </p>
         </div>
       </div>
     </section>
@@ -1768,7 +1794,7 @@
                 <a href="#work">Projects</a>
                 <a href="#skills">Stack</a>
                 <a href="#approach">Approach</a>
-                <a href="#lab">Lab</a>
+                <a href="#lab">Mint Card</a>
               </nav>
             </div>
 
@@ -1924,7 +1950,7 @@
             <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#work"><span>05 // Selected Projects</span><kbd>5</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#skills"><span>06 // Verified Skills Ledger</span><kbd>6</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#approach"><span>07 // 5-Step Approach</span><kbd>7</kbd></button></li>
-            <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#lab"><span>08 // Kinetic Physics Playground</span><kbd>8</kbd></button></li>
+            <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#lab"><span>08 // Mint Your Collectible Card</span><kbd>8</kbd></button></li>
             <li><button type="button" class="cmd-item" data-cmd-action="jump" data-target="#contact"><span>09 // Contact &amp; Telemetry</span><kbd>9</kbd></button></li>
           </ul>
         </div>
