@@ -474,6 +474,39 @@ function initCardSheenAndMicro() {
         { passive: true }
       );
     });
+
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.work-live-stage, .approach-blueprint-stage').forEach((hostCard) => {
+      const tiltTarget = hostCard.querySelector('.stage-mockup-frame, .blueprint-visual-pane');
+      if (!tiltTarget) return;
+      let sRect = hostCard.getBoundingClientRect();
+      let tPending = false;
+      let trx = 0;
+      let tryVal = 0;
+      hostCard.addEventListener('pointerenter', () => {
+        sRect = hostCard.getBoundingClientRect();
+      }, { passive: true });
+      hostCard.addEventListener(
+        'pointermove',
+        (e) => {
+          const nx = (e.clientX - sRect.left) / Math.max(1, sRect.width) - 0.5;
+          const ny = (e.clientY - sRect.top) / Math.max(1, sRect.height) - 0.5;
+          trx = -ny * 6;
+          tryVal = nx * 7;
+          if (tPending) return;
+          tPending = true;
+          requestAnimationFrame(() => {
+            tPending = false;
+            tiltTarget.style.transform = `perspective(1200px) rotateX(${trx.toFixed(2)}deg) rotateY(${tryVal.toFixed(2)}deg)`;
+          });
+        },
+        { passive: true }
+      );
+      hostCard.addEventListener('pointerleave', () => {
+        tiltTarget.style.transform = '';
+      });
+    });
+  }
 }
 
 function initMagneticElements() {
@@ -1536,15 +1569,29 @@ function initWorkFiltersAndPreview() {
 
   if (!items.length) return;
 
-  function renderStage(projectId) {
+  let activeId = PROJECTS[0].id;
+  let scrollSyncPausedUntil = 0;
+
+  function renderStage(projectId, fromScroll = false) {
+    if (!projectId || projectId === activeId) return;
     const p = PROJECTS.find((item) => item.id === projectId) || PROJECTS[0];
     if (!p || !stageEl) return;
 
+    activeId = p.id;
     items.forEach((row) => row.classList.toggle('is-active', row.dataset.projectId === p.id));
     stageEl.setAttribute('data-tone', p.tone);
     if (kickerEl) kickerEl.textContent = `${p.index} // ${p.year}`;
     if (catEl) catEl.textContent = p.categoryLabel;
-    if (mockupEl) mockupEl.innerHTML = WORK_STAGE_MOCKUPS[p.id] || '';
+    if (mockupEl) {
+      mockupEl.innerHTML = WORK_STAGE_MOCKUPS[p.id] || '';
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.fromTo(
+          mockupEl,
+          { opacity: 0.25, y: fromScroll ? 12 : 6, scale: 0.97 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: 'power3.out', overwrite: true, clearProps: 'transform' }
+        );
+      }
+    }
     if (titleEl) titleEl.textContent = p.title;
     if (summaryEl) summaryEl.textContent = p.summary;
     if (stackEl) stackEl.textContent = p.stack.join(' · ');
@@ -1565,15 +1612,63 @@ function initWorkFiltersAndPreview() {
     }
   }
 
-  renderStage(PROJECTS[0].id);
+  activeId = '';
+  renderStage(PROJECTS[0].id, false);
 
   items.forEach((row) => {
     const id = row.dataset.projectId;
     const triggerBtn = row.querySelector('[data-select-project]') || row;
-    triggerBtn.addEventListener('pointerenter', () => renderStage(id));
-    triggerBtn.addEventListener('focus', () => renderStage(id));
-    triggerBtn.addEventListener('click', () => renderStage(id));
+    triggerBtn.addEventListener('pointerenter', () => {
+      scrollSyncPausedUntil = performance.now() + 900;
+      renderStage(id, false);
+    });
+    triggerBtn.addEventListener('focus', () => {
+      scrollSyncPausedUntil = performance.now() + 900;
+      renderStage(id, false);
+    });
+    triggerBtn.addEventListener('click', () => {
+      scrollSyncPausedUntil = performance.now() + 900;
+      renderStage(id, false);
+    });
   });
+
+  const workSection = document.querySelector('#work');
+  let scrollSyncPending = false;
+  const syncActiveRowFromScroll = () => {
+    scrollSyncPending = false;
+    if (performance.now() < scrollSyncPausedUntil || !workSection) return;
+    const wRect = workSection.getBoundingClientRect();
+    const vh = window.innerHeight || 900;
+    if (wRect.bottom < 120 || wRect.top > vh - 120) return;
+
+    const targetY = vh * 0.44;
+    let bestRow = null;
+    let bestDist = Infinity;
+    for (const row of items) {
+      if (row.hidden) continue;
+      const r = row.getBoundingClientRect();
+      if (r.height === 0 || r.bottom < 80 || r.top > vh - 60) continue;
+      const mid = r.top + r.height * 0.5;
+      const dist = Math.abs(mid - targetY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestRow = row;
+      }
+    }
+    if (bestRow?.dataset.projectId) {
+      renderStage(bestRow.dataset.projectId, true);
+    }
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (scrollSyncPending) return;
+      scrollSyncPending = true;
+      requestAnimationFrame(syncActiveRowFromScroll);
+    },
+    { passive: true }
+  );
 
   if (openActiveBtn) {
     openActiveBtn.addEventListener('click', () => {

@@ -15,6 +15,32 @@ export function initSpatialCapabilitiesCanvas() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  let webglCtrl = null;
+  let webglLoading = false;
+  let webglFailed = false;
+
+  const maybeBootWebGL = () => {
+    if (webglCtrl || webglLoading || webglFailed) return;
+    webglLoading = true;
+    import('./spatial-webgl.js')
+      .then(({ mountSpatialWebGL }) => {
+        const instance = mountSpatialWebGL({ wrap, fallbackCanvas: canvas, initialMode: mode });
+        if (instance) {
+          webglCtrl = instance;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          io.disconnect();
+        } else {
+          webglFailed = true;
+        }
+      })
+      .catch(() => {
+        webglFailed = true;
+      });
+  };
+
   let width = 360;
   let height = 360;
   let dpr = 1;
@@ -51,6 +77,8 @@ export function initSpatialCapabilitiesCanvas() {
     }
     cards.forEach((c) => c.classList.toggle('is-active', c.dataset.capMode === nextMode));
     dragVel = 0.04;
+    webglCtrl?.setMode(nextMode);
+    maybeBootWebGL();
   }
 
   cards.forEach((card) => {
@@ -104,9 +132,27 @@ export function initSpatialCapabilitiesCanvas() {
     isDragging = false;
   });
 
+  // Preload interactive Three.js 3D sculpture just before #capabilities enters view
+  const preloadIo = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting) {
+        maybeBootWebGL();
+        preloadIo.disconnect();
+      }
+    },
+    { rootMargin: '550px' }
+  );
+  preloadIo.observe(wrap);
+
+  window.addEventListener('parthiv:webgl-impulse', (e) => {
+    webglCtrl?.addImpulse(Number(e.detail?.vel || 0.015));
+  });
+
   const io = new IntersectionObserver(
     (entries) => {
       isVisible = entries[0].isIntersecting;
+      if (isVisible) maybeBootWebGL();
+      if (webglCtrl) return;
       if (isVisible && !rafId && !document.hidden) {
         wrapRect = wrap.getBoundingClientRect();
         rafId = requestAnimationFrame(render);
@@ -120,6 +166,7 @@ export function initSpatialCapabilitiesCanvas() {
   io.observe(wrap);
 
   document.addEventListener('visibilitychange', () => {
+    if (webglCtrl) return;
     if (!document.hidden && isVisible && !rafId) {
       rafId = requestAnimationFrame(render);
     } else if (document.hidden && rafId) {

@@ -1918,7 +1918,7 @@
   .story-section {
     background: var(--surface-story);
     color: var(--text-on-dark);
-    padding-block: clamp(4.75rem, 9.5vw, 8.25rem) clamp(2.5rem, 5vw, 4rem);
+    padding-block: clamp(4.75rem, 9.5vw, 8.25rem) clamp(4.25rem, 7vw, 6.25rem);
     position: relative;
     z-index: 2;
     margin-block-start: -1.5rem;
@@ -2206,9 +2206,22 @@
     opacity: 0.7;
   }
 
-  /* =================================================================
-     CHAPTER 03: ABOUT SECTION (Warm Alabaster Paper + Hover Prose + 3-Edition Deck)
-     ================================================================= */
+  .about-section.paper-canvas {
+    position: relative;
+    z-index: 3;
+    margin-block-start: -1.5rem;
+    border-radius: clamp(1.35rem, 2.8vw, 2.35rem) clamp(1.35rem, 2.8vw, 2.35rem) 0 0;
+    box-shadow: 0 -22px 58px rgb(0 0 0 / 0.34);
+    padding-block: clamp(4rem, 7vw, 6rem) clamp(5.5rem, 9.5vw, 8.25rem);
+  }
+
+  .stage-watermark-gold {
+    -webkit-text-stroke: 1.4px rgb(13 13 13 / 0.065);
+  }
+
+  .cap-webgl-canvas {
+    pointer-events: none;
+  }
   .paper-canvas {
     background-color: var(--surface-about);
     background-image:
@@ -2847,8 +2860,12 @@
     color: var(--text-on-dark);
     padding-block: clamp(5rem, 10vw, 8.5rem);
     position: relative;
-    overflow: clip;
-    border-block: 1px solid rgb(255 255 255 / 0.08);
+    z-index: 4;
+    margin-block-start: -1.5rem;
+    border-radius: clamp(1.35rem, 2.8vw, 2.35rem) clamp(1.35rem, 2.8vw, 2.35rem) 0 0;
+    box-shadow: 0 -22px 58px rgb(13 13 13 / 0.14);
+    overflow-x: clip;
+    border-block-start: 1px solid rgb(255 255 255 / 0.08);
   }
 
   .cap-ambient-glow {
@@ -3287,8 +3304,9 @@
   .work-section {
     background: var(--surface-work);
     color: var(--text-on-dark);
-    padding-block: clamp(5rem, 10vw, 8.5rem);
+    padding-block: clamp(5rem, 10vw, 8.5rem) clamp(6.5rem, 11vw, 9.5rem);
     position: relative;
+    z-index: 4;
     overflow-x: clip;
   }
 
@@ -5169,6 +5187,12 @@
 
   /* PAGE 06: TECHNOLOGY & SKILLS — Colorful Constellation Bento Showcase */
   .skills-section.paper-canvas {
+    position: relative;
+    z-index: 5;
+    margin-block-start: -1.5rem;
+    border-radius: clamp(1.35rem, 2.8vw, 2.35rem) clamp(1.35rem, 2.8vw, 2.35rem) 0 0;
+    box-shadow: 0 -22px 58px rgb(0 0 0 / 0.38);
+    padding-block: clamp(5.5rem, 9.5vw, 8.5rem) clamp(6.5rem, 11vw, 9.5rem);
     background-color: var(--surface-about);
     background-image:
       radial-gradient(ellipse 46% 38% at 14% 16%, rgb(254 197 4 / 0.14), transparent 60%),
@@ -5429,6 +5453,10 @@
     color: var(--color-ivory);
     border-block-start: 1px solid rgb(255 255 255 / 0.08);
     position: relative;
+    z-index: 6;
+    margin-block-start: -1.5rem;
+    border-radius: clamp(1.35rem, 2.8vw, 2.35rem) clamp(1.35rem, 2.8vw, 2.35rem) 0 0;
+    box-shadow: 0 -22px 58px rgb(13 13 13 / 0.14);
   }
 
   .approach-head-split {
@@ -5738,7 +5766,9 @@
   .lab-section {
     background: var(--surface-lab);
     color: var(--text-on-dark);
-    padding-block: clamp(5rem, 10vw, 8.5rem);
+    padding-block: clamp(5rem, 10vw, 8.5rem) clamp(6.5rem, 11vw, 9.5rem);
+    position: relative;
+    z-index: 6;
     border-block-start: 1px solid rgb(255 255 255 / 0.08);
   }
 
@@ -5895,6 +5925,10 @@
      ================================================================= */
   .contact-section {
     position: relative;
+    z-index: 7;
+    margin-block-start: -1.5rem;
+    border-radius: clamp(1.35rem, 2.8vw, 2.35rem) clamp(1.35rem, 2.8vw, 2.35rem) 0 0;
+    box-shadow: 0 -22px 58px rgb(0 0 0 / 0.36);
     background: var(--surface-contact);
     color: var(--text-on-gold);
     padding-block-start: clamp(5rem, 10vw, 8.5rem);
@@ -6287,7 +6321,7 @@
   /* Obsidian 3-Column Triptych Finale Footer (Connect | Center Name | Telemetry) */
   .site-footer {
     position: relative;
-    z-index: 3;
+    z-index: 8;
     margin-block-start: clamp(4rem, 8vw, 6.5rem);
     background: var(--color-obsidian);
     color: var(--color-ivory);

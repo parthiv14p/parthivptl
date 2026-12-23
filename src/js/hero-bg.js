@@ -32,6 +32,8 @@ export function initHeroBg() {
   let rafId = null;
   let time = 0;
   let idleFrameSkip = false;
+  let scrollWarp = 0;
+  let targetWarp = 0;
 
   function resize() {
     heroRect = hero.getBoundingClientRect();
@@ -98,6 +100,11 @@ export function initHeroBg() {
     if (!document.hidden) ensureLoop();
   });
 
+  window.addEventListener('parthiv:scroll-vel', (e) => {
+    targetWarp = Math.max(-28, Math.min(28, Number(e.detail?.vel || 0) * 0.015));
+    if (isVisible) ensureLoop();
+  });
+
   function ensureLoop() {
     if (!rafId && isVisible && !isContentSkipped && !document.hidden) {
       rafId = requestAnimationFrame(draw);
@@ -118,6 +125,8 @@ export function initHeroBg() {
     }
 
     time += isPointerInside ? 0.014 : 0.022;
+    scrollWarp += (targetWarp - scrollWarp) * 0.14;
+    targetWarp *= 0.88;
     if (isPointerInside) {
       smoothPx += (pointerX - smoothPx) * 0.18;
       smoothPy += (pointerY - smoothPy) * 0.18;
@@ -138,7 +147,8 @@ export function initHeroBg() {
       const rowOff = r * stride;
       for (let c = 0; c <= cols; c++) {
         let gx = c * spacing;
-        let gy = baseY;
+        const centerNorm = (gx / Math.max(1, width)) - 0.5;
+        let gy = baseY + scrollWarp * (1 - Math.abs(centerNorm) * 1.4);
         const dx = gx - smoothPx;
         const dy = gy - smoothPy;
         const dist = Math.hypot(dx, dy);

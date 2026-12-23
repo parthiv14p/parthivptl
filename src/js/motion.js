@@ -27,7 +27,16 @@ export function initMotionSystem() {
   });
 
   lenisInstance.stop();
-  lenisInstance.on('scroll', ScrollTrigger.update);
+  lenisInstance.on('scroll', (e) => {
+    ScrollTrigger.update();
+    const vel = e?.velocity || 0;
+    if (Math.abs(vel) > 0.35) {
+      window.dispatchEvent(new CustomEvent('parthiv:scroll-vel', { detail: { vel } }));
+      if (Math.abs(vel) > 2.2) {
+        window.dispatchEvent(new CustomEvent('parthiv:webgl-impulse', { detail: { vel: Math.max(-0.04, Math.min(0.04, vel * 0.0028)) } }));
+      }
+    }
+  });
 
   gsap.ticker.add((time) => {
     lenisInstance?.raf(time * 1000);
@@ -244,6 +253,9 @@ function initHeroScrollAndPointer() {
     if (watermark) heroScrollTl.to(watermark, { xPercent: -16, y: 112, scale: 1.1, ease: 'none' }, 0);
     const eyebrow = hero.querySelector('.hero-eyebrow');
     if (eyebrow) heroScrollTl.to(eyebrow, { y: -38, opacity: 0.12, ease: 'none' }, 0);
+    hero.querySelectorAll('.hero-discipline-strip .proof-pill').forEach((pill, idx) => {
+      heroScrollTl.to(pill, { y: -(22 + idx * 18), ease: 'none' }, 0);
+    });
   });
 
   const haloEl = heroStage?.querySelector('.hero-shader-halo');
