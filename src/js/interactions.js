@@ -90,6 +90,13 @@ function initCustomCursor() {
       cursor.classList.add('is-visible');
       orb.classList.add('is-visible');
 
+      if (isXrayLocked && !e.target?.closest?.('[data-hero-portrait-frame]')) {
+        isXrayLocked = false;
+        cursor.classList.remove('is-xray-hover');
+        orb.classList.remove('is-hidden-for-xray');
+        if (label.textContent === 'LIVE X-RAY') label.textContent = '';
+      }
+
       xCursor(e.clientX);
       yCursor(e.clientY);
       xOrb(e.clientX);
@@ -150,19 +157,22 @@ function initCustomCursor() {
 
   document.addEventListener('pointerleave', hideCursor);
 
-  document.querySelectorAll('[data-cursor-lens="xray"]').forEach((el) => {
-    el.addEventListener('pointerenter', () => {
+  let isXrayLocked = false;
+  window.addEventListener('parthiv:xray-state', (e) => {
+    const active = Boolean(e.detail?.active);
+    if (active === isXrayLocked) return;
+    isXrayLocked = active;
+    if (active) {
       cursor.classList.remove('is-active', 'is-link', 'is-text');
       orb.classList.remove('is-text', 'is-active');
       cursor.classList.add('is-xray-hover');
       orb.classList.add('is-hidden-for-xray');
       label.textContent = 'LIVE X-RAY';
-    });
-    el.addEventListener('pointerleave', () => {
+    } else {
       cursor.classList.remove('is-xray-hover');
       orb.classList.remove('is-hidden-for-xray');
-      label.textContent = '';
-    });
+      if (label.textContent === 'LIVE X-RAY') label.textContent = '';
+    }
   });
 
   document.querySelectorAll('[data-cursor-text]').forEach((el) => {
@@ -213,16 +223,84 @@ function initCustomCursor() {
 
 function initHeroXrayLens() {
   const frame = document.querySelector('[data-hero-portrait-frame]');
+  const portraitImg = frame?.querySelector('.hero-portrait-img');
   const clip = document.querySelector('[data-hero-xray-clip]');
   const ring = document.querySelector('[data-hero-xray-ring]');
   if (!frame || !clip || !ring) return;
 
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Build tiny cached 114x102 silhouette alpha map so X-Ray triggers strictly on
+  // Parthiv's portrait pixels (with generous edge margin), never in empty yellow backdrop.
+  const MAP_W = 114;
+  const MAP_H = 102;
+  let alphaMap = null;
+
+  function buildAlphaMap() {
+    if (alphaMap || !portraitImg || !portraitImg.naturalWidth) return;
+    try {
+      const c = document.createElement('canvas');
+      c.width = MAP_W;
+      c.height = MAP_H;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(portraitImg, 0, 0, MAP_W, MAP_H);
+      const data = ctx.getImageData(0, 0, MAP_W, MAP_H).data;
+      const raw = new Uint8Array(MAP_W * MAP_H);
+      for (let i = 0; i < raw.length; i++) {
+        raw[i] = data[i * 4 + 3] > 20 ? 1 : 0;
+      }
+      // Dilate slightly (~2.5 cells ≈ 16px) for effortless hair/shoulder edge response
+      const dilated = new Uint8Array(raw.length);
+      for (let y = 0; y < MAP_H; y++) {
+        for (let x = 0; x < MAP_W; x++) {
+          let hit = 0;
+          for (let dy = -2; dy <= 2 && !hit; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= MAP_H) continue;
+            for (let dx = -2; dx <= 2; dx++) {
+              const nx = x + dx;
+              if (nx >= 0 && nx < MAP_W && raw[ny * MAP_W + nx]) {
+                hit = 1;
+                break;
+              }
+            }
+          }
+          dilated[y * MAP_W + x] = hit;
+        }
+      }
+      alphaMap = dilated;
+    } catch {
+      alphaMap = null;
+    }
+  }
+
+  if (portraitImg) {
+    if (portraitImg.complete) buildAlphaMap();
+    else portraitImg.addEventListener('load', buildAlphaMap, { once: true });
+  }
+
+  function isOnSilhouette(nx, ny) {
+    if (!alphaMap) return nx >= 0.22 && nx <= 0.8 && ny >= 0.14;
+    const mx = Math.max(0, Math.min(MAP_W - 1, Math.round(nx * (MAP_W - 1))));
+    const my = Math.max(0, Math.min(MAP_H - 1, Math.round(ny * (MAP_H - 1))));
+    return alphaMap[my * MAP_W + mx] === 1;
+  }
+
+  function emitXrayState(active) {
+    window.dispatchEvent(new CustomEvent('parthiv:xray-state', { detail: { active } }));
+  }
+
+  let frameRect = frame.getBoundingClientRect();
+  const frameRo = new ResizeObserver(() => {
+    frameRect = frame.getBoundingClientRect();
+  });
+  frameRo.observe(frame);
+
   let curX = 0.5;
-  let curY = 0.36;
+  let curY = 0.38;
   let smoothX = 0.5;
-  let smoothY = 0.36;
+  let smoothY = 0.38;
   let targetR = 0;
   let curR = 0;
   let targetOp = 0;
@@ -245,16 +323,16 @@ function initHeroXrayLens() {
 
   function step() {
     rafId = null;
-    const rect = frame.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    if (!frameRect.width || !frameRect.height) frameRect = frame.getBoundingClientRect();
+    if (!frameRect.width || !frameRect.height) return;
 
-    const ease = prefersReduced() ? 0.38 : 0.2;
+    const ease = prefersReduced() ? 0.38 : 0.22;
     smoothX += (curX - smoothX) * ease;
     smoothY += (curY - smoothY) * ease;
-    curR += (targetR - curR) * (prefersReduced() ? 0.35 : 0.18);
-    curOp += (targetOp - curOp) * (prefersReduced() ? 0.35 : 0.2);
+    curR += (targetR - curR) * (prefersReduced() ? 0.35 : 0.2);
+    curOp += (targetOp - curOp) * (prefersReduced() ? 0.35 : 0.22);
 
-    applyVars(rect);
+    applyVars(frameRect);
 
     const moving =
       Math.abs(curX - smoothX) > 0.002 ||
@@ -271,23 +349,35 @@ function initHeroXrayLens() {
     if (!rafId) rafId = requestAnimationFrame(step);
   }
 
-  function updateCoords(e) {
-    const rect = frame.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    curX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    curY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+  function pointerToNorm(e) {
+    frameRect = frame.getBoundingClientRect();
+    if (!frameRect.width || !frameRect.height) return { nx: 0.5, ny: 0.38 };
+    return {
+      nx: Math.max(0, Math.min(1, (e.clientX - frameRect.left) / frameRect.width)),
+      ny: Math.max(0, Math.min(1, (e.clientY - frameRect.top) / frameRect.height)),
+    };
   }
 
   frame.addEventListener(
     'pointerenter',
     (e) => {
       if (e.pointerType === 'touch') return;
+      frameRect = frame.getBoundingClientRect();
       clearTimeout(pulseTimer);
-      updateCoords(e);
-      smoothX = curX;
-      smoothY = curY;
-      targetR = Math.min(92, Math.max(66, frame.clientWidth * 0.155));
-      targetOp = 1;
+      const { nx, ny } = pointerToNorm(e);
+      curX = nx;
+      curY = ny;
+      smoothX = nx;
+      smoothY = ny;
+      if (isOnSilhouette(nx, ny)) {
+        emitXrayState(true);
+        targetR = Math.min(90, Math.max(64, frameRect.width * 0.15));
+        targetOp = 1;
+      } else {
+        emitXrayState(false);
+        targetR = 0;
+        targetOp = 0;
+      }
       startLoop();
     },
     { passive: true }
@@ -298,9 +388,18 @@ function initHeroXrayLens() {
     (e) => {
       if (e.pointerType === 'touch') return;
       clearTimeout(pulseTimer);
-      updateCoords(e);
-      targetR = Math.min(92, Math.max(66, frame.clientWidth * 0.155));
-      targetOp = 1;
+      const { nx, ny } = pointerToNorm(e);
+      curX = nx;
+      curY = ny;
+      if (isOnSilhouette(nx, ny)) {
+        emitXrayState(true);
+        targetR = Math.min(90, Math.max(64, frameRect.width * 0.15));
+        targetOp = 1;
+      } else {
+        emitXrayState(false);
+        targetR = 0;
+        targetOp = 0;
+      }
       startLoop();
     },
     { passive: true }
@@ -308,23 +407,25 @@ function initHeroXrayLens() {
 
   frame.addEventListener('pointerleave', () => {
     clearTimeout(pulseTimer);
+    emitXrayState(false);
     targetR = 0;
     targetOp = 0;
     startLoop();
   });
 
-  // Clicking on desktop or tapping on mobile runs an X-Ray circular scan burst safely inscribed inside the portrait frame
+  // Clicking on desktop or tapping on mobile runs a circular X-Ray pulse focused over Parthiv
   frame.addEventListener('click', (e) => {
     clearTimeout(pulseTimer);
-    const rect = frame.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const burstR = Math.min(148, Math.min(rect.width, rect.height) * 0.44);
-    const minXRatio = (burstR + 4) / rect.width;
-    const minYRatio = (burstR + 4) / rect.height;
-    const rawX = (e.clientX - rect.left) / rect.width;
-    const rawY = (e.clientY - rect.top) / rect.height;
-    curX = Math.max(minXRatio, Math.min(1 - minXRatio, rawX));
-    curY = Math.max(minYRatio, Math.min(1 - minYRatio, rawY));
+    frameRect = frame.getBoundingClientRect();
+    if (!frameRect.width || !frameRect.height) return;
+    const raw = pointerToNorm(e);
+    const onBody = isOnSilhouette(raw.nx, raw.ny);
+    const targetPt = onBody ? raw : { nx: 0.5, ny: 0.42 };
+    const burstR = Math.min(144, Math.min(frameRect.width, frameRect.height) * 0.42);
+    const minXRatio = (burstR + 6) / frameRect.width;
+    const minYRatio = (burstR + 6) / frameRect.height;
+    curX = Math.max(minXRatio, Math.min(1 - minXRatio, targetPt.nx));
+    curY = Math.max(minYRatio, Math.min(1 - minYRatio, targetPt.ny));
     smoothX = curX;
     smoothY = curY;
     sfx.playXRay(true);
@@ -332,8 +433,10 @@ function initHeroXrayLens() {
     targetOp = 1;
     startLoop();
     pulseTimer = setTimeout(() => {
-      targetR = e.pointerType === 'mouse' && frame.matches(':hover') ? Math.min(92, Math.max(66, frame.clientWidth * 0.155)) : 0;
-      targetOp = e.pointerType === 'mouse' && frame.matches(':hover') ? 1 : 0;
+      const keepHover = e.pointerType === 'mouse' && frame.matches(':hover') && isOnSilhouette(curX, curY);
+      emitXrayState(keepHover);
+      targetR = keepHover ? Math.min(90, Math.max(64, frameRect.width * 0.15)) : 0;
+      targetOp = keepHover ? 1 : 0;
       startLoop();
     }, 950);
   });

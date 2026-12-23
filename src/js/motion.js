@@ -21,7 +21,7 @@ export function initMotionSystem() {
   }
 
   lenisInstance = new Lenis({
-    lerp: 0.14,
+    lerp: 0.088,
     smoothWheel: true,
     wheelMultiplier: 1.05,
   });
@@ -52,6 +52,7 @@ export function initMotionSystem() {
   initAboutMotion();
   initCounters();
   initWorkAndLabMotion();
+  initImmersiveParallax();
   initFooterMotion();
 
   document.fonts?.ready?.then(() => ScrollTrigger.refresh());
@@ -230,10 +231,12 @@ function initHeroScrollAndPointer() {
       },
     });
 
-    if (nameCol) heroScrollTl.to(nameCol, { x: -48, y: -32, ease: 'none' }, 0);
-    if (introCol) heroScrollTl.to(introCol, { x: 48, y: -42, ease: 'none' }, 0);
-    if (portraitImgEl) heroScrollTl.to(portraitImgEl, { scale: 1.07, y: 24, ease: 'none' }, 0);
-    if (watermark) heroScrollTl.to(watermark, { xPercent: -8, ease: 'none' }, 0);
+    if (nameCol) heroScrollTl.to(nameCol, { x: -58, y: -46, ease: 'none' }, 0);
+    if (introCol) heroScrollTl.to(introCol, { x: 58, y: -62, ease: 'none' }, 0);
+    if (portraitImgEl) heroScrollTl.to(portraitImgEl, { scale: 1.08, y: 42, ease: 'none' }, 0);
+    if (watermark) heroScrollTl.to(watermark, { xPercent: -14, y: 95, scale: 1.08, ease: 'none' }, 0);
+    const eyebrow = hero.querySelector('.hero-eyebrow');
+    if (eyebrow) heroScrollTl.to(eyebrow, { y: -28, opacity: 0.15, ease: 'none' }, 0);
   });
 
   const haloEl = heroStage?.querySelector('.hero-shader-halo');
@@ -398,12 +401,13 @@ function initStoryScrub() {
 }
 
 function initVelocityEffects() {
-  // Bidirectional compositor-driven marquees: top track glides right-to-left (<-),
-  // bottom outline track glides left-to-right (->), never paused on hover and boosted on scroll.
+  // Bidirectional compositor-driven marquees with velocity skew momentum + glide rate
   const band = document.querySelector('[data-marquee-band]');
   if (!band) return;
 
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tracks = Array.from(band.querySelectorAll('.marquee-track'));
+  const skewQuick = prefersReduced ? null : gsap.quickTo(band, 'skewX', { duration: 0.35, ease: 'power3.out' });
   let isHovering = false;
   let boostResetTimer = null;
 
@@ -428,6 +432,7 @@ function initVelocityEffects() {
   band.addEventListener('pointerleave', () => {
     isHovering = false;
     setPlaybackRate(1);
+    skewQuick?.(0);
   });
 
   ScrollTrigger.create({
@@ -436,13 +441,16 @@ function initVelocityEffects() {
     end: 'bottom top',
     onUpdate: (self) => {
       if (isHovering) return;
-      const v = Math.min(1800, Math.abs(self.getVelocity()));
-      const nextRate = 1 + (v / 1800) * 1.35;
-      if (nextRate > 1.08) {
+      const rawV = self.getVelocity();
+      const absV = Math.min(1800, Math.abs(rawV));
+      skewQuick?.(Math.max(-1.6, Math.min(1.6, rawV * 0.0012)));
+      const nextRate = 1 + (absV / 1800) * 1.45;
+      if (nextRate > 1.06) {
         setPlaybackRate(nextRate);
         clearTimeout(boostResetTimer);
         boostResetTimer = setTimeout(() => {
           if (!isHovering) setPlaybackRate(1);
+          skewQuick?.(0);
         }, 160);
       }
     },
@@ -762,28 +770,14 @@ function initCounters() {
 }
 
 function initWorkAndLabMotion() {
-  if (document.querySelector('.phil-pillar')) {
-    gsap.from('.phil-pillar', {
-      y: 18,
-      duration: 0.5,
-      stagger: 0.08,
-      ease: 'power3.out',
-      clearProps: 'transform',
-      scrollTrigger: {
-        trigger: '.philosophy-pillars-strip',
-        start: 'top 88%',
-        once: true,
-      },
-    });
-  }
-
   if (document.querySelector('.cap-track-row')) {
     gsap.from('.cap-track-row', {
-      x: -20,
-      duration: 0.55,
+      x: -22,
+      opacity: 0.35,
+      duration: 0.58,
       stagger: 0.08,
       ease: 'power3.out',
-      clearProps: 'transform',
+      clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.cap-tracks-col',
         start: 'top 86%',
@@ -794,11 +788,12 @@ function initWorkAndLabMotion() {
 
   if (document.querySelector('.vault-row')) {
     gsap.from('.vault-row', {
-      y: 22,
-      duration: 0.52,
+      y: 26,
+      opacity: 0.35,
+      duration: 0.54,
       stagger: 0.065,
       ease: 'power3.out',
-      clearProps: 'transform',
+      clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.work-index-col',
         start: 'top 86%',
@@ -807,28 +802,14 @@ function initWorkAndLabMotion() {
     });
   }
 
-  if (document.querySelector('.skills-bento-card')) {
-    gsap.from('.skills-bento-card', {
-      y: 24,
-      duration: 0.52,
-      stagger: 0.06,
-      ease: 'power3.out',
-      clearProps: 'transform',
-      scrollTrigger: {
-        trigger: '.skills-bento-grid',
-        start: 'top 86%',
-        once: true,
-      },
-    });
-  }
-
   if (document.querySelector('.approach-tab')) {
     gsap.from('.approach-tab', {
-      y: 16,
+      y: 18,
+      opacity: 0.35,
       duration: 0.48,
       stagger: 0.06,
       ease: 'power3.out',
-      clearProps: 'transform',
+      clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '.approach-runway-tabs',
         start: 'top 88%',
@@ -838,22 +819,366 @@ function initWorkAndLabMotion() {
   }
 }
 
+/**
+ * Orchestrates continuous compositor-only multi-plane parallax & depth transitions
+ * across every chapter while preserving sticky layout integrity and 120fps frame pacing.
+ */
+function initImmersiveParallax() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Background monumental section watermarks glide opposite to scroll flow
+  document.querySelectorAll('[data-parallax-watermark]').forEach((mark, idx) => {
+    const host = mark.closest('section');
+    if (!host) return;
+    gsap.fromTo(
+      mark,
+      { xPercent: idx % 2 === 0 ? -12 : 12, y: -28 },
+      {
+        xPercent: idx % 2 === 0 ? 12 : -12,
+        y: 36,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: host,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      }
+    );
+  });
+
+  // Page 02 Story: inner card gently scales/floats without breaking sticky parent column
+  const philCard = document.querySelector('.phil-lens-card');
+  if (philCard) {
+    gsap.fromTo(
+      philCard,
+      { y: 26, scale: 0.96 },
+      {
+        y: 0,
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#story',
+          start: 'top 86%',
+          end: 'top 30%',
+          scrub: true,
+        },
+      }
+    );
+  }
+
+  // Page 04 Capabilities: inner stage focus zoom + ring orbital scroll twist
+  const capStage = document.querySelector('.cap-spatial-stage');
+  const orbitRing = document.querySelector('.spatial-orbit-ring');
+  if (capStage) {
+    gsap.fromTo(
+      capStage,
+      { scale: 0.94, y: 28 },
+      {
+        scale: 1,
+        y: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#capabilities',
+          start: 'top 88%',
+          end: 'top 36%',
+          scrub: true,
+        },
+      }
+    );
+  }
+  if (orbitRing) {
+    gsap.to(orbitRing, {
+      rotation: 90,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#capabilities',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true,
+      },
+    });
+  }
+
+  // Page 05 Work: live exhibition stage subtly rises into crisp lock-on focus
+  const workStage = document.querySelector('.work-live-stage');
+  if (workStage) {
+    gsap.fromTo(
+      workStage,
+      { scale: 0.95, y: 30 },
+      {
+        scale: 1,
+        y: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#work',
+          start: 'top 86%',
+          end: 'top 34%',
+          scrub: true,
+        },
+      }
+    );
+  }
+
+  // Page 07 Approach: oversized numerical marker drifts inside visual pane for depth
+  const approachNum = document.querySelector('[data-approach-num]');
+  const approachShell = document.querySelector('[data-approach-deck]');
+  if (approachShell) {
+    gsap.fromTo(
+      approachShell,
+      { scale: 0.96, y: 32 },
+      {
+        scale: 1,
+        y: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#approach',
+          start: 'top 88%',
+          end: 'top 38%',
+          scrub: true,
+        },
+      }
+    );
+  }
+  if (approachNum) {
+    gsap.fromTo(
+      approachNum,
+      { y: 22 },
+      {
+        y: -22,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#approach',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      }
+    );
+  }
+
+  // Page 08 Motion Lab: stage architectural rise + typographic scroll compression
+  const kineticStage = document.querySelector('[data-kinetic-stage]');
+  const kineticLetters = Array.from(document.querySelectorAll('[data-kinetic-word] span'));
+  if (kineticStage) {
+    gsap.fromTo(
+      kineticStage,
+      { scale: 0.95, y: 34 },
+      {
+        scale: 1,
+        y: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#lab',
+          start: 'top 90%',
+          end: 'top 42%',
+          scrub: true,
+        },
+      }
+    );
+  }
+  if (kineticLetters.length) {
+    const mid = (kineticLetters.length - 1) / 2;
+    gsap.fromTo(
+      kineticLetters,
+      {
+        x: (i) => (i - mid) * 14,
+        y: (i) => (i % 2 === 0 ? -12 : 12),
+        opacity: 0.35,
+      },
+      {
+        x: 0,
+        y: 0,
+        opacity: 1,
+        ease: 'none',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '#lab',
+          start: 'top 88%',
+          end: 'center 55%',
+          scrub: true,
+        },
+      }
+    );
+  }
+
+  // Responsive multi-column parallax depth (Desktop >= 58rem vs Tablet/Mobile)
+  const mm = gsap.matchMedia();
+
+  mm.add('(min-width: 58rem)', () => {
+    // Page 03 About: heavy portrait column vs lighter editorial dossier counter-parallax
+    const aboutVisual = document.querySelector('.about-visual-col');
+    const aboutDossier = document.querySelector('.about-dossier-col');
+    if (aboutVisual) {
+      gsap.fromTo(
+        aboutVisual,
+        { y: 42 },
+        {
+          y: -26,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#about',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+    }
+    if (aboutDossier) {
+      gsap.fromTo(
+        aboutDossier,
+        { y: 14 },
+        {
+          y: -16,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#about',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+    }
+
+    // Page 06 Skills: staggered 3-column Bento parallax speeds (center column travels fastest!)
+    const skillCards = Array.from(document.querySelectorAll('.skills-bento-card'));
+    skillCards.forEach((card, i) => {
+      const col = i % 3;
+      const travel = col === 1 ? 46 : col === 2 ? 26 : 14;
+      gsap.fromTo(
+        card,
+        { y: travel },
+        {
+          y: -travel,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#skills',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+    });
+
+    // Page 09 Contact: split column vertical depth separation
+    const contactLeft = document.querySelector('.contact-left');
+    const contactRight = document.querySelector('.contact-right');
+    if (contactLeft) {
+      gsap.fromTo(
+        contactLeft,
+        { y: 30 },
+        {
+          y: -16,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#contact',
+            start: 'top bottom',
+            end: 'bottom bottom',
+            scrub: true,
+          },
+        }
+      );
+    }
+    if (contactRight) {
+      gsap.fromTo(
+        contactRight,
+        { y: 58 },
+        {
+          y: -24,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#contact',
+            start: 'top bottom',
+            end: 'bottom bottom',
+            scrub: true,
+          },
+        }
+      );
+    }
+  });
+
+  mm.add('(max-width: 57.99rem)', () => {
+    document.querySelectorAll('.skills-bento-card').forEach((card, i) => {
+      gsap.fromTo(
+        card,
+        { y: 26, opacity: 0.45, scale: 0.96 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 94%',
+            end: 'top 62%',
+            scrub: true,
+          },
+        }
+      );
+    });
+  });
+
+  // Footer Parallax Veil & Stamp Orbit
+  const footer = document.querySelector('[data-footer]');
+  const stampRing = document.querySelector('.footer-stamp-ring');
+  const footerCenter = document.querySelector('.footer-center-type');
+  if (footerCenter && footer) {
+    gsap.fromTo(
+      footerCenter,
+      { y: 32, scale: 0.94 },
+      {
+        y: 0,
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: footer,
+          start: 'top bottom',
+          end: 'bottom bottom',
+          scrub: true,
+        },
+      }
+    );
+  }
+  if (stampRing && footer) {
+    gsap.fromTo(
+      stampRing,
+      { rotate: -36 },
+      {
+        rotate: 36,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: footer,
+          start: 'top bottom',
+          end: 'bottom bottom',
+          scrub: true,
+        },
+      }
+    );
+  }
+}
+
 function initFooterMotion() {
   const footer = document.querySelector('[data-footer]');
   const footerWord = document.querySelector('[data-footer-word]');
   if (!footer || !footerWord) return;
 
-  gsap.from(footer, {
-    y: 38,
-    duration: 0.75,
-    ease: 'power3.out',
-    clearProps: 'transform',
-    scrollTrigger: {
-      trigger: footer,
-      start: 'top 92%',
-      once: true,
-    },
-  });
+  gsap.fromTo(
+    footer,
+    { y: 36 },
+    {
+      y: 0,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: footer,
+        start: 'top bottom',
+        end: 'bottom bottom',
+        scrub: true,
+      },
+    }
+  );
 
   gsap.from(footerWord.querySelectorAll('.k-char'), {
     y: 22,

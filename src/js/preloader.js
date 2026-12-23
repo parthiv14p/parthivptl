@@ -1,19 +1,17 @@
 import gsap from 'gsap';
 import { sfx } from './sfx.js';
 
-const QUIPS = [
-  { at: 0, text: 'WARMING THREE.JS SHADERS & BREWING CHAI...', chai: 'CHAI ENGINE: BREWING' },
-  { at: 26, text: 'CLOSING 14 STACKOVERFLOW TABS QUIETLY...', chai: 'CHAI ENGINE: STEEPING' },
-  { at: 54, text: 'REMOVING BORING RESUME TEMPLATES...', chai: 'CHAI ENGINE: STEADY' },
-  { at: 82, text: 'CONCEPT -> REALITY // READY TO LAUNCH.', chai: 'CHAI ENGINE: FULL TANK ✓' },
+const PHASES = [
+  { at: 0, text: '01 // INITIALIZING CANVAS' },
+  { at: 38, text: '02 // CALIBRATING MOTION' },
+  { at: 78, text: '03 // STUDIO READY' },
 ];
 
 /**
- * Full-Viewport Pop-Art Bold Stripes & Chai Boost Preloader (#05):
- * - Bold slanted Acid Gold / Obsidian / Cream Ivory geometric stripes
- * - Split-contrast "PARTHIV" display lockup + "loading reality..." serif script
- * - Custom vector Masala Chai cup + interactive "TAP CHAI +25%" boost
- * - 000%–100% tabular counter + ruled bottom gauge + multi-ribbon diagonal exit wipe
+ * Minimal & Aesthetic Studio Aperture Preloader:
+ * - Deep matte Obsidian (#09090b) stage with generous negative space
+ * - Editorial masked wordmark + hairline Acid Gold luminosity filament
+ * - Compositor-only transform & opacity + dual-shutter horizon reveal
  */
 export function runCrazyPreloader(onRevealStart) {
   const root = document.querySelector('[data-preloader]');
@@ -27,55 +25,70 @@ export function runCrazyPreloader(onRevealStart) {
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = root.querySelector('[data-preloader-stage]');
-  const exitCurtain = root.querySelector('[data-preloader-exit]');
-  const bands = Array.from(root.querySelectorAll('.pp-band'));
+  const topShutter = root.querySelector('[data-preloader-top]');
+  const bottomShutter = root.querySelector('[data-preloader-bottom]');
+  const eyebrowEl = root.querySelector('[data-preloader-eyebrow]');
+  const wordmarkEl = root.querySelector('[data-preloader-wordmark]');
   const countEl = root.querySelector('[data-preloader-count]');
-  const quipEl = root.querySelector('[data-preloader-quip]');
-  const chaiEl = root.querySelector('[data-preloader-chai]');
-  const tabsEl = root.querySelector('[data-pp-tabs]');
+  const phaseEl = root.querySelector('[data-preloader-phase]');
+  const railEl = root.querySelector('[data-preloader-rail]');
   const barEl = root.querySelector('[data-preloader-bar]');
-  const cupEl = root.querySelector('[data-preloader-cup]');
-  const boostBtn = root.querySelector('[data-preloader-boost]');
+  const dotEl = root.querySelector('[data-preloader-dot]');
   const skipBtn = root.querySelector('[data-preloader-skip]');
 
   let dismissed = false;
   let rafId = null;
   let lastProgress = 0;
-  let boostOffset = 0;
-  let boostCount = 0;
   let assetsDone = false;
   let progressDone = false;
+  let railWidth = railEl?.clientWidth || 320;
   const startTime = performance.now();
-  const BASE_DURATION_MS = 1850;
+  const BASE_DURATION_MS = 1380;
+
+  const measureRail = () => {
+    railWidth = railEl?.clientWidth || 320;
+  };
+  window.addEventListener('resize', measureRail, { passive: true });
+
+  // Staggered masked baseline entrance for typography
+  if (!prefersReduced) {
+    gsap.from([eyebrowEl, wordmarkEl].filter(Boolean), {
+      yPercent: 115,
+      opacity: 0,
+      duration: 0.72,
+      stagger: 0.08,
+      ease: 'expo.out',
+      clearProps: 'transform',
+    });
+  }
 
   function renderProgress(rawPct) {
     const pct = Math.min(100, Math.max(0, rawPct));
     const rounded = Math.round(pct);
+    const ratio = pct / 100;
 
-    if (countEl) countEl.textContent = `${String(rounded).padStart(3, '0')}%`;
-    if (barEl) barEl.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
+    if (countEl) countEl.textContent = String(rounded).padStart(3, '0');
+    if (barEl) barEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    if (dotEl) dotEl.style.transform = `translate3d(${(ratio * railWidth).toFixed(1)}px, -50%, 0)`;
 
-    if (tabsEl && boostCount === 0) {
-      const tabs = Math.max(2, Math.min(14, Math.round(4 + (pct / 100) * 10)));
-      tabsEl.textContent = String(tabs).padStart(2, '0');
+    let activePhase = PHASES[0];
+    for (const p of PHASES) {
+      if (rounded >= p.at) activePhase = p;
     }
-
-    let activeQuip = QUIPS[0];
-    for (const q of QUIPS) {
-      if (rounded >= q.at) activeQuip = q;
-    }
-    if (quipEl && quipEl.textContent !== activeQuip.text) {
-      quipEl.textContent = activeQuip.text;
-    }
-    if (chaiEl && boostCount === 0 && chaiEl.textContent !== activeQuip.chai) {
-      chaiEl.textContent = activeQuip.chai;
-      chaiEl.dataset.chaiTone = rounded >= 82 ? 'ready' : 'normal';
+    if (phaseEl && phaseEl.textContent !== activePhase.text) {
+      phaseEl.textContent = activePhase.text;
     }
   }
 
   const onKeyDown = (e) => {
     if (!dismissed && e.key === 'Escape') finishExit(true);
   };
+
+  function cleanup() {
+    window.removeEventListener('resize', measureRail);
+    document.removeEventListener('keydown', onKeyDown);
+    root.remove();
+  }
 
   function finishExit(immediate = false) {
     if (dismissed) return;
@@ -88,62 +101,61 @@ export function runCrazyPreloader(onRevealStart) {
 
     if (prefersReduced) {
       root.style.pointerEvents = 'none';
-      root.style.transition = 'opacity 0.28s ease';
+      root.style.transition = 'opacity 0.25s ease';
       root.style.opacity = '0';
       onRevealStart?.();
-      setTimeout(() => root.remove(), immediate ? 160 : 300);
+      setTimeout(cleanup, immediate ? 140 : 280);
       return;
     }
 
-    const tl = gsap.timeline({
-      onComplete: () => root.remove(),
-    });
-
-    const leadOut = immediate ? 0.14 : 0.24;
-    const bandDur = immediate ? 0.36 : 0.56;
-
-    if (exitCurtain) exitCurtain.style.opacity = '1';
+    root.style.pointerEvents = 'none';
+    const tl = gsap.timeline({ onComplete: cleanup });
+    const fadeDur = immediate ? 0.14 : 0.24;
+    const splitDur = immediate ? 0.36 : 0.56;
 
     tl.to(
-      ['.pp-top-rail', '.pp-title-col', '.pp-collage-col', '.pp-ruler-dock'],
+      ['.ml-above-line', '.ml-below-line', '.ml-top-bar', '.ml-bottom-bar'],
       {
-        opacity: 0,
         y: -14,
-        duration: leadOut,
-        stagger: 0.025,
+        opacity: 0,
+        duration: fadeDur,
+        stagger: 0.02,
         ease: 'power2.in',
       },
       0
-    );
-
-    if (bands.length) {
-      bands.forEach((band, i) => {
-        const dir = i % 2 === 0 ? 1 : -1;
-        tl.to(
-          band,
-          {
-            xPercent: dir * 120,
-            yPercent: -dir * 45,
-            duration: bandDur,
-            ease: 'expo.inOut',
-          },
-          0.08 + i * 0.032
-        );
-      });
-    }
-
-    tl.set(stage, { background: 'transparent' }, 0.16)
+    )
+      .to(
+        railEl,
+        {
+          scaleX: 1.06,
+          opacity: 0,
+          duration: fadeDur + 0.06,
+          ease: 'power2.inOut',
+        },
+        0.04
+      )
+      .set(root, { backgroundColor: 'transparent' }, 0.12)
+      .set(stage, { opacity: 0 }, 0.22)
       .add(() => {
         onRevealStart?.();
-      }, immediate ? 0.18 : 0.28)
+      }, immediate ? 0.14 : 0.24)
       .to(
-        exitCurtain,
+        topShutter,
         {
-          opacity: 0,
-          duration: immediate ? 0.22 : 0.34,
-          ease: 'power2.out',
+          yPercent: -102,
+          duration: splitDur,
+          ease: 'expo.inOut',
         },
-        immediate ? 0.24 : 0.38
+        immediate ? 0.12 : 0.2
+      )
+      .to(
+        bottomShutter,
+        {
+          yPercent: 102,
+          duration: splitDur,
+          ease: 'expo.inOut',
+        },
+        immediate ? 0.12 : 0.2
       );
   }
 
@@ -153,18 +165,17 @@ export function runCrazyPreloader(onRevealStart) {
     }
   }
 
-  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
 
   function tick(now) {
     if (dismissed) return;
     const elapsedRatio = Math.min(1, (now - startTime) / BASE_DURATION_MS);
-    const natural = easeInOutCubic(elapsedRatio) * 100;
-    const combined = Math.min(100, Math.max(lastProgress, natural + boostOffset));
-    lastProgress = combined;
+    const natural = easeOutQuart(elapsedRatio) * 100;
+    lastProgress = Math.min(100, Math.max(lastProgress, natural));
 
-    renderProgress(combined);
+    renderProgress(lastProgress);
 
-    if (combined >= 99.6) {
+    if (lastProgress >= 99.6) {
       renderProgress(100);
       progressDone = true;
       tryFinish();
@@ -186,7 +197,7 @@ export function runCrazyPreloader(onRevealStart) {
 
   Promise.race([
     Promise.all([document.fonts?.ready || Promise.resolve(), heroReady]),
-    new Promise((resolve) => setTimeout(resolve, 1350)),
+    new Promise((resolve) => setTimeout(resolve, 1100)),
   ]).then(() => {
     assetsDone = true;
     tryFinish();
@@ -198,50 +209,12 @@ export function runCrazyPreloader(onRevealStart) {
       progressDone = true;
       finishExit(false);
     }
-  }, 3800);
+  }, 2700);
 
-  boostBtn?.addEventListener('click', () => {
-    if (dismissed) return;
-    boostCount += 1;
-    boostOffset += 25;
-    sfx.playTick(560 + boostCount * 115);
-
-    if (chaiEl) {
-      chaiEl.textContent = `CHAI BOOST ×${boostCount + 1} ⚡`;
-      chaiEl.dataset.chaiTone = 'ready';
-    }
-    if (tabsEl) {
-      tabsEl.textContent = String(14 + boostCount * 3);
-    }
-
-    if (cupEl && !prefersReduced) {
-      cupEl.classList.add('is-boosted');
-      gsap.fromTo(
-        cupEl,
-        { scale: 0.88, rotate: -7 },
-        {
-          scale: 1,
-          rotate: 0,
-          duration: 0.45,
-          ease: 'elastic.out(1, 0.45)',
-          onComplete: () => cupEl.classList.remove('is-boosted'),
-        }
-      );
-    }
-
-    const next = Math.min(100, lastProgress + 25);
-    lastProgress = next;
-    renderProgress(next);
-
-    if (next >= 100) {
-      assetsDone = true;
-      progressDone = true;
-      sfx.playChord();
-      finishExit(true);
-    }
+  skipBtn?.addEventListener('click', () => {
+    sfx.playTick(640);
+    finishExit(true);
   });
-
-  skipBtn?.addEventListener('click', () => finishExit(true));
   document.addEventListener('keydown', onKeyDown);
 
   renderProgress(0);
