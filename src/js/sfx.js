@@ -289,6 +289,32 @@ class StudioSfxEngine {
       });
     });
   }
+
+  playSynthNote(freq = 523.25, wave = 'triangle', duration = 0.2, gainPeak = 0.24) {
+    this.#withReadyCtx((ctx) => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(freq * 4.2, now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 1.15), now + duration);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.master);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    });
+  }
 }
 
 export const sfx = new StudioSfxEngine();

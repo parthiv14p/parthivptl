@@ -335,7 +335,9 @@
   <div class="preloader ml-preloader" data-preloader role="dialog" aria-modal="true" aria-label="Studio loading screen">
     <div class="ml-shutter ml-shutter-top" data-preloader-top aria-hidden="true"></div>
     <div class="ml-shutter ml-shutter-bottom" data-preloader-bottom aria-hidden="true"></div>
-    <div class="ml-ambient-glow" aria-hidden="true"></div>
+    <div class="ml-horizon-blade" data-preloader-blade aria-hidden="true"></div>
+    <div class="ml-ambient-glow" data-preloader-glow aria-hidden="true"></div>
+    <div class="ml-grid-hairlines" aria-hidden="true"></div>
 
     <div class="preloader-stage ml-stage" data-preloader-stage>
       <header class="ml-top-bar">
@@ -343,13 +345,29 @@
           <span class="ml-status-dot" aria-hidden="true"></span>
           <span class="mono-tag ml-brand">PARTHIV.dev</span>
         </div>
-        <button type="button" class="ml-skip mono-tag" data-preloader-skip>SKIP INTRO &rarr;</button>
+        <div class="ml-top-actions">
+          <span class="ml-cal-group mono-tag" aria-hidden="true">
+            <span class="ml-cal-chip" data-cal-step="0">CORE</span>
+            <span class="ml-cal-chip" data-cal-step="1">120HZ</span>
+            <span class="ml-cal-chip" data-cal-step="2">LAB</span>
+          </span>
+          <button type="button" class="ml-skip mono-tag" data-preloader-skip>SKIP INTRO &rarr;</button>
+        </div>
       </header>
 
-      <div class="ml-centerpiece">
+      <div class="ml-centerpiece" data-preloader-center>
         <div class="ml-above-line">
-          <div class="ml-eyebrow-mask">
-            <p class="mono-tag ml-eyebrow" data-preloader-eyebrow>CREATIVE DEVELOPER &middot; DIGITAL PRODUCT BUILDER</p>
+          <div class="ml-crest-row">
+            <svg class="ml-orbital-svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+              <circle class="ml-ring-track" cx="24" cy="24" r="19" fill="none" stroke-width="1.25" />
+              <circle class="ml-ring-fill" data-preloader-ring cx="24" cy="24" r="19" fill="none" stroke-width="1.75" stroke-dasharray="119.38" stroke-dashoffset="119.38" stroke-linecap="round" />
+              <line class="ml-ring-axis" x1="24" y1="1.5" x2="24" y2="7.5" stroke-width="1.25" />
+              <line class="ml-ring-axis" x1="24" y1="40.5" x2="24" y2="46.5" stroke-width="1.25" />
+              <circle cx="24" cy="24" r="2.2" fill="#fec504" />
+            </svg>
+            <div class="ml-eyebrow-mask">
+              <p class="mono-tag ml-eyebrow" data-preloader-eyebrow>CREATIVE DEVELOPER &middot; DIGITAL PRODUCT BUILDER</p>
+            </div>
           </div>
           <div class="ml-title-mask">
             <div class="ml-wordmark" data-preloader-wordmark aria-label="Parthiv Patel">
@@ -367,7 +385,10 @@
         </div>
 
         <div class="ml-below-line">
-          <p class="ml-phase mono-tag" data-preloader-phase aria-live="polite">01 // INITIALIZING CANVAS</p>
+          <div class="ml-phase-stack">
+            <p class="ml-phase mono-tag" data-preloader-phase aria-live="polite">01 // INITIALIZING CANVAS</p>
+            <span class="ml-interact-hint mono-tag" aria-hidden="true">MOVE CURSOR TO TEST LIGHT FIELD</span>
+          </div>
           <div class="ml-counter-wrap" aria-label="Loading percentage">
             <span class="ml-count" data-preloader-count>000</span>
             <span class="ml-pct mono-tag">%</span>
@@ -377,6 +398,7 @@
 
       <footer class="ml-bottom-bar mono-tag" aria-hidden="true">
         <span>PATAN &middot; IN</span>
+        <span>ATELIER ENGINE // v2.6</span>
         <span>FOLIO // 2026</span>
       </footer>
     </div>
@@ -1423,57 +1445,112 @@
     </section>
 
     <!-- ================================================================
-         PAGE 08: MOTION PLAYGROUND (Precision Typography Synthesizer)
+         PAGE 08: INTERACTIVE STUDIO LAB (Particle Morph · Gravity · Beat Synth)
          ================================================================ -->
-    <section id="lab" class="lab-section" data-section-theme="dark" data-chapter="08 / MOTION LAB" aria-labelledby="lab-heading">
+    <section id="lab" class="lab-section" data-section-theme="dark" data-chapter="08 / STUDIO LAB" aria-labelledby="lab-heading">
       <div class="container">
         <div class="section-header-row">
-          <span class="mono-tag accent-gold">08 // INTERACTIVE PLAYGROUND</span>
-          <span class="mono-tag muted-light" data-lab-telemetry>FORCE: 0.00 // CURSOR: READY</span>
+          <span class="mono-tag accent-gold">08 // INTERACTIVE STUDIO LAB</span>
+          <span class="mono-tag muted-light" data-lab-telemetry>MODE: PARTICLE MORPH // 360 NODES</span>
         </div>
 
-        <div class="lab-top-row">
-          <h2 id="lab-heading" class="section-heading" data-hover-chars aria-label="Play with interactive typography.">
-            <span data-split-chars>PLAY WITH THE </span><em class="serif-italic accent-gold" data-split-chars>physics.</em>
+        <div class="lab-top-row" data-lab-topbar>
+          <h2 id="lab-heading" class="section-heading" data-hover-chars aria-label="Switch modes and stress-test the engine.">
+            <span data-split-chars>PLAY INSIDE THE </span><em class="serif-italic accent-gold" data-split-chars>engine.</em>
           </h2>
-          <p class="lab-sub mono-tag">SYNTHESIZER · ZERO-LAG COMPOSITOR PHYSICS</p>
+          <p class="lab-sub mono-tag">3 LIVE ACTIVITIES · PARTICLE MORPH · ORBIT PHYSICS · WEB AUDIO SYNTH</p>
         </div>
 
-        <div class="kinetic-stage" data-kinetic-stage>
+        <div class="kinetic-stage lab-arena" data-kinetic-stage data-lab-activity="morph">
           <div class="stage-crosshair stage-ch-tl" aria-hidden="true"></div>
           <div class="stage-crosshair stage-ch-tr" aria-hidden="true"></div>
           <div class="stage-crosshair stage-ch-bl" aria-hidden="true"></div>
           <div class="stage-crosshair stage-ch-br" aria-hidden="true"></div>
 
-          <div class="kinetic-bar">
-            <div class="kinetic-controls" role="group" aria-label="Kinetic typography effect mode">
-              <button type="button" class="mode-btn is-active" data-physics-mode="wave" aria-pressed="true">Elastic Wave</button>
-              <button type="button" class="mode-btn" data-physics-mode="repel" aria-pressed="false">Magnetic Repel</button>
-              <button type="button" class="mode-btn" data-physics-mode="skew" aria-pressed="false">Editorial Skew</button>
-              <button type="button" class="mode-btn" data-physics-mode="vortex" aria-pressed="false">Vortex Orbit</button>
+          <!-- Top Activity Switcher (Accessible Tablist) -->
+          <div class="lab-activity-bar">
+            <div class="lab-tablist" role="tablist" aria-label="Choose interactive playground activity">
+              <button type="button" role="tab" id="lab-tab-morph" class="lab-tab is-active" data-lab-tab="morph" aria-selected="true" tabindex="0">
+                <span class="lab-tab-num">01</span>
+                <span class="lab-tab-full">Particle Morph</span>
+                <span class="lab-tab-short">Morph</span>
+              </button>
+              <button type="button" role="tab" id="lab-tab-orbit" class="lab-tab" data-lab-tab="orbit" aria-selected="false" tabindex="-1">
+                <span class="lab-tab-num">02</span>
+                <span class="lab-tab-full">Gravity Orbits</span>
+                <span class="lab-tab-short">Orbits</span>
+              </button>
+              <button type="button" role="tab" id="lab-tab-synth" class="lab-tab" data-lab-tab="synth" aria-selected="false" tabindex="-1">
+                <span class="lab-tab-num">03</span>
+                <span class="lab-tab-full">Beat Synth</span>
+                <span class="lab-tab-short">Synth</span>
+              </button>
+            </div>
+            <span class="lab-fps-pill mono-tag" data-lab-mode-status>INTERACTIVE CANVAS</span>
+          </div>
+
+          <!-- Contextual Toolbar per Activity -->
+          <div class="lab-subbar">
+            <!-- Panel 01 Controls: Particle Morph -->
+            <div class="lab-panel-controls" role="tabpanel" aria-labelledby="lab-tab-morph" data-lab-panel="morph">
+              <div class="kinetic-controls" role="group" aria-label="Particle force field mode">
+                <button type="button" class="mode-btn is-active" data-physics-mode="wave" aria-pressed="true">Wave Field</button>
+                <button type="button" class="mode-btn" data-physics-mode="repel" aria-pressed="false">Magnet Repel</button>
+                <button type="button" class="mode-btn" data-physics-mode="vortex" aria-pressed="false">Swirl Vortex</button>
+              </div>
+
+              <div class="kinetic-words-switch" role="group" aria-label="Choose typographic particle target">
+                <button type="button" class="word-chip is-active" data-word-choice="PARTHIV" aria-pressed="true">PARTHIV</button>
+                <button type="button" class="word-chip" data-word-choice="UDAAN" aria-pressed="false">UDAAN</button>
+                <button type="button" class="word-chip" data-word-choice="KAVIQ" aria-pressed="false">KAVIQ</button>
+                <button type="button" class="word-chip" data-word-choice="DCODE" aria-pressed="false">DCODE</button>
+                <input
+                  type="text"
+                  class="lab-custom-input mono-tag"
+                  data-lab-custom-word
+                  maxlength="12"
+                  placeholder="TYPE WORD..."
+                  aria-label="Enter custom word to morph particles"
+                >
+              </div>
             </div>
 
-            <div class="kinetic-words-switch" role="group" aria-label="Choose playground word">
-              <button type="button" class="word-chip is-active" data-word-choice="PARTHIV" aria-pressed="true">PARTHIV</button>
-              <button type="button" class="word-chip" data-word-choice="UDAAN" aria-pressed="false">UDAAN</button>
-              <button type="button" class="word-chip" data-word-choice="KAVIQ" aria-pressed="false">KAVIQ</button>
-              <button type="button" class="word-chip" data-word-choice="DCODE" aria-pressed="false">DCODE</button>
-              <input
-                type="text"
-                class="lab-custom-input mono-tag"
-                data-lab-custom-word
-                maxlength="12"
-                placeholder="TYPE WORD..."
-                aria-label="Enter custom word for kinetic physics playground"
-              >
+            <!-- Panel 02 Controls: Gravity Orbits -->
+            <div class="lab-panel-controls" role="tabpanel" aria-labelledby="lab-tab-orbit" data-lab-panel="orbit" hidden>
+              <div class="kinetic-controls" role="group" aria-label="Orbital formation presets">
+                <button type="button" class="mode-btn is-active" data-orbit-preset="binary" aria-pressed="true">Binary Stars</button>
+                <button type="button" class="mode-btn" data-orbit-preset="trinity" aria-pressed="false">Triple Core</button>
+                <button type="button" class="mode-btn" data-orbit-add>+ Add Well</button>
+                <button type="button" class="word-chip" data-orbit-clear>Clear Wells</button>
+              </div>
+              <span class="mono-tag lab-subbar-note" data-orbit-counter>ACTIVE WELLS: 02 // CLICK CANVAS TO SPAWN</span>
+            </div>
+
+            <!-- Panel 03 Controls: Beat Synth -->
+            <div class="lab-panel-controls" role="tabpanel" aria-labelledby="lab-tab-synth" data-lab-panel="synth" hidden>
+              <div class="kinetic-controls" role="group" aria-label="Beat synthesizer transport and patterns">
+                <button type="button" class="mode-btn is-active" data-synth-toggle aria-pressed="true">Pause Pulse</button>
+                <button type="button" class="word-chip is-active" data-synth-preset="pulse" aria-pressed="true">Launch Pulse</button>
+                <button type="button" class="word-chip" data-synth-preset="ambient" aria-pressed="false">Focus Drift</button>
+                <button type="button" class="word-chip" data-synth-preset="clear" aria-pressed="false">Clear Grid</button>
+              </div>
+              <button type="button" class="word-chip" data-synth-bpm aria-label="Cycle synth tempo">TEMPO: 118 BPM</button>
             </div>
           </div>
 
-          <div class="kinetic-canvas-word" data-kinetic-word aria-label="Interactive word PARTHIV" tabindex="0">
-            <span aria-hidden="true">P</span><span aria-hidden="true">A</span><span aria-hidden="true">R</span><span aria-hidden="true">T</span><span aria-hidden="true">H</span><span aria-hidden="true">I</span><span aria-hidden="true">V</span>
+          <!-- Shared High-DPI Arena Stage -->
+          <div class="lab-canvas-shell" data-lab-canvas-shell>
+            <canvas class="lab-canvas" data-lab-canvas aria-label="Interactive physics and audio visualizer canvas"></canvas>
+
+            <!-- Tactile Matrix Overlay when Activity 03 (Beat Synth) is active -->
+            <div class="lab-seq-overlay" data-seq-panel hidden aria-label="8 by 4 interactive step sequencer">
+              <div class="lab-seq-grid" data-seq-grid></div>
+            </div>
           </div>
 
-          <p class="kinetic-hint mono-tag">GLIDE CURSOR ACROSS GLYPHS OR CLICK TO TRIGGER ELASTIC CHORD BURST</p>
+          <p class="kinetic-hint mono-tag" data-lab-hint aria-live="polite">
+            GLIDE OR DRAG ACROSS THE PARTICLE FIELD &middot; CLICK OR TAP FOR RADIAL SHOCKWAVE
+          </p>
         </div>
       </div>
     </section>

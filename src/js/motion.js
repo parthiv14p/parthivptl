@@ -1058,13 +1058,13 @@ function initImmersiveParallax() {
     );
   }
 
-  // Page 08 Motion Lab: aperture clip expansion + typographic scroll wave convergence
+  // Page 08 Studio Lab: aperture clip expansion + top-row horizontal glide
   const kineticStage = document.querySelector('[data-kinetic-stage]');
-  const kineticLetters = Array.from(document.querySelectorAll('[data-kinetic-word] span'));
+  const labTopbar = document.querySelector('[data-lab-topbar]');
   if (kineticStage) {
     gsap.fromTo(
       kineticStage,
-      { scale: 0.92, y: 44, clipPath: 'inset(3% 5% 3% 5% round 1.5rem)' },
+      { scale: 0.94, y: 40, clipPath: 'inset(3% 4% 3% 4% round 1.5rem)' },
       {
         scale: 1,
         y: 0,
@@ -1080,25 +1080,19 @@ function initImmersiveParallax() {
       }
     );
   }
-  if (kineticLetters.length) {
-    const mid = (kineticLetters.length - 1) / 2;
+  if (labTopbar) {
     gsap.fromTo(
-      kineticLetters,
+      labTopbar,
+      { y: 24, opacity: 0.72 },
       {
-        x: (i) => (i - mid) * 18,
-        y: (i) => (i % 2 === 0 ? -16 : 16),
-        opacity: 0.32,
-      },
-      {
-        x: 0,
         y: 0,
         opacity: 1,
         ease: 'none',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: '#lab',
-          start: 'top 88%',
-          end: 'center 56%',
+          start: 'top 92%',
+          end: 'top 56%',
           scrub: true,
         },
       }
