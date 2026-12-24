@@ -58,9 +58,12 @@ export function initMotionSystem() {
   initPaperAmbienceMotion();
   initStoryScrub();
   initVelocityEffects();
+  initKineticHeadings();
+  initSkillsChipCascade();
   initAboutMotion();
   initCounters();
   initWorkAndLabMotion();
+  initContactTerminalMotion();
   initImmersiveParallax();
   initFooterMotion();
 
@@ -417,6 +420,62 @@ function initStoryScrub() {
       },
     });
   }
+}
+
+/**
+ * Kinetic editorial headings: every dark-section `section-heading` gets a
+ * clip-masked character rise on entry plus a scroll-scrubbed counter-drift
+ * across the section's scroll span. Runs on chars produced by text-split.js.
+ * Skipped entirely under prefers-reduced-motion.
+ */
+function initKineticHeadings() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const headings = document.querySelectorAll(
+    '#capabilities .section-heading, #work .section-heading, #lab .section-heading, #approach .section-heading'
+  );
+
+  headings.forEach((heading) => {
+    const chars = Array.from(heading.querySelectorAll('.k-char'));
+    if (!chars.length) return;
+
+    const emChars = chars.filter((c) => c.closest('em'));
+    const mainChars = chars.filter((c) => !c.closest('em'));
+
+    const groups = emChars.length && mainChars.length ? [mainChars, emChars] : [chars];
+
+    groups.forEach((group, gi) => {
+      gsap.from(group, {
+        yPercent: 118,
+        rotate: 2.5,
+        duration: 0.9,
+        stagger: 0.016 + gi * 0.05,
+        ease: 'expo.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: heading,
+          start: 'top 86%',
+          toggleActions: 'play none none reverse',
+        },
+      });
+    });
+
+    // Scrubbed vertical counter-drift so the type keeps breathing while scrolling
+    gsap.fromTo(
+      heading,
+      { y: 26 },
+      {
+        y: -26,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heading.closest('section'),
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      }
+    );
+  });
 }
 
 function initVelocityEffects() {
@@ -835,6 +894,169 @@ function initWorkAndLabMotion() {
         trigger: '.approach-runway-tabs',
         start: 'top 88%',
         once: true,
+      },
+    });
+  }
+}
+
+/**
+ * Page 06 Skills: stack chips cascade into their bento cards with a brand-color
+ * flash, and the inspector dock note illuminates word-by-word as the grid enters.
+ */
+function initSkillsChipCascade() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const skills = document.querySelector('#skills');
+  if (!skills) return;
+
+  skills.querySelectorAll('.skills-bento-card').forEach((card) => {
+    const chips = card.querySelectorAll('.skill-chip');
+    if (!chips.length) return;
+
+    ScrollTrigger.create({
+      trigger: card,
+      start: 'top 84%',
+      once: true,
+      onEnter: () => {
+        chips.forEach((chip, i) => {
+          gsap.from(chip, {
+            y: 16,
+            scale: 0.9,
+            opacity: 0,
+            duration: 0.5,
+            delay: i * 0.07,
+            ease: 'back.out(1.7)',
+            clearProps: 'transform,opacity',
+          });
+        });
+      },
+    });
+  });
+
+  const dockNote = skills.querySelector('[data-stack-note]');
+  if (dockNote) {
+    const words = dockNote.textContent.trim().split(/\s+/);
+    dockNote.innerHTML = words
+      .map((w) => `<span class="dock-note-word">${w}</span>`)
+      .join(' ');
+    gsap.fromTo(
+      dockNote.querySelectorAll('.dock-note-word'),
+      { opacity: 0.2, y: 6 },
+      {
+        opacity: 1,
+        y: 0,
+        stagger: 0.035,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.skills-top-header',
+          start: 'top 88%',
+          end: 'top 42%',
+          scrub: true,
+        },
+      }
+    );
+  }
+}
+
+/**
+ * Page 09 Contact: commission-desk choreography.
+ * Left editorial column cascades in; the brief terminal "boots" — header,
+ * fields and submit stagger like a console powering on, then a single gold
+ * scanline sweep crosses the terminal shell. Scrubbed ambient gold halo
+ * drifts behind the form while the section is in view.
+ */
+function initContactTerminalMotion() {
+  const contact = document.querySelector('#contact');
+  if (!contact) return;
+
+  const statusItems = contact.querySelectorAll('.contact-status-strip > *');
+  const leftItems = contact.querySelectorAll(
+    '.contact-left > .contact-title, .contact-left > .contact-lead, .contact-left > .scope-picker-block, .contact-left > .copy-email-row, .contact-left > .social-links-row'
+  );
+  const terminal = contact.querySelector('.contact-form');
+  const terminalHead = terminal?.querySelector('.terminal-head');
+  const fields = terminal ? Array.from(terminal.querySelectorAll('.form-field')) : [];
+  const submitBtn = terminal?.querySelector('.submit-btn');
+  const terminalDots = terminal?.querySelectorAll('.terminal-dots span');
+
+  if (statusItems.length) {
+    gsap.from(statusItems, {
+      y: -14,
+      opacity: 0,
+      duration: 0.5,
+      stagger: 0.09,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: contact, start: 'top 78%', toggleActions: 'play none none reverse' },
+    });
+  }
+
+  if (leftItems.length) {
+    gsap.from(leftItems, {
+      y: 30,
+      opacity: 0,
+      duration: 0.7,
+      stagger: 0.09,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: '.contact-grid', start: 'top 80%', toggleActions: 'play none none reverse' },
+    });
+  }
+
+  if (terminal && fields.length) {
+    const bootTl = gsap.timeline({
+      paused: true,
+      defaults: { ease: 'power3.out' },
+    });
+
+    if (terminalHead) {
+      bootTl.from(terminalHead, { y: -12, opacity: 0, duration: 0.4, clearProps: 'transform,opacity' });
+    }
+    if (terminalDots?.length) {
+      bootTl.from(
+        terminalDots,
+        { scale: 0, duration: 0.3, stagger: 0.07, ease: 'back.out(2.4)', clearProps: 'transform' },
+        0.15
+      );
+    }
+    fields.forEach((field, i) => {
+      bootTl.from(
+        field,
+        { y: 18, opacity: 0, duration: 0.45, clearProps: 'transform,opacity' },
+        0.22 + i * 0.13
+      );
+    });
+    if (submitBtn) {
+      bootTl.from(
+        submitBtn,
+        { y: 14, opacity: 0, scale: 0.96, duration: 0.5, clearProps: 'transform,opacity' },
+        0.22 + fields.length * 0.13
+      );
+    }
+
+    // One-shot gold scanline sweep across the terminal shell after boot
+    const scanline = document.createElement('span');
+    scanline.className = 'terminal-scanline';
+    scanline.setAttribute('aria-hidden', 'true');
+    terminal.appendChild(scanline);
+
+    ScrollTrigger.create({
+      trigger: terminal,
+      start: 'top 76%',
+      once: true,
+      onEnter: () => {
+        bootTl.play();
+        gsap.fromTo(
+          scanline,
+          { yPercent: -140, opacity: 0.85 },
+          {
+            yPercent: 950,
+            duration: 1.15,
+            ease: 'power2.inOut',
+            delay: 0.55,
+            onComplete: () => scanline.remove(),
+          }
+        );
       },
     });
   }

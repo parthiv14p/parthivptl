@@ -150,6 +150,15 @@
     text-wrap: balance;
   }
 
+  /* Kinetic heading reveal: clip each word so char rises emerge from a mask line */
+  .section-heading .k-word {
+    display: inline-block;
+    overflow: clip;
+    vertical-align: bottom;
+    padding-block-end: 0.08em;
+    margin-block-end: -0.08em;
+  }
+
   .section-header-row {
     display: flex;
     flex-wrap: wrap;
@@ -5307,6 +5316,16 @@
     margin-block-end: clamp(2.5rem, 4.5vw, 3.75rem);
   }
 
+  .skills-inspector-dock,
+  .stack-inspector-dock {
+    position: relative;
+  }
+
+  .dock-note-word {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+
   .stack-inspector-dock {
     padding: 0.95rem 1.25rem;
     border-radius: 1rem;
@@ -6430,6 +6449,28 @@
     flex-direction: column;
     gap: 1.15rem;
     box-shadow: 0 24px 60px rgb(13 13 13 / 0.2);
+    position: relative;
+    overflow: clip;
+  }
+
+  /* One-shot gold scanline sweep during terminal boot (element appended by GSAP) */
+  .terminal-scanline {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(254 197 4 / 0.25) 18%,
+      rgb(254 197 4 / 0.9) 50%,
+      rgb(254 197 4 / 0.25) 82%,
+      transparent 100%
+    );
+    box-shadow: 0 0 18px rgb(254 197 4 / 0.45);
+    pointer-events: none;
+    z-index: 3;
   }
 
   .hp-field {
