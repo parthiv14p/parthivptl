@@ -45,3 +45,9 @@ npm run preview  # Preview compiled production build locally
 - **LinkedIn:** https://www.linkedin.com/in/parthiv-patel-40ba063a3
 - **X:** https://x.com/Parthivp17
 - **Instagram:** https://www.instagram.com/parthiv_ptl14
+
+## Project pages and visits
+
+- Every project has its own page at `/work/<slug>/`. `work-pages.js` makes them from `src/js/projects-data.js` each time Vite starts or builds; the `work/` folder is not in git.
+- To show a "Visit the website" button, fill in `link` for that project in `src/js/projects-data.js`.
+- `src/js/visits.js` counts visits with Vercel Web Analytics (no cookies). See the Analytics tab of the project on Vercel.

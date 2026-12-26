@@ -9,7 +9,7 @@ import { phone } from './quality.js';
  */
 
 // Each builder adds "from" tweens on a 0..1 timeline; the CSS is the finished frame
-const SCENES = {
+export const SCENES = {
   udaan(tl, $) {
     tl.from($('.pass-1'), { x: '20cqw', y: '30cqh', rotate: 5, duration: 0.5 }, 0)
       .from($('.pass-2'), { x: '4cqw', y: '44cqh', rotate: -9, duration: 0.5 }, 0.1)

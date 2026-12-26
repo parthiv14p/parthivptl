@@ -2,7 +2,8 @@ import { initMenu } from './menu.js';
 import { initRaceDay } from './raceday.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PROJECTS } from './projects-data.js';
+import { PROJECTS, whatsapp } from './projects-data.js';
+import { initAfter } from './after.js';
 import { getLenis, motionReduced } from './motion.js';
 import { initClosing } from './closing.js';
 import { initPost, sendLetter } from './post.js';
@@ -24,6 +25,7 @@ export function initInteractions() {
   initPatanClock();
   initPost();
   initClosing();
+  initAfter();
 }
 
 function initCustomCursor() {
@@ -310,10 +312,10 @@ function initProjectDialog() {
   const summaryEl = dialog.querySelector('[data-dialog-summary]');
   const visualEl = dialog.querySelector('[data-dialog-visual]');
   const visualArtEl = dialog.querySelector('[data-dialog-art]');
-  const yearEl = dialog.querySelector('[data-dialog-year]');
-  const challengeEl = dialog.querySelector('[data-dialog-challenge]');
-  const solutionEl = dialog.querySelector('[data-dialog-solution]');
-  const metricsEl = dialog.querySelector('[data-dialog-metrics]');
+  const problemEl = dialog.querySelector('[data-dialog-problem]');
+  const builtEl = dialog.querySelector('[data-dialog-built]');
+  const pageEl = dialog.querySelector('[data-dialog-page]');
+  const linkEl = dialog.querySelector('[data-dialog-link]');
   const stackEl = dialog.querySelector('[data-dialog-stack]');
   const closeBtn = dialog.querySelector('[data-dialog-close]');
   const prevBtn = dialog.querySelector('[data-dialog-prev]');
@@ -326,8 +328,8 @@ function initProjectDialog() {
     const p = PROJECTS[currentIdx];
 
     if (titleEl) titleEl.textContent = p.title;
-    if (categoryEl) categoryEl.textContent = `${p.index} // ${p.categoryLabel}`;
-    if (summaryEl) summaryEl.textContent = p.summary;
+    if (categoryEl) categoryEl.textContent = p.kind;
+    if (summaryEl) summaryEl.textContent = p.line;
     const scene = document.querySelector(`[data-case="${p.id}"] .case-scene`);
     if (visualArtEl && scene) {
       // Same picture as the card, without the inline styles left by its scroll animation
@@ -336,23 +338,11 @@ function initProjectDialog() {
       visualArtEl.replaceChildren(copy);
       visualEl.setAttribute('data-tone', scene.closest('[data-tone]').dataset.tone);
     }
-    if (yearEl) yearEl.textContent = `${p.index} // ${p.year}`;
-    if (challengeEl) challengeEl.textContent = p.challenge;
-    if (solutionEl) solutionEl.textContent = p.solution;
-
-    if (metricsEl) {
-      metricsEl.innerHTML = '';
-      p.metrics.forEach((m) => {
-        const div = document.createElement('div');
-        div.className = 'dialog-metric-item';
-        const strong = document.createElement('strong');
-        strong.textContent = m.value;
-        const span = document.createElement('span');
-        span.textContent = m.label;
-        div.append(strong, span);
-        metricsEl.appendChild(div);
-      });
-    }
+    problemEl.textContent = p.problem;
+    builtEl.replaceChildren(...p.built.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
+    pageEl.href = `/work/${p.slug}/`;
+    linkEl.hidden = !p.link;
+    if (p.link) linkEl.href = p.link;
 
     if (stackEl) {
       stackEl.innerHTML = '';
@@ -436,6 +426,13 @@ function initContactSection() {
   const fieldsWrap = document.querySelector('[data-contact-fields]');
   const submitBtn = document.querySelector('[data-submit-btn]');
   const submitLabel = document.querySelector('[data-submit-label]');
+  // WhatsApp takes along what is already written in the letter
+  const chat = document.querySelector('[data-say-wa]');
+  chat?.addEventListener('click', () => {
+    const value = (id) => form.querySelector(id)?.value.trim() || '';
+    const needs = Array.from(form.querySelectorAll('.scope-chip.is-active'), (c) => c.textContent).join(', ');
+    chat.href = whatsapp(`Hi Parthiv${value('#contact-name') ? `, I'm ${value('#contact-name')}` : ''}. I need ${needs || '...'}.${value('#contact-brief') ? ` The idea is ${value('#contact-brief')}` : ''}`);
+  });
   const feedback = document.querySelector('[data-form-feedback]');
   const receiptEl = document.querySelector('[data-contact-receipt]');
   const receiptPill = document.querySelector('[data-receipt-pill]');

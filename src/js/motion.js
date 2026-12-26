@@ -223,7 +223,7 @@ function initScrollProgressAndThemes() {
   });
 
   function syncHeader(sectionTone, chapter, key) {
-    const id = key === 'see' ? 'hero' : key || 'gift'; // "How I see it" belongs to the opening
+    const id = key === 'see' ? 'hero' : key === 'after' ? 'contact' : key || 'gift'; // "How I see it" belongs to the opening
     const tone = sectionTone;
     if (header && tone) header.setAttribute('data-theme-tone', tone);
     const teleChapter = document.querySelector('[data-tele-chapter]');

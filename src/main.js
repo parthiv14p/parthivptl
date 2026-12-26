@@ -4,8 +4,10 @@ import { initHero } from './js/hero.js';
 import { initMotionSystem } from './js/motion.js';
 import { initInteractions } from './js/interactions.js';
 import { initSpatialCapabilitiesCanvas } from './js/spatial-canvas.js';
+import { initVisits } from './js/visits.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+  initVisits();
   // The visitor can draw at once; the page gets ready behind the paper, one part after the other
   const rest = [initTextSplits, initHero, initMotionSystem, initInteractions, initSpatialCapabilitiesCanvas];
   if (openPaper() !== 'new') {

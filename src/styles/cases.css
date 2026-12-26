@@ -1,3 +1,5 @@
+/* The order of the layers, in every file that may load first */
+@layer reset, base, layout, components, utilities;
 /* Selected projects: five full-screen cards that stack as you scroll.
    CSS holds the finished picture; cases.js only animates towards it. */
 @layer components {

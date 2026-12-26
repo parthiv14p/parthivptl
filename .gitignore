@@ -9,3 +9,6 @@ showcase/
 *.log
 .DS_Store
 Thumbs.db
+
+# Made by work-pages.js from src/js/projects-data.js
+/work/

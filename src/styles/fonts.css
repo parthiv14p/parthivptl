@@ -1,3 +1,5 @@
+/* The order of the layers, in every file that may load first */
+@layer reset, base, layout, components, utilities;
 /* Self-hosted type (SIL Open Font License). No third-party requests, no render-blocking stylesheet. */
 @font-face { font-family: 'Big Shoulders Display'; font-weight: 800; font-display: swap; src: url('../assets/fonts/big-shoulders-display-latin-800-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Big Shoulders Display'; font-weight: 900; font-display: swap; src: url('../assets/fonts/big-shoulders-display-latin-900-normal.woff2') format('woff2'); }
