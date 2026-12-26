@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { dpr as sharp } from './quality.js';
+import { dpr as sharp, phone } from './quality.js';
 import { drawing, inkLength, keepDrawing, resample } from './drawing.js';
 import { heroEntrance, restHero, view } from './hero.js';
 import { motionReduced } from './motion.js';
@@ -51,6 +51,7 @@ export function openPaper() {
   play(root, { finish: () => {
     document.documentElement.classList.remove('is-preloading', 'is-arriving');
     onOpen();
+    window.dispatchEvent(new Event('parthiv:arrived'));
   }, returning, first: true });
   return back ? 'back' : 'new';
 }
@@ -339,7 +340,7 @@ function splitAt({ points, lift }) {
 
 /** The 3D glasses fall, open and turn once, and stop exactly on his face. */
 function pairOf([{ createGlasses }, { createStage }], canvas, b, rest) {
-  const stage = createStage(canvas, { dpr: 2 });
+  const stage = createStage(canvas, { dpr: phone ? 1.5 : 2 });
   const { w, h } = stage.size;
   const pair = createGlasses();
   stage.scene.add(pair.group);

@@ -5,6 +5,7 @@ import { createPortrait } from './portrait.js';
 import { createLamp } from './lamp.js';
 import { onDrawing } from './drawing.js';
 import { LEAP } from './figures.js';
+import { calm, phone as small } from './quality.js';
 
 /**
  * THE LAST SCREEN: A CINEMA. The credits roll. Then there is one more scene: he comes at you,
@@ -35,7 +36,7 @@ export function initClosing() {
   const rows = box.querySelectorAll('[data-row]');
   const heads = [...box.querySelectorAll('[data-head]')];
   const still = motionReduced();
-  shade.src = img.getAttribute('src');
+  shade.src = '/images/parthiv-leap-shadow.webp'; // the blur is in the picture
 
   // roll: how far the credits are. The rest is how he stands in the air: z is his size, out is 1 when he has left the screen
   const s = { y: 0, end: 1, speed: 0, mx: 0, my: 0, tx: 0, ty: 0, z: 1, x: 0, lift: 0, turn: 0, out: 0, float: 0, spin: 0 };
@@ -46,8 +47,8 @@ export function initClosing() {
   const measure = () => {
     s.end = roll.offsetHeight;
     // His shadow lies on the screen, in the same place as he
-    shade.style.setProperty('--sx', `${him.offsetLeft - screen.offsetLeft + screen.offsetWidth / 2}px`);
-    shade.style.setProperty('--sy', `${him.offsetTop - screen.offsetTop}px`);
+    shade.style.setProperty('--sx', `${him.offsetLeft - him.offsetWidth * 0.15 - screen.offsetLeft + screen.offsetWidth / 2}px`);
+    shade.style.setProperty('--sy', `${him.offsetTop - him.offsetHeight * 0.1 - screen.offsetTop}px`);
     // The screen, seen from the layer he is on
     const [w, h] = [box.clientWidth, box.clientHeight];
     const left = (w - screen.offsetWidth) / 2;
@@ -64,6 +65,8 @@ export function initClosing() {
     pop.style.clipPath = s.out >= 1 ? 'none' : `inset(${s.clip.map((v) => `${(v - s.out * 900).toFixed(1)}px`).join(' ')} round 0.5rem)`;
   };
   const draw = () => portrait?.draw(s.mx, s.my);
+  const light = calm(draw);
+  const wide = small ? ' scale(4)' : ''; // the rays are a small layer made big on a phone
 
   const watch = new ResizeObserver(measure);
   [screen, roll].forEach((el) => watch.observe(el));
@@ -163,13 +166,13 @@ export function initClosing() {
     s.my += (s.ty - s.my) * k;
     s.float = Math.sin(t * 1.1) * 7 * s.out;
     angle += dt * (3 + s.spin * 160);
-    rays.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+    if (scene) rays.style.transform = `rotate(${angle.toFixed(2)}deg)${wide}`;
     put();
-    rows.forEach((r, i) => { r.style.transform = `translate(${(-s.mx * (i ? 34 : 15)).toFixed(1)}px, 0)`; });
+    if (!small) rows.forEach((r, i) => { r.style.transform = `translate(${(-s.mx * (i ? 34 : 15)).toFixed(1)}px, 0)`; });
     if (scene) {
       lamp.x = -0.45 + s.mx * 0.5;
       lamp.y = -0.6 + s.my * 0.3;
-      draw();
+      light(t, delta);
     }
   };
   new IntersectionObserver(([entry]) => {

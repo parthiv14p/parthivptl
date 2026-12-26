@@ -1,3 +1,4 @@
+import { calm, phone, prepare } from './quality.js';
 import gsap from 'gsap';
 import { motionReduced } from './motion.js';
 
@@ -11,11 +12,14 @@ let flight = null;
 export function initPost() {
   const post = document.querySelector('[data-post]');
   if (!post || motionReduced()) return;
+  let made = null;
+  const start = () => { made ??= build(post).then((f) => { flight = f; }).catch(() => {}); return made; };
+  prepare(start);
   new IntersectionObserver(
     ([entry], io) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
-      build(post).then((f) => { flight = f; }).catch(() => {});
+      start();
     },
     { rootMargin: '80% 0px' }
   ).observe(post);
@@ -80,7 +84,7 @@ async function build(post) {
   const sheet = post.querySelector('[data-contact-form]');
   const [THREE, { createStage }, { createPlane }] = await Promise.all([import('three'), import('./stage3d.js'), import('./plane.js')]);
   const { CanvasTexture, InstancedMesh, CapsuleGeometry, MeshBasicMaterial, Matrix4, Vector3, Quaternion, SRGBColorSpace } = THREE;
-  const stage = createStage(canvas, { dpr: 1.75, fov: 20, vivid: true });
+  const stage = createStage(canvas, { dpr: phone ? 1.5 : 1.75, fov: 20, vivid: true });
   new ResizeObserver(() => stage.resize()).observe(canvas);
 
   // The pilot
@@ -169,9 +173,11 @@ async function build(post) {
     sending?.();
     stage.render();
   };
+  await stage.ready();
+  const fly = calm(tick);
   new IntersectionObserver(([entry]) => {
-    gsap.ticker.remove(tick);
-    if (entry.isIntersecting) gsap.ticker.add(tick);
+    gsap.ticker.remove(fly);
+    if (entry.isIntersecting) gsap.ticker.add(fly);
   }).observe(canvas);
 
   const send = (letter) =>

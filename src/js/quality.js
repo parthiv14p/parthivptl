@@ -24,3 +24,57 @@ export function watchSpeed(fn) {
   };
 }
 if (quality.lite) document.documentElement.classList.add('is-lite');
+
+/**
+ * PHONES AND TABLETS. They have a fast screen but little room for work: the page scrolls by itself there,
+ * canvases are smaller, and nothing is drawn again while it looks the same.
+ */
+export const touch = window.matchMedia('(pointer: coarse)').matches;
+export const phone = touch || window.innerWidth < 832;
+document.documentElement.classList.toggle('is-phone', phone);
+
+/** On a phone fn runs in every second frame, with the time of both. */
+export function calm(fn) {
+  if (!phone) return fn;
+  let odd = false;
+  let kept = 0;
+  return (time, delta) => {
+    odd = !odd;
+    kept += delta;
+    if (odd) return;
+    fn(time, kept);
+    kept = 0;
+  };
+}
+
+/** Calls fn once, when the visitor has not scrolled for a moment. So heavy things never load in the middle of a swipe. */
+export function whenQuiet(fn, wait = 500) {
+  let timer = 0;
+  const later = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      window.removeEventListener('scroll', later);
+      fn();
+    }, wait);
+  };
+  window.addEventListener('scroll', later, { passive: true });
+  later();
+}
+
+/** Heavy parts of the page (3D). On a phone they are built one after the other in quiet moments, before anyone gets there. */
+const queue = [];
+let busy = true; // until the hero has arrived
+const nextOne = () => {
+  const job = queue.shift();
+  busy = Boolean(job);
+  if (job) whenQuiet(() => Promise.resolve(job()).finally(nextOne), 450);
+};
+window.addEventListener('parthiv:arrived', () => setTimeout(nextOne, 1500), { once: true });
+export function prepare(job) {
+  if (!phone) return;
+  queue.push(job);
+  if (!busy) nextOne();
+}
+
+/** A short break in long work, so the page can move in between. */
+export const breathe = () => new Promise((done) => { setTimeout(done, 0); });

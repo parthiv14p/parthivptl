@@ -11,6 +11,8 @@ import { initApproach } from './approach.js';
 import { initSectionMotion } from './sections.js';
 import { initGift } from './gift.js';
 import { initRun } from './run.js';
+import { createNativeScroll } from './native-scroll.js';
+import { phone } from './quality.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,7 +58,8 @@ export function initMotionSystem() {
   ScrollTrigger.config({ ignoreMobileResize: true });
   initMotionSwitch(reduced);
 
-  lenisInstance = new Lenis({
+  // On a phone the page scrolls by itself (native-scroll.js)
+  lenisInstance = phone ? createNativeScroll() : new Lenis({
     lerp: reduced ? 1 : 0.088,
     smoothWheel: !reduced,
     wheelMultiplier: 1.05,
@@ -438,7 +441,7 @@ function initChapterCurtains() {
  * at a different scroll rate for a multi-plane parallax bed behind content.
  */
 function initAmbientOrbs() {
-  if (motionReduced()) return;
+  if (motionReduced() || phone) return;
 
   const darkSections = document.querySelectorAll(
     '#story, #work, #approach'

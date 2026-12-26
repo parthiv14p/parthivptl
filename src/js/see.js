@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { lensPath } from './glasses-shape.js';
+import { phone, prepare } from './quality.js';
 
 /**
  * HOW I SEE IT: the page shows ordinary things in plain line art. A pair of 3D
@@ -50,9 +51,14 @@ export function initSee() {
   new ResizeObserver(measure).observe(stageEl);
   measure();
 
+  let last = '';
   const draw = () => {
     mouse.x += (mouse.tx - mouse.x) * 0.09;
     mouse.y += (mouse.ty - mouse.y) * 0.09;
+    // Nothing moved: the picture on the screen is still right
+    const now = [s.x, s.y, s.k, s.rx, s.ry, mouse.x, mouse.y, view.w, view.h].map((v) => v.toFixed(4)).join();
+    if (now === last) return;
+    last = now;
     const free = 1 - Math.min(1, s.k * 3);
     const k = view.zoom ** s.k;
     // While zooming, steer the right lens to the middle of the screen
@@ -84,10 +90,13 @@ export function initSee() {
     }
   };
 
+  let asked = false;
   const loadModel = async () => {
+    if (asked) return;
+    asked = true;
     try {
       const [{ createGlasses }, { createStage }] = await Promise.all([import('./glasses3d.js'), import('./stage3d.js')]);
-      const stage = createStage(canvas, { dpr: 1.75 });
+      const stage = createStage(canvas, { dpr: phone ? 1.5 : 1.75 });
       const pair = createGlasses();
       // Look through them: almost clear glass, and no arms in the way
       pair.lens.opacity = 0.05;
@@ -96,7 +105,9 @@ export function initSee() {
         arm.visible = false;
       });
       stage.scene.add(pair.group);
+      await stage.ready();
       gl = { stage, pair };
+      last = '';
       measure();
     } catch {
       section.classList.add('no-model'); // the lens windows still work without the frame
@@ -108,8 +119,9 @@ export function initSee() {
       io.disconnect();
       loadModel();
     },
-    { rootMargin: '120% 0px' }
+    { rootMargin: phone ? '10% 0px' : '120% 0px' }
   ).observe(section);
+  prepare(loadModel);
   new IntersectionObserver(([entry]) => {
     gsap.ticker.remove(draw);
     if (entry.isIntersecting) gsap.ticker.add(draw);

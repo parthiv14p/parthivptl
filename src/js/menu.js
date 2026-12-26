@@ -6,9 +6,12 @@ import { isEleven, skyNow } from './patan.js';
 export function initMenu() {
   const peek = document.querySelector('[data-peek]');
   const dialog = document.querySelector('#menu-dialog');
+  let shown = '';
   const paint = () => {
     const sky = skyNow();
     peek?.classList.toggle('is-eleven', isEleven(sky.time));
+    if (sky.time === shown) return;
+    shown = sky.time;
     document.querySelectorAll('[data-peek-time]').forEach((el) => { el.textContent = sky.time; });
     [peek, dialog].forEach((el) => {
       Object.entries({ '--sky-top': sky.top, '--sky-bottom': sky.bottom, '--sky-ink': sky.ink, '--sky-sun': sky.sun, '--sky-x': sky.x.toFixed(3), '--sky-y': sky.y.toFixed(3) }).forEach(([k, v]) => el?.style.setProperty(k, v));

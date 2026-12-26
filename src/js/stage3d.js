@@ -78,6 +78,8 @@ export function createStage(canvas, { floor = '#fec504', dpr = 2, preserve = fal
     size,
     resize,
     render: () => renderer.render(scene, camera),
+    /** The shaders are made in the background, not in the middle of a swipe. */
+    ready: () => renderer.compileAsync(scene, camera).catch(() => {}),
     dispose() {
       renderer.dispose();
       renderer.forceContextLoss();

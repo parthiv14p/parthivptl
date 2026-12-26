@@ -193,7 +193,6 @@
   .depth-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(60px);
     pointer-events: none;
     z-index: 0;
     will-change: transform;

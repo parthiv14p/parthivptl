@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { phone } from './quality.js';
 
 /**
  * SELECTED PROJECTS: sticky cards that stack, each with a small scene that plays
@@ -59,7 +60,8 @@ const SCENES = {
   },
 };
 
-const STACKED = '(min-width: 62rem) and (min-height: 38rem)';
+// The same on a desk and on a phone; only a phone on its side is too low for it (cases.css has the same rule)
+const STACKED = '(min-width: 62rem) and (min-height: 38rem), (max-width: 61.99rem) and (min-height: 30rem)';
 
 export function initCaseJumps(getLenis) {
   const stack = document.querySelector('[data-case-stack]');
@@ -91,7 +93,14 @@ export function initCases() {
   const cases = Array.from(stack.querySelectorAll('[data-case]'));
   const mm = gsap.matchMedia();
 
-  mm.add({ stacked: STACKED, flow: `not all and ${STACKED}` }, (ctx) => {
+  // The dark that falls on a card when the next one comes
+  cases.forEach((card) => {
+    const shade = document.createElement('i');
+    shade.className = 'case-shade';
+    card.querySelector('.case-card').append(shade);
+  });
+
+  mm.add({ stacked: STACKED, any: 'all' }, (ctx) => {
     const { stacked } = ctx.conditions;
 
     cases.forEach((card, i) => {
@@ -102,9 +111,11 @@ export function initCases() {
         scrollTrigger: {
           trigger: stacked ? card : scene,
           start: stacked ? 'top 78%' : 'top 88%',
-          end: () => `+=${Math.round(window.innerHeight * (stacked ? 0.92 : 0.62))}`,
+          end: () => `+=${Math.round(window.innerHeight * (!stacked ? 0.62 : phone ? 0.74 : 0.92))}`,
           scrub: 0.5,
           invalidateOnRefresh: true,
+          // Its parts are layers of their own only while they move
+          onToggle: ({ isActive }) => scene.classList.toggle('is-moving', isActive),
         },
       });
       SCENES[card.dataset.case]?.(tl, $);
@@ -114,7 +125,8 @@ export function initCases() {
       const behind = cases[i - 1].querySelector('.case-card');
       gsap
         .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: card, start: 'top 92%', end: 'top 12%', scrub: true } })
-        .to(behind, { scale: 0.92, y: -18, '--shade': 0.72 }, 0);
+        .to(behind, { scale: 0.92, y: -18 }, 0)
+        .to(behind.querySelector('.case-shade'), { opacity: 0.72 }, 0);
     });
   });
 

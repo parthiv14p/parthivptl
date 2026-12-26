@@ -1,3 +1,4 @@
+import { phone as small } from './quality.js';
 import gsap from 'gsap';
 import { drawing, onDrawing } from './drawing.js';
 import { motionReduced } from './motion.js';
@@ -202,9 +203,12 @@ export function initGift() {
   };
 
   let shown = -1;
+  let fresh = true;
   const draw = () => {
     if (!s.built) return;
     const rows = Math.round(s.v * ROWS);
+    if (small && rows === shown && !fresh) return;
+    fresh = false;
     const y = H - rows * C;
     ctx.drawImage(warp, 0, 0);
     if (rows) ctx.drawImage(cloth, 0, y, W, H - y, 0, y, W, H - y);
@@ -229,11 +233,13 @@ export function initGift() {
 
   const make = () => {
     build();
+    fresh = true;
     draw();
   };
   onDrawing(() => { if (s.built) make(); });
   name.addEventListener('input', () => {
     label(cloth.getContext('2d'));
+    fresh = true;
     draw();
   });
   new IntersectionObserver(

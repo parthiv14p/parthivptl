@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { patanClock } from './patan.js';
+import { phone as small } from './quality.js';
 
 /**
  * WHAT I DO: one phone, four services. Scrolling turns the phone round once per service;
@@ -18,10 +19,11 @@ export function initPhone(getLenis, reduced) {
 
   // The edge of the phone: thin slices between the front and the back
   const slices = document.createDocumentFragment();
-  for (let i = 0; i < 9; i += 1) {
+  const SLICES = small ? 5 : 9;
+  for (let i = 0; i < SLICES; i += 1) {
     const slice = document.createElement('i');
     slice.className = 'tel-slice';
-    slice.style.setProperty('--n', String(i / 8 - 0.5));
+    slice.style.setProperty('--n', String(i / (SLICES - 1) - 0.5));
     slices.append(slice);
   }
   phone.prepend(slices);

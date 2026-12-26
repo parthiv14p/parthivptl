@@ -1,5 +1,5 @@
 import { drawing, onDrawing, toPath } from './drawing.js';
-import { dpr as sharp } from './quality.js';
+import { dpr as sharp, phone } from './quality.js';
 
 /**
  * THE PORTRAIT. The cut-out photo with a soft depth map: when the pointer moves, near parts
@@ -138,7 +138,7 @@ export function createPortrait(canvas, img, { who, lamp, warm = 1 }) {
     onDrawing(sew);
     return {
       resize() {
-        const scale = Math.max(1.25, sharp(1.75));
+        const scale = Math.max(1.25, sharp(phone ? 1.5 : 1.75));
         const w = Math.round(canvas.offsetWidth * scale);
         const h = Math.round(canvas.offsetHeight * scale);
         if (canvas.width === w && canvas.height === h) return;

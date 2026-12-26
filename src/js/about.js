@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { borrowThread } from './run.js';
+import { phone as small } from './quality.js';
 
 /**
  * ABOUT: one line. On white paper it draws Parthiv in a single stroke; a sun grows behind him,
@@ -55,7 +56,7 @@ export function initAbout() {
     .fromTo($('[data-ln-face]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.35 }, 1.1);
   leave(title, 1.4);
   // 2. He is real, and the sun comes up behind him
-  tl.fromTo($('[data-ln-sun]'), { scale: 0 }, { scale: 1, duration: 0.65, ease: 'power2.in' }, 1.68)
+  tl.fromTo($('[data-ln-sun]'), { scale: 0 }, { scale: small ? 5 : 1, duration: 0.65, ease: 'power2.in' }, 1.68)
     .fromTo($('[data-ln-me]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.24 }, 1.46)
     .to($('[data-ln-draw]'), { autoAlpha: 0, duration: 0.2 }, 1.68)
     .fromTo($('[data-ln-disc]'), { scale: 0 }, { scale: 1, duration: 0.45, ease: 'back.out(1.5)' }, 2.25);

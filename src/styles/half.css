@@ -11,8 +11,15 @@
 
   .hz-him-move, .hz-pencil, .hz-shade { --him: min(100svh, 76vw); position: absolute; z-index: 3; left: 50%; bottom: calc(var(--him) * -0.045); height: var(--him); aspect-ratio: 1024 / 1536; margin-inline-start: calc(var(--him) * -0.325 + 2.2vw); transform-origin: 57% 19.7%; pointer-events: none; }
   /* His soft shadow on the yellow */
-  .hz-shade { z-index: 1; filter: blur(26px); opacity: 0.32; translate: 2.6vw 3svh; }
-  .hz-shade i { display: block; width: 100%; height: 100%; background: #7a4a00; -webkit-mask: url(/images/parthiv-leap.webp) 0 0 / 100% 100%; mask: url(/images/parthiv-leap.webp) 0 0 / 100% 100%; }
+  /* The blur is in the picture: a live blur is very slow on a phone. The picture has 10% of his height more on every side */
+  .hz-shade { z-index: 1; opacity: 0.3; translate: 2.6vw 3svh; }
+  .hz-shade img { position: absolute; left: -15%; top: -10%; width: 130%; height: 120%; max-width: none; }
+  .hz [data-depth], .hz-him-move, .hz-pencil, .hz-words { will-change: transform; }
+
+  .hz-track { background: #0d0d0e; }
+  .hz-track.is-sticky { height: calc(max(100svh, 38rem) + 125svh); }
+  .is-sticky .hz { position: sticky; top: 0; }
+  html.is-held { overflow: hidden; }
   /* On the black side he and his name are only drawn */
   .hz-pencil > div { height: 100%; }
   .hz-pencil svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #fec504; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }

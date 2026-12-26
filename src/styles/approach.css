@@ -48,6 +48,9 @@
     color: var(--color-ink);
   }
   .ap-main { z-index: 2; box-shadow: 0 2em 5em rgb(0 0 0 / 0.55); }
+  /* Wide soft shadows under moving things are slow on a phone */
+  .is-phone .is-story :is(.ap-main, .ap-note, .ap-code, .ap-toast) { box-shadow: 0 0.3em 0.9em rgb(0 0 0 / 0.4); }
+  .is-story :is(.ap-phone, .ap-note, .ap-code, .ap-toast) { will-change: transform; }
 
   .ap-wire i { position: absolute; border: 0.14em dashed #6fcdf6; border-radius: 0.6em; }
   .w-title { inset: 7% 30% 81% 9%; }

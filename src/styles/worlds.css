@@ -4,6 +4,9 @@
 
   /* TOP BAR: a live piece of sky, one button, and the phone menu ------------------ */
   .header-actions { gap: 0.9rem; }
+  /* On a phone the header lies over a moving page all the time, so it is one flat layer */
+  .is-phone .site-header { will-change: transform; }
+  .is-phone .site-header .header-inner { box-shadow: none; }
   .peek { display: flex; align-items: center; gap: 0.55rem; margin: 0; font: 500 0.95rem/1 var(--font-sans); white-space: nowrap; }
   .peek b { font-weight: 700; font-variant-numeric: tabular-nums; }
   .peek-sky { position: relative; width: 1.7rem; height: 1.7rem; border-radius: 50%; overflow: clip; background: linear-gradient(var(--sky-top), var(--sky-bottom)); box-shadow: 0 0 0 1.5px rgb(128 128 128 / 0.4); }
@@ -85,7 +88,8 @@
   .hz :is(a, button):focus-visible { outline: 3px solid var(--ink, #0d0d0e); outline-offset: 4px; }
 
   /* The camera move into the sunglasses */
-  .hz-face { position: absolute; left: 39.0625%; top: 7.1615%; width: 33.2031%; height: auto; max-width: none; opacity: 0; }
+  /* It is laid out five times too big and shown small: Safari keeps the size of the layout when it zooms, so it stays sharp */
+  .hz-face { position: absolute; left: 39.0625%; top: 7.1615%; width: calc(33.2031% * 5); height: auto; max-width: none; opacity: 0; transform: scale(0.2); transform-origin: 0 0; will-change: transform, opacity; }
   .hz-lens { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; fill: #0b0b0c; }
   .hz.is-diving :is(a, button, h1) { pointer-events: none; }
   .hz-line { position: absolute; inset: 0; z-index: 7; display: flex; justify-content: center; align-items: center; gap: 0.2em; margin: 0; font: 900 clamp(3.8rem, 11.5vw, 12rem)/1 var(--font-display); letter-spacing: -0.02em; text-transform: uppercase; color: #f7f5ee; pointer-events: none; visibility: hidden; }
@@ -124,6 +128,7 @@
   .is-live .ln-stage { position: sticky; top: 0; background: #f7f5ee; }
   /* Paper turns yellow: a sun grows behind him until it fills the screen */
   .ln-sun { --r: 150vmax; position: absolute; left: 50%; top: 45%; width: var(--r); height: var(--r); margin: calc(var(--r) / -2); border-radius: 50%; background: #fec504; }
+  .is-phone .is-live .ln-sun { --r: 30vmax; }
   .ln-scene { --w: min(100vw, 177.7svh); --u: calc(var(--w) / 1600); position: absolute; left: 50%; bottom: 0; width: var(--w); aspect-ratio: 16 / 9; margin-inline-start: calc(var(--w) / -2); }
   .ln-disc { position: absolute; left: calc(var(--u) * 510); top: calc(var(--u) * 96); width: calc(var(--u) * 580); height: calc(var(--u) * 580); border-radius: 50%; background: #fff3c4; }
   .ln-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #d8261c; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }

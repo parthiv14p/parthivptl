@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motionReduced } from './motion.js';
+import { breathe, phone as small, prepare } from './quality.js';
 
 const TONES = {
   gold: ['#fec504', '#0d0d0d'],
@@ -39,6 +40,9 @@ export function initKeyboard() {
     ScrollTrigger.refresh();
   };
   let board = null;
+  let made = null;
+  const start = () => { made ??= build(section, canvas, buttons, tell).then((b) => { board = b; }).catch(flat); return made; };
+  prepare(start);
   buttons.forEach((btn, i) => {
     const go = () => {
       tell(btn.textContent, btn.dataset.note);
@@ -52,7 +56,7 @@ export function initKeyboard() {
     ([entry], io) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
-      build(section, canvas, buttons, tell).then((b) => { board = b; }).catch(flat);
+      start();
     },
     { rootMargin: '90% 0px' }
   ).observe(section);
@@ -76,8 +80,13 @@ async function build(section, canvas, buttons, tell) {
   const still = motionReduced();
   const [THREE, { createStage }, { RoundedBoxGeometry }] = await Promise.all([import('three'), import('./stage3d.js'), import('three/examples/jsm/geometries/RoundedBoxGeometry.js')]);
   await document.fonts?.load('900 60px "Big Shoulders Display"');
-  const stage = createStage(canvas, { dpr: 1.75, fov: 22, floor: '#2257e6', vivid: true });
-  const { Group, Mesh, MeshPhysicalMaterial, MeshBasicMaterial, PlaneGeometry, CanvasTexture, SRGBColorSpace, BufferAttribute, Vector2, Vector3, Raycaster, Quaternion } = THREE;
+  const stage = createStage(canvas, { dpr: small ? 1.5 : 1.75, fov: 22, floor: '#2257e6', vivid: true });
+  if (small) await breathe();
+  const { Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, PlaneGeometry, CanvasTexture, SRGBColorSpace, BufferAttribute, Vector2, Vector3, Raycaster, Quaternion } = THREE;
+
+  // A phone leaves out the clear coat, which nobody can see on keys this small, and the finest corners
+  const solid = ({ clearcoat, clearcoatRoughness, ...look }) => (small ? new MeshStandardMaterial(look) : new MeshPhysicalMaterial({ ...look, ...(clearcoat && { clearcoat }), ...(clearcoatRoughness && { clearcoatRoughness }) }));
+  const ROUND = small ? 3 : 5;
 
   const rig = new Group();
   stage.scene.add(rig);
@@ -87,7 +96,7 @@ async function build(section, canvas, buttons, tell) {
   const capGeometry = (u) => {
     if (capCache.has(u)) return capCache.get(u);
     const w = u * GAP - (GAP - 1);
-    const geo = new RoundedBoxGeometry(w, 1, 0.56, 5, 0.12);
+    const geo = new RoundedBoxGeometry(w, 1, 0.56, ROUND, 0.12);
     const p = geo.attributes.position;
     const shade = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i += 1) {
@@ -131,12 +140,13 @@ async function build(section, canvas, buttons, tell) {
     ctx.fillText(text, ctx.canvas.width / 2, ctx.__y);
   };
 
+  let fresh = false; // a key got a new text
   const icons = await Promise.all(buttons.map((b) => logo(b.dataset.icon)));
   const keys = [];
   const addKey = (u, tone, draw, data) => {
     const [bg] = TONES[tone];
     const group = new Group();
-    const cap = new Mesh(capGeometry(u), new MeshPhysicalMaterial({ color: bg, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.28, vertexColors: true, emissive: bg, emissiveIntensity: tone === 'ink' ? 0.05 : 0.26 }));
+    const cap = new Mesh(capGeometry(u), solid({ color: bg, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.28, vertexColors: true, emissive: bg, emissiveIntensity: tone === 'ink' ? 0.05 : 0.26 }));
     const face = legend(u, draw);
     group.add(cap, face.mesh);
     rig.add(group);
@@ -145,14 +155,17 @@ async function build(section, canvas, buttons, tell) {
     keys.push(key);
     return key;
   };
-  const caps = buttons.map((b, i) =>
-    addKey(1, b.dataset.tone, (ctx, w, h) => {
+  const caps = [];
+  for (let i = 0; i < buttons.length; i += 1) {
+    const b = buttons[i];
+    if (small && i % 4 === 0) await breathe();
+    caps.push(addKey(1, b.dataset.tone, (ctx, w, h) => {
       if (icons[i]) ctx.drawImage(icons[i], w / 2 - 58, 26, 116, 116);
       ctx.fillStyle = TONES[b.dataset.tone][1];
       ctx.__y = h * 0.78;
       fit(ctx, b.dataset.key.toUpperCase(), 66, w - 18);
-    }, { btn: b })
-  );
+    }, { btn: b }));
+  }
   const bomb = addKey(2, 'red', (ctx, w, h) => {
     ctx.fillStyle = '#fff';
     ctx.__y = h * 0.33;
@@ -161,11 +174,14 @@ async function build(section, canvas, buttons, tell) {
     fit(ctx, 'PRESS', 112, w - 40);
   }, { bomb: true });
   const space = addKey(window.innerWidth < 832 ? 4 : 8, 'white', () => {}, { space: true });
-  const spaceText = (text) => space.face.paint((ctx, w, h) => {
-    ctx.fillStyle = '#0d0d0d';
-    ctx.__y = h * 0.53;
-    fit(ctx, text.toUpperCase(), 150, w - 80);
-  });
+  const spaceText = (text) => {
+    fresh = true;
+    space.face.paint((ctx, w, h) => {
+      ctx.fillStyle = '#0d0d0d';
+      ctx.__y = h * 0.53;
+      fit(ctx, text.toUpperCase(), 150, w - 80);
+    });
+  };
   spaceText('hello');
 
   // Places: 8 across on a desk, 4 across on a phone
@@ -186,9 +202,9 @@ async function build(section, canvas, buttons, tell) {
   keys.forEach((k) => { k.home.y += ((ROWS - 1) / 2) * GAP; });
   const W = COLS * GAP + 0.5;
   const H = ROWS * GAP + 0.5;
-  const body = new Mesh(new RoundedBoxGeometry(W, H, 0.6, 5, 0.26), new MeshPhysicalMaterial({ color: '#f1ecdd', roughness: 0.5, clearcoat: 0.3, envMapIntensity: 0.6, emissive: '#f1ecdd', emissiveIntensity: 0.12 }));
+  const body = new Mesh(new RoundedBoxGeometry(W, H, 0.6, ROUND, 0.26), solid({ color: '#f1ecdd', roughness: 0.5, clearcoat: 0.3, envMapIntensity: 0.6, emissive: '#f1ecdd', emissiveIntensity: 0.12 }));
   body.position.z = -0.52;
-  const plate = new Mesh(new RoundedBoxGeometry(W - 0.34, H - 0.34, 0.1, 4, 0.05), new MeshPhysicalMaterial({ color: '#15151a', roughness: 0.8 }));
+  const plate = new Mesh(new RoundedBoxGeometry(W - 0.34, H - 0.34, 0.1, 4, 0.05), solid({ color: '#15151a', roughness: 0.8 }));
   plate.position.z = -0.25;
   rig.add(body, plate);
 
@@ -201,17 +217,27 @@ async function build(section, canvas, buttons, tell) {
     s.y = phone ? -h * 0.08 : -h * 0.125;
   };
   measure();
+  await stage.ready();
 
   const inv = new Quaternion();
   const off = new Vector3();
+  let last = '';
   const place = (time) => {
+    if (small) {
+      // Nothing moved: keep the picture. So the page scrolls past a still board for free
+      let sum = `${unit.toFixed(2)} ${s.y.toFixed(1)} ${s.rx.toFixed(4)} ${s.rz.toFixed(4)} ${s.x.toFixed(3)} ${s.yy.toFixed(3)}`;
+      keys.forEach((k) => { sum += ` ${(k.press + k.ox * 3 + k.oy * 7 + k.oz * 11 + k.rx * 13 + k.ry * 17).toFixed(3)}`; });
+      if (sum === last && !fresh) return;
+      last = sum;
+      fresh = false;
+    }
     rig.scale.setScalar(unit);
     rig.position.set(0, s.y, 0);
     rig.rotation.set(s.rx + s.yy * 0.12, s.x * 0.2, s.rz - s.x * 0.03);
     rig.updateMatrixWorld();
     inv.copy(rig.quaternion).invert();
     keys.forEach((k, i) => {
-      const wave = still ? 0 : Math.sin(time * 1.5 - k.home.x * 0.55 + k.home.y * 0.4) * 0.018;
+      const wave = still || small ? 0 : Math.sin(time * 1.5 - k.home.x * 0.55 + k.home.y * 0.4) * 0.018;
       off.set(k.ox, k.oy, k.oz).applyQuaternion(inv);
       k.group.position.set(k.home.x + off.x, k.home.y + off.y, wave + k.hover * 0.07 - k.press * 0.27 + off.z);
       k.group.rotation.set(k.rx, k.ry, k.rz);
@@ -315,7 +341,7 @@ async function build(section, canvas, buttons, tell) {
     new ResizeObserver(() => { measure(); place(0); }).observe(canvas);
     return api;
   }
-  new ResizeObserver(measure).observe(canvas);
+  new ResizeObserver(() => { measure(); fresh = true; }).observe(canvas);
 
   // The real keyboard. X, R, C and digits already do something on this site
   let visible = false;

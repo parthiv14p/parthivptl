@@ -8,7 +8,7 @@ import { LEAP } from './figures.js';
 import { createLamp } from './lamp.js';
 import { PENCIL } from './pencil.js';
 import { initClock } from './patan.js';
-import { watchSpeed } from './quality.js';
+import { calm, phone as small, watchSpeed } from './quality.js';
 
 /** dive: how far the camera is into the glasses, 0..1. calm: 1 keeps every layer at rest. covered: the paper hides all. */
 export const view = { dive: 0, calm: 0, covered: false };
@@ -88,7 +88,7 @@ export function initHero() {
     if (still) { edge.s.by = v; edge.frame(1); }
   });
   if (still) return;
-  gsap.fromTo(hero.querySelectorAll('.hz-words'), { xPercent: 0 }, { xPercent: -50, duration: 46, ease: 'none', repeat: -1 });
+  const words = gsap.fromTo(hero.querySelectorAll('.hz-words'), { xPercent: 0 }, { xPercent: -50, duration: 46, ease: 'none', repeat: -1 });
   const resting = () => gsap.ticker.time - touched > 4 && !s.over && !view.covered && view.dive < 0.005 && !document.hidden;
   setInterval(() => edge.show(resting), 9000);
   if (fine) {
@@ -105,6 +105,8 @@ export function initHero() {
   const watch = watchSpeed(() => {
     portrait?.resize();
   });
+  // The photo costs the most, so a phone draws it in every second frame, and not at all while the camera moves
+  const light = calm(() => portrait?.draw(s.x * s.free, s.y * s.free));
   const frame = (time, delta) => {
     if (view.covered) return;
     if (!document.documentElement.classList.contains('is-arriving') && view.dive < 0.02) watch(delta);
@@ -129,16 +131,18 @@ export function initHero() {
       // The lamp stays on his left and above him; the pointer only moves it a part of the way
       lamp.x = -0.46 + s.x * 0.34;
       lamp.y = -0.55 + s.y * 0.24;
-      portrait?.draw(s.x * free, s.y * free);
+      s.free = free;
+      if (!small || view.dive < 0.03) light(time, delta);
     }
   };
   ScrollTrigger.create({
-    trigger: hero,
+    trigger: hero.parentElement,
     start: 'top bottom',
     end: '+=200%',
     onToggle: ({ isActive }) => {
       if (isActive) gsap.ticker.add(frame);
       else gsap.ticker.remove(frame);
+      words.paused(!isActive);
     },
   });
   gsap.ticker.add(frame);
@@ -156,6 +160,9 @@ export function initHeroScroll() {
   const pencil = hero.querySelector('.hz-pencil');
   const header = document.querySelector('[data-header]');
   const phone = window.innerWidth < 832;
+  // On a phone the hero stands still with position: sticky, which the phone does by itself. A pin by JavaScript shakes there
+  const track = hero.parentElement;
+  if (small) track.classList.add('is-sticky');
   const geo = { dx: 0, dy: 0, zoom: 20 };
 
   // Read from layout offsets, so it stays right when the page is resized in the middle of the move
@@ -188,11 +195,11 @@ export function initHeroScroll() {
     .timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: hero,
+        trigger: track,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * (phone ? 1.25 : 1.6))}`,
-        pin: true,
-        anticipatePin: 1,
+        end: () => `+=${small ? track.offsetHeight - hero.offsetHeight : Math.round(window.innerHeight * 1.6)}`,
+        pin: small ? false : hero,
+        anticipatePin: small ? 0 : 1,
         scrub: true,
         refreshPriority: 10,
         invalidateOnRefresh: true,
