@@ -1,5 +1,4 @@
 import gsap from 'gsap';
-import { sfx } from './sfx.js';
 
 /**
  * Splits headings (`[data-split-chars]`) cleanly, prepares `[data-scrub-words]`
@@ -143,7 +142,6 @@ function initCharWaveHover() {
     const chars = Array.from(heading.querySelectorAll('.k-char'));
     chars.forEach((charEl, idx) => {
       charEl.addEventListener('pointerenter', () => {
-        sfx.playHover();
         const prev = chars[idx - 1];
         const next = chars[idx + 1];
         if (prev) gsap.to(prev, { y: -5, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
@@ -240,7 +238,6 @@ function initHeroKineticType() {
   }, { passive: true });
 
   heroTitle.addEventListener('click', () => {
-    sfx.playChord();
     gsap.fromTo(
       chars,
       { y: -18, scaleY: 1.24, skewX: -8 },
@@ -276,7 +273,6 @@ function initHeroKineticType() {
   // Mobile/desktop flip pill interaction for .hero-flip-term
   document.querySelectorAll('.hero-flip-term').forEach((term) => {
     term.addEventListener('click', () => {
-      sfx.playHover();
       term.classList.toggle('is-flipped');
     });
   });
@@ -291,7 +287,6 @@ function initAboutTermsLens() {
     const activate = () => {
       terms.forEach((t) => t.classList.remove('is-term-active'));
       term.classList.add('is-term-active');
-      sfx.playHover();
       if (proofEl) {
         proofEl.textContent = term.dataset.proof || '';
       }
@@ -299,7 +294,6 @@ function initAboutTermsLens() {
     term.addEventListener('pointerenter', activate);
     term.addEventListener('focus', activate);
     term.addEventListener('click', () => {
-      sfx.playTick(640);
       activate();
     });
   });

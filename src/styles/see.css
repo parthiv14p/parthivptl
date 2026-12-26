@@ -1,0 +1,64 @@
+/* How I see it, and the glasses studio controls */
+@layer components {
+  /* HOW I SEE IT ------------------------------------------------------------ */
+  .see-section { position: relative; }
+  .see-track { position: relative; background: var(--surface-story, #0b0b0c); color: var(--color-ivory); }
+  .see-stage { position: relative; overflow: clip; }
+  .see-track.is-live { height: 400vh; height: 400svh; }
+  .see-track:not(.is-live) { padding-block: 6rem; }
+  .is-live .see-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  .is-live .see-layer { position: absolute; inset: 0; width: 100vw; height: 100svh; }
+  .see-track:not(.is-live) :is(.see-canvas, .see-dots) { display: none; }
+
+  .see-scene { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(5.6rem, 13svh, 8rem) 0 clamp(2.6rem, 7svh, 4.5rem); }
+  .is-live .see-scene { position: absolute; inset: 0; visibility: hidden; }
+  .is-live .see-scene.is-on { visibility: visible; }
+  .see-lead { padding-inline: var(--gutter); margin-block-end: -1.6rem; font: italic 600 clamp(2rem, 4.2vw, 4.2rem)/1 var(--font-serif); letter-spacing: -0.03em; }
+  .see-head { padding-inline: var(--gutter); font: 900 clamp(3.6rem, min(10.4vw, 21svh), 12rem)/0.9 var(--font-display); text-transform: uppercase; letter-spacing: -0.02em; }
+  .see-word { display: inline-block; overflow: clip; padding: 0.04em 0.05em 0.08em 0; vertical-align: top; }
+  .see-lead .see-word { padding-block-end: 0.25em; }
+  .see-word > span { display: block; }
+  .see-art { display: block; width: 100%; flex: 0 1 auto; height: 47svh; min-height: 0; margin-block-start: auto; }
+
+  .see-plain .see-head { color: rgb(247 245 238 / 0.94); }
+  .see-plain .see-lead { color: rgb(247 245 238 / 0.62); }
+  .see-art-plain { color: rgb(247 245 238 / 0.6); }
+  .see-art-plain path, .see-art-plain circle { fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .see-track:not(.is-live) .see-art-plain [data-draw] { stroke-dasharray: none; }
+
+  .see-window { position: absolute; inset: 0 auto auto 0; overflow: clip; will-change: transform; contain: layout paint; }
+  /* Motion off: each ordinary thing is followed by what it becomes */
+  .see-track:not(.is-live) { padding-block: 0; }
+  .see-track:not(.is-live) .see-stage { display: flex; flex-direction: column; }
+  .see-track:not(.is-live) :is(.see-window, .see-layer) { display: contents; }
+  .see-track:not(.is-live) .see-scene:nth-of-type(1) { order: 1; }
+  .see-track:not(.is-live) .see-scene:nth-of-type(2) { order: 2; }
+  .see-track:not(.is-live) .see-scene:nth-of-type(3) { order: 3; }
+  .see-window .see-layer { transform-origin: 0 0; will-change: transform; color: var(--color-ink); }
+  .see-gold { background: var(--color-gold-studio); }
+  .see-sky { background: #6fcdf6; }
+  .see-red { background: #f25c3b; }
+  .sv-t { font: 900 46px var(--font-display); text-anchor: middle; }
+  .sv-h { font: 900 40px var(--font-display); text-transform: uppercase; }
+  .sv-n { font: 600 27px var(--font-sans); }
+  .sv-s { font: 600 22px var(--font-sans); text-anchor: middle; }
+
+  .see-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .see-dots { position: absolute; inset: auto auto 1.6rem 50%; translate: -50% 0; display: flex; gap: 0.5rem; color: var(--color-ivory); }
+  .is-lit .see-dots { color: var(--color-ink); }
+  .see-dots i { width: 2.4rem; height: 0.28rem; border-radius: 9px; background: currentColor; opacity: 0.3; transition: opacity 0.3s; }
+  .see-dots i.is-on { opacity: 1; }
+  .no-model .see-window { filter: drop-shadow(0 0 0 #000); }
+
+  @media (max-width: 51.99rem) {
+    .see-head { font-size: clamp(3.4rem, 17.5vw, 6rem); }
+    .see-lead { margin-block-end: -1.2rem; }
+    /* The middle of the drawing at a readable size, the rest runs off the screen */
+    .see-art { width: 230vw; max-width: none; height: auto; flex-shrink: 0; margin-inline: -65vw; }
+    .see-scene:nth-of-type(2) .see-art { width: 132vw; margin-inline: -16vw; }
+  }
+
+  /* MY GLASSES: controls --------------------------------------------------- */
+  .tryon-actions-main { margin-block-start: 0.7rem; }
+  .tryon-actions-main .tryon-btn { font-size: 1.2rem; padding: 1.05rem 1.8rem; }
+}

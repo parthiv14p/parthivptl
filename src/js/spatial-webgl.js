@@ -252,8 +252,8 @@ export function mountSpatialWebGL({ wrap, fallbackCanvas, initialMode = 'softwar
 
   function sizeRenderer() {
     wrapRect = wrap.getBoundingClientRect();
-    const w = Math.max(240, wrapRect.width);
-    const h = Math.max(240, wrapRect.height);
+    const w = Math.max(240, wrap.clientWidth); // layout size: the phone around it may be turning
+    const h = Math.max(240, wrap.clientHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);

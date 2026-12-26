@@ -1,0 +1,81 @@
+/* The last screen: the cinema (closing.js) */
+@layer components {
+  .end { position: relative; box-sizing: border-box; height: 100vh; height: 100svh; min-height: 40rem; background: #0b0b0c; color: #f7f5ee; overflow: clip; }
+  .end .fin-low { padding-block-end: 0.6rem; }
+  .end :is(h1, h2, p, dl, dd) { margin: 0; }
+  .end em { font-family: var(--font-serif); font-weight: 600; font-style: italic; text-transform: none; letter-spacing: -0.035em; }
+  .end-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.7rem; padding: 0 1.9rem; border-radius: 9em; background: #fec504; color: #0d0d0e; font: 600 1.15rem/1 var(--font-sans); letter-spacing: -0.015em; white-space: nowrap; text-decoration: none; transition: background 0.25s, color 0.25s; }
+  .end-btn:hover { background: #fff8e1; color: #0d0d0e; }
+  .end-btn.is-ink { background: #0d0d0e; color: #fec504; }
+  .end-btn.is-ink:hover { background: #fff8e1; color: #0d0d0e; }
+  .end :is(a, button):focus-visible { outline: 3px solid #fff8e1; outline-offset: 4px; }
+  body:has(.end:hover) .cursor-invert-orb { opacity: 0; }
+
+  /* 1 the cinema */
+  .cin { --top: 6.4rem; --low: min(15svh, 9rem); --w: min(76vw, 118svh); position: absolute; inset: 0 0 4.4rem; background: radial-gradient(70% 90% at 50% 34%, #3d2d03, #120e05 62%, #0b0b0c); overflow: clip; }
+  .cin-beam { position: absolute; left: 50%; bottom: -30%; width: 120vmax; height: 120vmax; translate: -50% 0; background: conic-gradient(from -26deg at 50% 100%, transparent, rgb(255 214 92 / 0.13) 12deg, rgb(255 214 92 / 0.2) 26deg, rgb(255 214 92 / 0.13) 40deg, transparent 52deg); pointer-events: none; }
+  .cin-screen { position: absolute; left: 50%; top: var(--top); width: var(--w); height: calc(100% - var(--top) - var(--low)); translate: -50% 0; border-radius: 0.5rem; background: radial-gradient(90% 100% at 50% 42%, #ffd640, #fec504 58%, #eaa900); color: #0d0d0e; box-shadow: 0 0 9rem 1rem rgb(254 197 4 / 0.36), 0 0 2rem rgb(254 197 4 / 0.4); overflow: hidden; }
+  .cin-roll { will-change: transform; text-align: center; }
+  .cin-end { display: grid; place-content: center; height: calc(100svh - 10.8rem - min(15svh, 9rem)); min-height: 24rem; font: 900 min(15vw, 30svh)/0.9 var(--font-display); letter-spacing: -0.015em; text-transform: uppercase; grid-auto-flow: column; column-gap: 0.18em; }
+  .cin-roll dl { display: grid; gap: clamp(1.8rem, 4.4svh, 3rem); padding: 0 6% 9svh; }
+  .cin-roll dl > div { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(1rem, 2.4vw, 2.4rem); }
+  .cin-roll dt { text-align: right; font: 500 clamp(1.15rem, 1.7vw, 1.9rem)/1.2 var(--font-sans); letter-spacing: -0.02em; padding-block-start: 0.45em; }
+  .cin-roll dd { text-align: left; font: 900 clamp(1.9rem, 3.5vw, 3.9rem)/0.98 var(--font-display); letter-spacing: -0.008em; text-transform: uppercase; }
+  .cin-wait { position: absolute; inset: 0; display: grid; place-content: center; background: #0b0b0c; color: #f7f5ee; font: 500 clamp(1.5rem, 2.8vw, 3rem)/1.2 var(--font-sans); letter-spacing: -0.03em; text-align: center; opacity: 0; visibility: hidden; }
+  .cin-wait em { font-size: 1.2em; }
+  .cin-film { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(60% 80% at 66% 42%, #ffe77f, #fec504 46%, #f0a400); visibility: hidden; }
+  .cin-rays { position: absolute; left: 66%; top: 42%; width: 200vmax; height: 200vmax; margin: -100vmax; background: repeating-conic-gradient(transparent 0deg, rgb(255 244 190 / 0.55) 5deg, transparent 12deg, transparent 15deg, rgb(255 244 190 / 0.3) 19deg, transparent 25deg, transparent 30deg); mask: radial-gradient(closest-side, transparent 5%, #000 14%, transparent 62%); }
+  .cin-shade { position: absolute; left: var(--sx, 0); top: var(--sy, 0); width: calc(var(--him) * 2 / 3); height: var(--him); max-width: none; filter: brightness(0) blur(1.6rem); opacity: 0; }
+  .cin-bar { position: absolute; left: 0; right: 0; height: 13%; background: #0b0b0c; }
+  .cin-bar:nth-last-of-type(1) { bottom: 0; transform-origin: 50% 100%; }
+  .cin-bar:nth-last-of-type(2) { top: 0; transform-origin: 50% 0; }
+  .cin-next { position: absolute; left: 6.5%; top: 46%; translate: 0 -50%; text-align: left; }
+  .cin-next p { font: 500 clamp(1.2rem, 1.9vw, 2.1rem)/1 var(--font-sans); letter-spacing: -0.02em; }
+  .cin-next h2 { font: 900 min(11.6vw, 19.5svh)/0.8 var(--font-display); letter-spacing: -0.015em; text-transform: uppercase; margin: 0.12em 0 0.24em -0.02em; color: inherit; }
+  .cin-next h2 > * { display: block; width: max-content; }
+  .cin-next h2 em { font-size: 1.08em; line-height: 0.82; }
+  /* He is drawn over everything; the clip holds him inside the screen until he leaves it */
+  .cin { --him: min(91svh, 62vw); }
+  .cin-pop { position: absolute; inset: 0; pointer-events: none; }
+  .cin-him { position: absolute; left: calc(50% + var(--w) * 0.075); top: calc(var(--top) - 4.6rem); height: var(--him); aspect-ratio: 2 / 3; visibility: hidden; transform-origin: 53% 45%; will-change: transform; }
+  .cin-him img { display: block; width: 100%; height: 100%; max-width: none; }
+  .cin-him canvas { position: absolute; left: calc(-100% * 0.05 / 0.9); top: calc(-100% * 0.04 / 0.92); width: calc(100% / 0.9); height: calc(100% / 0.92); opacity: 0; }
+  .cin-him.has-depth canvas { opacity: 1; }
+  .cin-him.has-depth img { visibility: hidden; }
+  .cin-again { position: absolute; z-index: 3; right: var(--gutter); bottom: 0.4rem; min-height: 2.75rem; padding: 0 0.2rem; border: 0; background: none; color: #f7f5ee; font: 600 1.02rem/1.2 var(--font-sans); text-decoration: underline 2px; text-underline-offset: 0.3em; }
+  .cin-again:hover { color: #fec504; }
+  .cin-again[hidden] { display: none; }
+  .cin-skip { position: absolute; right: 1.3rem; top: 0.6rem; padding: 0.6rem 0.2rem; border: 0; background: none; color: inherit; font: 600 1.02rem/1.2 var(--font-sans); text-decoration: underline 2px; text-underline-offset: 0.3em; }
+  .cin-skip[hidden] { display: none; }
+  .cin-skip:focus-visible { outline-color: #0d0d0e !important; }
+  .cin-seats { position: absolute; left: -3%; bottom: 0; width: 106%; height: min(34svh, 20rem); pointer-events: none; }
+  .cin-row { fill: #0b0b0c; }
+  .cin-row.is-far { fill: #1b1509; }
+  .cin::after { content: ""; position: absolute; inset: auto 0 0; height: 3.4rem; background: linear-gradient(transparent, #0b0b0c); }
+
+
+  @media (max-width: 51.99rem) {
+    .cin { --top: 5.8rem; --low: 7svh; --w: 94vw; --him: min(52svh, 106vw); inset-block-end: 8rem; }
+    .cin-end { font-size: 21vw; }
+    .cin-roll dl > div { gap: 0.9rem; grid-template-columns: 1fr 1.35fr; }
+    .cin-roll dt { font-size: 1.05rem; }
+    .cin-roll dd { font-size: 1.75rem; }
+    .cin-next { left: 6%; top: 1.6rem; translate: none; }
+    .cin-next h2 { font-size: min(23vw, 13svh); margin-block-end: 0.18em; }
+    .cin-him { left: calc(50% - var(--him) * 0.2); top: auto; bottom: -0.6rem; }
+    .cin-seats { height: 20svh; }
+    .cin-skip { top: 0; right: 0; padding: 0.8rem 1rem; border-radius: 0 0 0 0.8rem; background: #fec504; }
+  }
+}
+
+/* The switch for choosing (tryout.js), only with /?try */
+.tryout { position: fixed; z-index: 400; left: 50%; bottom: 1rem; translate: -50% 0; display: flex; align-items: center; gap: 0.3rem; max-width: calc(100vw - 1rem); padding: 0.4rem; border-radius: 9em; background: #0d0d0e; color: #f7f5ee; box-shadow: 0 0 0 1.5px rgb(247 245 238 / 0.3), 0 1rem 2.4rem rgb(0 0 0 / 0.35); font: 600 0.98rem/1 'Space Grotesk', system-ui, sans-serif; transition: opacity 0.3s, visibility 0.3s; }
+.tryout.is-away { opacity: 0; visibility: hidden; }
+.tryout b { padding: 0 0.5rem 0 0.9rem; font-weight: 500; }
+.tryout button { min-height: 2.7rem; padding: 0 0.95rem; border: 0; border-radius: 9em; background: none; color: inherit; font: inherit; white-space: nowrap; }
+.tryout button:hover { background: rgb(247 245 238 / 0.16); }
+.tryout button[aria-pressed="true"] { background: #fec504; color: #0d0d0e; }
+.tryout button:focus-visible { outline: 3px solid #fec504; outline-offset: 2px; }
+.tryout .tryout-go { background: rgb(247 245 238 / 0.14); }
+@media (max-width: 78rem) { .tryout button span { display: none; } }
+@media (max-width: 51.99rem) { .tryout b { display: none; } .tryout { bottom: 0.5rem; } .tryout button { padding: 0 0.8rem; } }

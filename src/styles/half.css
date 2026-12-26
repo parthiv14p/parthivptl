@@ -1,0 +1,59 @@
+/* THE HERO: yellow is the real thing, black is the idea (edge.js, hero.js) */
+@layer components {
+  .hz { background: #0d0d0e; color: var(--color-ivory); overflow: clip; }
+  .hz-page { position: absolute; inset: 0; overflow: clip; color: var(--ink); }
+  .hz-real { --ink: #0d0d0e; --name-ink: #0d0d0e; --btn: #0d0d0e; --btn-ink: #fec504; z-index: 1; background: radial-gradient(70vw 80vh at 45% 35%, #ffd22e, #fec504 60%, #f7bb00); clip-path: polygon(-5% -5%, 68% -5%, 55% 105%, -5% 105%); }
+  .hz-idea { --ink: #f7f5ee; --name-ink: #fec504; --btn: #fec504; --btn-ink: #0d0d0e; z-index: 0; }
+  .hz-grid { position: absolute; inset: -1px; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 14svh, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 14svh 100%; --grid: rgb(13 13 14 / 0.07); }
+  .hz-idea .hz-grid { --grid: rgb(254 197 4 / 0.105); }
+  .hz-words { position: absolute; left: 0; top: 11svh; display: flex; width: max-content; color: rgb(13 13 14 / 0.055); font: 900 34svh/0.86 var(--font-display); letter-spacing: -0.01em; white-space: pre; pointer-events: none; }
+  .hz-idea .hz-words { color: transparent; -webkit-text-stroke: 1px rgb(254 197 4 / 0.2); }
+
+  .hz-him-move, .hz-pencil, .hz-shade { --him: min(100svh, 76vw); position: absolute; z-index: 3; left: 50%; bottom: calc(var(--him) * -0.045); height: var(--him); aspect-ratio: 1024 / 1536; margin-inline-start: calc(var(--him) * -0.325 + 2.2vw); transform-origin: 57% 19.7%; pointer-events: none; }
+  /* His soft shadow on the yellow */
+  .hz-shade { z-index: 1; filter: blur(26px); opacity: 0.32; translate: 2.6vw 3svh; }
+  .hz-shade i { display: block; width: 100%; height: 100%; background: #7a4a00; -webkit-mask: url(/images/parthiv-leap.webp) 0 0 / 100% 100%; mask: url(/images/parthiv-leap.webp) 0 0 / 100% 100%; }
+  /* On the black side he and his name are only drawn */
+  .hz-pencil > div { height: 100%; }
+  .hz-pencil svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #fec504; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .hz-pencil path { stroke-dasharray: 1 1.02; }
+  .hz-pencil .o { stroke-width: 3.8; fill: #0d0d0e; }
+  .hz-pencil .hz-bag { stroke-width: 2.8; }
+  .hz :is(.hero-name-first, .hero-name-last) { color: var(--name-ink); }
+  .hz .hz-studio b { color: var(--name-ink); }
+  .hz .hero-name-rule { background: var(--name-ink); }
+  .hz .hz-idea :is(.hero-name-first, .hero-name-last) { color: transparent; -webkit-text-stroke: 2.4px #fec504; }
+  .hz-idea .hero-oneliner em { color: #fec504; }
+
+  .hz-grip { position: absolute; z-index: 5; left: 0; top: 0; display: flex; align-items: center; gap: 10px; width: 210px; margin: -23px 0 0 -105px; padding: 0; border: 0; background: none; font: 600 1rem/1 var(--font-sans); letter-spacing: -0.02em; cursor: ew-resize; touch-action: none; }
+  .hz-grip span { flex: 1; color: #0d0d0e; text-align: right; }
+  .hz-grip span:last-child { color: #fec504; text-align: left; }
+  .hz-grip i { display: grid; place-content: center; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #0d0d0e; box-shadow: 0 6px 22px rgb(0 0 0 / 0.3); transition: scale 0.25s; }
+  .hz-grip:hover i { scale: 1.12; }
+  .hz-grip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .hz .hz-grip:focus-visible { outline: none; }
+  .hz-grip:focus-visible i { outline: 3px solid #2257e6; outline-offset: 3px; }
+  .hz-grip[hidden] { display: none; }
+
+  /* The words of the header on the black side */
+  .site-header.on-hero :is(.brand-mark, .nav-link, .talk, .burger) { transition: color 0.12s, background-color 0.12s; }
+  .site-header.on-hero :is(.brand-mark, .nav-link).is-lit { color: #f7f5ee; }
+  .site-header.on-hero .brand-mark.is-lit { color: #fec504; }
+  .site-header.on-hero .brand-mark.is-lit :is(.brand-text, .brand-serif) { color: inherit; }
+  .site-header.on-hero .brand-mark.is-lit .brand-dot { background: #fec504; }
+  .site-header.on-hero :is(.talk, .burger).is-lit { background: #fec504; color: #0d0d0e; }
+  .site-header.on-hero .header-inner { border-color: transparent; }
+
+  @media (min-width: 52rem) and (max-aspect-ratio: 1/1) { .hz-him-move, .hz-pencil, .hz-shade { --him: min(74svh, 128vw); } }
+  @media (max-width: 51.99rem) {
+    .hz-him-move, .hz-pencil, .hz-shade { --him: min(65svh, 132vw); bottom: 23.5svh; margin-inline-start: calc(var(--him) * -0.315); }
+    .hz-pencil svg { stroke-width: 3.3; }
+    .hz-pencil .o { stroke-width: 5; }
+    .hz .hz-idea :is(.hero-name-first, .hero-name-last) { -webkit-text-stroke-width: 1.6px; }
+    .hz-words { font-size: 22svh; }
+    .hz-grip { flex-direction: column; gap: 7px; width: 60px; height: 104px; margin: -52px 0 0 -30px; cursor: ns-resize; }
+    .hz-grip span { flex: none; text-align: center !important; }
+    .hz-grip i { width: 42px; height: 42px; }
+    .hz-grip svg { rotate: 90deg; }
+  }
+}

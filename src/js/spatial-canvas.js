@@ -47,7 +47,7 @@ export function initSpatialCapabilitiesCanvas() {
   let isVisible = false;
   let rafId = null;
 
-  let mode = 'software';
+  let mode = 'web';
   let t = 0;
   let pointerX = 0;
   let pointerY = 0;
@@ -93,8 +93,9 @@ export function initSpatialCapabilitiesCanvas() {
   function sizeCanvas() {
     wrapRect = wrap.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    width = Math.max(240, wrapRect.width);
-    height = Math.max(240, wrapRect.height);
+    // Layout size: the phone around it may be turning
+    width = Math.max(240, wrap.clientWidth);
+    height = Math.max(240, wrap.clientHeight);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
