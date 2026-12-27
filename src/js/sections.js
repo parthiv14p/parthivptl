@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { motionReduced } from './motion.js';
+import { follow } from './quality.js';
 
 /*
  * The hands-on parts of Philosophy and What I do.
@@ -172,7 +173,7 @@ export function initSections() {
 /* SCROLL ------------------------------------------------------------------- */
 
 export function initSectionMotion() {
-  const scrub = (trigger, start, end, s = true) => ({ trigger, start, end, scrub: s });
+  const scrub = (trigger, start, end, s = follow) => ({ trigger, start, end, scrub: s });
 
   // Approach begins with a sentence that lights up word by word, the two pictures pop in on their word
   const belief = document.querySelector('.belief');

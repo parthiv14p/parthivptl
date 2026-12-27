@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { phone } from './quality.js';
+import { follow, phone } from './quality.js';
 
 /**
  * SELECTED PROJECTS: sticky cards that stack, each with a small scene that plays
@@ -124,7 +124,7 @@ export function initCases() {
       // As this card slides over the previous one, that one steps back into the dark
       const behind = cases[i - 1].querySelector('.case-card');
       gsap
-        .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: card, start: 'top 92%', end: 'top 12%', scrub: true } })
+        .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: card, start: 'top 92%', end: 'top 12%', scrub: follow } })
         .to(behind, { scale: 0.92, y: -18 }, 0)
         .to(behind.querySelector('.case-shade'), { opacity: 0.72 }, 0);
     });

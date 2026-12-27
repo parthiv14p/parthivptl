@@ -154,8 +154,8 @@
   .say-receipt-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block-start: 1.75rem; }
   .say-receipt-row > * { padding: 0.8rem 1.3rem; border-radius: 9em; border: 2px solid rgb(247 245 238 / 0.5); color: inherit; font-weight: 600; font-size: 1rem; text-decoration: none; }
   .say-receipt-row > :first-child { background: var(--color-gold-studio); border-color: var(--color-gold-studio); color: var(--color-ink); }
-  /* Already delivered: no need to offer the other ways to send */
-  .say-receipt:has([data-state="sent"]) .say-receipt-row > :not([data-receipt-reset]) { display: none; }
+  /* Already delivered: no need to offer the other ways to send. (A class, not :has(): that made a phone look at the whole page again on every swipe) */
+  .say-receipt.is-sent .say-receipt-row > :not([data-receipt-reset]) { display: none; }
   .say-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem 2.5rem; margin-block: clamp(3.5rem, 7vw, 6rem) clamp(3rem, 5vw, 4.5rem); padding-block-start: 1.5rem; border-block-start: 2px solid var(--color-ink); }
   .say-mail { display: inline-flex; align-items: center; gap: 0.8rem; font-weight: 600; font-size: clamp(1.1rem, 1.7vw, 1.5rem); color: var(--color-ink); }
   .say-mail-badge { padding: 0.3rem 0.8rem; border-radius: 9em; background: var(--color-ink); color: var(--color-gold-studio); font-size: 0.95rem; }

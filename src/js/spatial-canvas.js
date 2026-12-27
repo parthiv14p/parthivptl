@@ -1,3 +1,5 @@
+import { prepare } from './quality.js';
+
 /**
  * Interactive Studio Diorama Stage for Page 04 (What I Do):
  * Renders 4 bespoke interactive visual scenes (Layered Isometric Product Stack,
@@ -20,9 +22,9 @@ export function initSpatialCapabilitiesCanvas() {
   let webglFailed = false;
 
   const maybeBootWebGL = () => {
-    if (webglCtrl || webglLoading || webglFailed) return;
+    if (webglCtrl || webglLoading || webglFailed) return undefined;
     webglLoading = true;
-    import('./spatial-webgl.js')
+    return import('./spatial-webgl.js')
       .then(({ mountSpatialWebGL }) => {
         const instance = mountSpatialWebGL({ wrap, fallbackCanvas: canvas, initialMode: mode });
         if (instance) {
@@ -165,6 +167,7 @@ export function initSpatialCapabilitiesCanvas() {
     { rootMargin: '140px', threshold: 0.02 }
   );
   io.observe(wrap);
+  prepare(maybeBootWebGL); // on a phone it is built in a quiet moment, before anyone gets there
 
   document.addEventListener('visibilitychange', () => {
     if (webglCtrl) return;

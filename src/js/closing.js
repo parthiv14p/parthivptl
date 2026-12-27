@@ -5,7 +5,7 @@ import { createPortrait } from './portrait.js';
 import { createLamp } from './lamp.js';
 import { onDrawing } from './drawing.js';
 import { LEAP } from './figures.js';
-import { calm, phone as small } from './quality.js';
+import { calm, phone as small, prepare } from './quality.js';
 
 /**
  * THE LAST SCREEN: A CINEMA. The credits roll. Then there is one more scene: he comes at you,
@@ -71,13 +71,26 @@ export function initClosing() {
   const watch = new ResizeObserver(measure);
   [screen, roll].forEach((el) => watch.observe(el));
 
-  createPortrait(canvas, img, { who: LEAP, lamp }).then((p) => {
-    portrait = p;
-    p.resize();
-    draw();
-    him.classList.add('has-depth');
-    onDrawing(draw);
-  }, () => {});
+  let asked = false;
+  const buildHim = () => {
+    if (asked) return undefined;
+    asked = true;
+    img.loading = 'eager';
+    return createPortrait(canvas, img, { who: LEAP, lamp }).then((p) => {
+      portrait = p;
+      p.resize();
+      draw();
+      him.classList.add('has-depth');
+      onDrawing(draw);
+    }, () => {});
+  };
+  // On a phone in a quiet moment, so the big picture is not unpacked in the middle of a swipe
+  prepare(buildHim);
+  new IntersectionObserver(([entry], io) => {
+    if (!entry.isIntersecting) return;
+    io.disconnect();
+    buildHim();
+  }, { rootMargin: '150% 0px' }).observe(root);
   canvas.addEventListener('webglcontextlost', () => { portrait = null; him.classList.remove('has-depth'); });
 
   // Without motion: the last picture of the film, and he is already out

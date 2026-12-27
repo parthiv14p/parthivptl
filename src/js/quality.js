@@ -33,6 +33,12 @@ export const touch = window.matchMedia('(pointer: coarse)').matches;
 export const phone = touch || window.innerWidth < 832;
 document.documentElement.classList.toggle('is-phone', phone);
 
+/**
+ * How closely a picture follows the scroll (ScrollTrigger's scrub). Lenis already makes the scroll of a mouse soft, so
+ * there it follows exactly. A finger moves in small jumps; there the picture takes a moment to catch up and glides.
+ */
+export const follow = touch ? 0.3 : true;
+
 /** On a phone fn runs in every second frame, with the time of both. */
 export function calm(fn) {
   if (!phone) return fn;

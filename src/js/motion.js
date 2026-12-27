@@ -1,6 +1,5 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import { drawAgain, runPreloader } from './preloader.js';
 import { initHeroScroll } from './hero.js';
 import { initSee } from './see.js';
@@ -12,7 +11,8 @@ import { initSectionMotion } from './sections.js';
 import { initGift } from './gift.js';
 import { initRun } from './run.js';
 import { createNativeScroll } from './native-scroll.js';
-import { phone } from './quality.js';
+import { createMouseScroll } from './wheel.js';
+import { follow, phone, touch } from './quality.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,12 +58,8 @@ export function initMotionSystem() {
   ScrollTrigger.config({ ignoreMobileResize: true });
   initMotionSwitch(reduced);
 
-  // On a phone the page scrolls by itself (native-scroll.js)
-  lenisInstance = phone ? createNativeScroll() : new Lenis({
-    lerp: reduced ? 1 : 0.088,
-    smoothWheel: !reduced,
-    wheelMultiplier: 1.05,
-  });
+  // Under a finger the page scrolls by itself (native-scroll.js); a mouse gets Lenis, also in a narrow window
+  lenisInstance = touch ? createNativeScroll() : createMouseScroll(reduced);
 
   lenisInstance.stop();
   lenisInstance.on('scroll', (e) => {
@@ -290,7 +286,7 @@ function initKineticHeadings() {
           trigger: heading.closest('section'),
           start: 'top bottom',
           end: 'bottom top',
-          scrub: true,
+          scrub: follow,
         },
       }
     );
@@ -311,7 +307,7 @@ function initPaperAmbienceMotion() {
           trigger: parent,
           start: 'top bottom',
           end: 'bottom top',
-          scrub: true,
+          scrub: follow,
         },
       }
     );
@@ -428,7 +424,7 @@ function initChapterCurtains() {
           trigger: row,
           start: 'top 92%',
           end: 'top 58%',
-          scrub: true,
+          scrub: follow,
         },
       }
     );
@@ -474,7 +470,7 @@ function initAmbientOrbs() {
             trigger: section,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: true,
+            scrub: follow,
           },
         }
       );
@@ -516,7 +512,7 @@ function initImmersiveParallax() {
           trigger: host,
           start: 'top bottom',
           end: 'bottom top',
-          scrub: true,
+          scrub: follow,
         },
       }
     );

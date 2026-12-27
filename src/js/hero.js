@@ -8,7 +8,7 @@ import { LEAP } from './figures.js';
 import { createLamp } from './lamp.js';
 import { PENCIL } from './pencil.js';
 import { initClock } from './patan.js';
-import { calm, phone as small, watchSpeed } from './quality.js';
+import { calm, follow, phone as small, watchSpeed } from './quality.js';
 
 /** dive: how far the camera is into the glasses, 0..1. calm: 1 keeps every layer at rest. covered: the paper hides all. */
 export const view = { dive: 0, calm: 0, covered: false };
@@ -191,24 +191,30 @@ export function initHeroScroll() {
   // A steady camera push is exponential in scale, not linear
   const dolly = (p) => (geo.zoom ** p - 1) / (geo.zoom - 1);
 
-  gsap
+  // Everything else asks how far the picture is, not how far the finger is
+  let film = null;
+  const sync = () => {
+    if (!film) return;
+    view.dive = film.progress();
+    hero.classList.toggle('is-diving', view.dive > 0.01);
+    setTone();
+  };
+
+  film = gsap
     .timeline({
       defaults: { ease: 'none' },
+      onUpdate: sync,
       scrollTrigger: {
         trigger: track,
         start: 'top top',
-        end: () => `+=${small ? track.offsetHeight - hero.offsetHeight : Math.round(window.innerHeight * 1.6)}`,
+        end: () => `+=${small ? Math.round((track.offsetHeight - hero.offsetHeight) * 0.95) : Math.round(window.innerHeight * 1.6)}`,
         pin: small ? false : hero,
         anticipatePin: small ? 0 : 1,
-        scrub: true,
+        scrub: follow,
         refreshPriority: 10,
         invalidateOnRefresh: true,
         onRefreshInit: measure,
-        onUpdate: ({ progress }) => {
-          view.dive = progress;
-          hero.classList.toggle('is-diving', progress > 0.01);
-          setTone();
-        },
+        onUpdate: sync,
       },
     })
     // First everything becomes real

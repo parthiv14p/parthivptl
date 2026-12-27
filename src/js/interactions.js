@@ -678,6 +678,7 @@ function initContactSection() {
           if (receiptPill) {
             receiptPill.textContent = 'Sent';
             receiptPill.dataset.state = 'sent';
+            receiptEl.classList.toggle('is-sent', true);
           }
           if (receiptTitle) receiptTitle.textContent = `Got it, ${name}.`;
           if (receiptCopy) {
@@ -688,6 +689,7 @@ function initContactSection() {
           if (receiptPill) {
             receiptPill.textContent = 'One more tap';
             receiptPill.dataset.state = 'handoff';
+            receiptEl.classList.toggle('is-sent', false);
           }
           if (receiptTitle) receiptTitle.textContent = `Your message is ready, ${name}.`;
           if (receiptCopy) {

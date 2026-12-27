@@ -61,4 +61,5 @@
   .wk-story > :nth-child(4) { grid-column: 7 / 13; align-content: end; grid-template-columns: 1fr 1fr; }
   .wk-ask { grid-template-columns: 1fr auto; align-items: end; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .wk * { transition: none !important; } }
+html.is-still { scroll-behavior: auto; }
+.is-still .wk * { transition: none !important; }

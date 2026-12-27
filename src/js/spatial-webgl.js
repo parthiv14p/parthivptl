@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { phone } from './quality.js';
 
 /**
  * Real-Time Procedural Three.js 3D Discipline Sculpture Stage:
@@ -238,7 +239,7 @@ export function mountSpatialWebGL({ wrap, fallbackCanvas, initialMode = 'softwar
   // State & Controls
   let mode = GROUPS[initialMode] ? initialMode : 'software';
   let wrapRect = wrap.getBoundingClientRect();
-  let isVisible = true;
+  let isVisible = false;
   let rafId = null;
   let t = 0;
   let pointerX = 0;
@@ -247,6 +248,7 @@ export function mountSpatialWebGL({ wrap, fallbackCanvas, initialMode = 'softwar
   let targetPY = 0;
   let isDragging = false;
   let dragVelY = 0.005;
+  let odd = false;
   let spinY = 0;
   let lastX = 0;
 
@@ -254,7 +256,7 @@ export function mountSpatialWebGL({ wrap, fallbackCanvas, initialMode = 'softwar
     wrapRect = wrap.getBoundingClientRect();
     const w = Math.max(240, wrap.clientWidth); // layout size: the phone around it may be turning
     const h = Math.max(240, wrap.clientHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -290,16 +292,25 @@ export function mountSpatialWebGL({ wrap, fallbackCanvas, initialMode = 'softwar
     isDragging = false;
   });
 
+  // It only turns while its screen of the phone is the one that is shown
+  const host = wrap.closest('[data-tel-screen]');
+  let near = false;
+  const wake = () => {
+    isVisible = near && (!host || host.classList.contains('is-on'));
+    if (isVisible && !rafId && !document.hidden) {
+      wrapRect = wrap.getBoundingClientRect();
+      rafId = requestAnimationFrame(render);
+    } else if (!isVisible && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+  if (host) new MutationObserver(wake).observe(host, { attributes: true, attributeFilter: ['class'] });
+
   const io = new IntersectionObserver(
     (entries) => {
-      isVisible = entries[0].isIntersecting;
-      if (isVisible && !rafId && !document.hidden) {
-        wrapRect = wrap.getBoundingClientRect();
-        rafId = requestAnimationFrame(render);
-      } else if (!isVisible && rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
+      near = entries[0].isIntersecting;
+      wake();
     },
     { rootMargin: '180px', threshold: 0.02 }
   );
@@ -387,11 +398,14 @@ export function mountSpatialWebGL({ wrap, fallbackCanvas, initialMode = 'softwar
       });
     }
 
-    renderer.render(scene, camera);
+    // A phone draws every second frame; the eye does not see it, the battery does
+    odd = !odd;
+    if (!phone || odd) renderer.render(scene, camera);
     rafId = requestAnimationFrame(render);
   }
 
-  rafId = requestAnimationFrame(render);
+  // Everything is built now, not when it comes on the screen
+  renderer.compileAsync(scene, camera).then(() => renderer.render(scene, camera), () => {});
 
   return {
     setMode,
